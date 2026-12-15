@@ -287,7 +287,7 @@ const WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday
 const fmtShort=k=>{const d=parse(k);return WD[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]};
 const fmtLong=k=>{const d=parse(k);return WDL[d.getDay()]+', '+d.getDate()+' '+MONL[d.getMonth()]+' '+d.getFullYear()};
 const daysText=n=>n>=7?'every day':(n+(n===1?' day':' days')+' a week');
-function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>{t.style.opacity=0},1600);setTimeout(()=>t.remove(),2100)}
+function toast(msg){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>{t.style.opacity=0},1600);setTimeout(()=>t.remove(),2100)}
 function cyrb53(str,seed=7){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
 const hashPin=p=>cyrb53('enb-pin:'+p)+cyrb53('enb-pin:'+p,99);
 function newCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';const r=new Uint32Array(8);crypto.getRandomValues(r);let s='';for(let i=0;i<8;i++){s+=A[r[i]%A.length];if(i===3)s+='-'}return s}
@@ -468,7 +468,7 @@ function viewHome(){
   const anyData=Object.values(S.entries).some(o=>Object.keys(o).length);
   let warn='';
   const backedToday=S.lastBackup&&dkey(new Date(S.lastBackup))===t;
-  if(anyData&&!backedToday&&!snoozed) warn=`<div class="note-red bk"><span style="flex:1"><b>Back up today</b><br>${bd===null?'No backup yet.':bd===0?'Not done today.':'Last: '+bd+(bd===1?' day':' days')+' ago.'} Then upload to Drive.</span><button class="btn hl" data-act="backup">Back up</button><button class="link-btn" data-act="snooze">Later</button></div>`;
+  if(anyData&&!backedToday&&!snoozed) warn=`<div class="note-red bk"><span style="flex:1"><b>Back up today</b><br>${bd===null?'No backup yet.':bd===0?'Not done today.':'Last: '+bd+(bd===1?' day':' days')+' ago.'} ${gdReady()?'One tap saves it to Google Drive.':'Then upload to Drive.'}</span><button class="btn hl" data-act="backup">Back up</button><button class="link-btn" data-act="snooze">Later</button></div>`;
   else if(anyData&&backedToday) warn=`<p class="small">✓ Backed up today.</p>`;
   let list=S.goals.map((g,i)=>{
     const st=stats(g); const e=(S.entries[g.id]||{})[t]; const done=e&&e.done;
@@ -778,10 +778,20 @@ function saveGoal(id){
 function viewSettings(){
   const lb=S.lastBackup?new Date(S.lastBackup):null;
   render(`<button class="back" data-go="#/">← All goals</button><h1>Settings</h1>
-   <h3>Back up</h3>
-   <p>Save your notebook as a file. Then upload it to Google Drive. Do this every day or two.</p>
+   <h3>Google Drive</h3>
+   ${gdReady()?`<p>✓ Connected${gd().email?' as <b>'+esc(gd().email)+'</b>':''}. <b>Back up</b> saves straight into the Drive folder "${GD_FOLDER}". It saves a backup file for each day and updates one Google Sheet with your full history.</p>
+     <div class="row"><button class="btn hl" data-act="gdBackup">☁ Back up to Drive now</button><button class="btn" data-act="gdRestoreList">Restore from Drive</button></div>
+     <div id="gdlist"></div>
+     <div class="row"><button class="link-btn" data-act="gdDisconnect">Disconnect Google Drive</button></div>`
+   :`<p>Connect once, then <b>Back up</b> saves straight into your Google Drive.</p>
+     <label class="f">Google Client ID <small>(one-time setup, see the steps I sent)</small></label>
+     <input type="text" id="gdcid" value="${esc(gd().clientId||'')}" placeholder="1234-abc.apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+     <div class="row"><button class="btn hl" data-act="gdConnect">Connect Google Drive</button></div>
+     ${/^https:/.test(location.protocol)?'':'<p class="small">This works only in the installed app from your web link, not in a downloaded file.</p>'}`}
+   <h3>Back up to a file</h3>
+   <p>Save your notebook as files on this device.</p>
    <p class="small">Last backup: ${lb?lb.getDate()+' '+MON[lb.getMonth()]+' '+lb.getFullYear():'never'}</p>
-   <div class="row"><button class="btn hl" data-act="backup">⇩ Back up now</button></div>
+   <div class="row"><button class="btn ${gdReady()?'':'hl'}" data-act="backupFile">⇩ Save backup files</button></div>
    <p class="small">This saves 2 files: a <b>.json</b> file (to restore later) and a <b>.csv</b> file (open it in Google Sheets to read your history).</p>
    <div class="row"><button class="link-btn" data-act="dlJson">Only the .json file</button><button class="link-btn" data-act="dlCsv">Only the .csv file</button></div>
    <h3>Restore</h3>
@@ -794,7 +804,7 @@ function viewSettings(){
    <p class="small">Everything is saved only in this browser on this device. If you clear your browser data, it will be gone, so keep backups in Google Drive.</p>`);
 }
 function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-function backupJson(){const o=Object.assign({},S);delete o.pin;delete o.rec;o.app='english-notebook';o.savedAt=new Date().toISOString();return JSON.stringify(o,null,1)}
+function backupJson(){const o=Object.assign({},S);delete o.pin;delete o.rec;delete o.pinLen;delete o.gd;o.app='english-notebook';o.savedAt=new Date().toISOString();return JSON.stringify(o,null,1)}
 function csvCell(v){v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function backupCsv(){
   const head=['Date','Goal','Done','Amount','Unit','Link','Notes','Topic','Fillers (60s)','Restarts',...SCORES.map(s=>s[0]),'Total /40','Fix tried','Fix worked','Slips','New phrases','Went well','Next fix','How to practise','Views','Likes','Comments'];
@@ -807,12 +817,88 @@ function backupCsv(){
 function markBackup(){S.lastBackup=Date.now();save()}
 function doRestore(file){
   const rd=new FileReader();
-  rd.onload=()=>{let o;try{o=JSON.parse(rd.result)}catch(e){toast('This is not a backup file.');return}
-    if(!o||!Array.isArray(o.goals)||typeof o.entries!=='object'){toast('This file is not a notebook backup.');return}
-    if(S&&Object.values(S.entries||{}).some(x=>Object.keys(x).length)&&!confirm('Replace everything in this notebook with the backup?'))return;
-    const keep=S?{pin:S.pin,rec:S.rec}:{pin:null,rec:null};
-    S=Object.assign({v:1,created:Date.now(),lastBackup:null},o,keep); delete S.app; delete S.savedAt; save(); unlocked=true; toast('Backup restored ✓'); location.hash='#/'; route();};
+  rd.onload=()=>{let o;try{o=JSON.parse(rd.result)}catch(e){toast('This is not a backup file.');return} restoreObj(o)};
   rd.readAsText(file);
+}
+function restoreObj(o){
+  if(!o||!Array.isArray(o.goals)||typeof o.entries!=='object'){toast('This file is not a notebook backup.');return}
+  if(S&&Object.values(S.entries||{}).some(x=>Object.keys(x).length)&&!confirm('Replace everything in this notebook with the backup?'))return;
+  const keep=S?{pin:S.pin,rec:S.rec,pinLen:S.pinLen,gd:S.gd}:{pin:null,rec:null};
+  S=Object.assign({v:1,created:Date.now(),lastBackup:null},o,keep); delete S.app; delete S.savedAt; save(); unlocked=true; toast('Backup restored ✓'); location.hash='#/'; route();
+}
+
+
+/* ---------- Google Drive backup ---------- */
+const GD_SCOPE='https://www.googleapis.com/auth/drive.file';
+const GD_FOLDER='My English Goals backups', GD_SHEET='My English Goals - history';
+let gdToken=null, gdExp=0, gdClient=null, gisLoading=null;
+const gd=()=>S.gd||(S.gd={});
+function loadGis(){
+  if(window.google&&google.accounts&&google.accounts.oauth2) return Promise.resolve();
+  if(gisLoading) return gisLoading;
+  gisLoading=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=()=>res();sc.onerror=()=>{gisLoading=null;rej(new Error('offline'))};document.head.appendChild(sc)});
+  return gisLoading;
+}
+function gdGetToken(interactive){
+  return new Promise((res,rej)=>{
+    if(gdToken&&Date.now()<gdExp-60000) return res(gdToken);
+    if(!window.google||!google.accounts||!google.accounts.oauth2) return rej(new Error('Google is not loaded. Check your internet and try again.'));
+    gdClient=google.accounts.oauth2.initTokenClient({client_id:gd().clientId,scope:GD_SCOPE,
+      callback:r=>{if(r&&r.access_token){gdToken=r.access_token;gdExp=Date.now()+(Number(r.expires_in)||3600)*1000;res(gdToken)}else rej(new Error((r&&r.error)||'Not allowed'))},
+      error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'The Google window was closed.':(e&&e.message)||'Google sign-in failed.'))});
+    gdClient.requestAccessToken(interactive?{prompt:'consent'}:{prompt:'',login_hint:gd().email||undefined});
+  });
+}
+async function gdFetch(url,opt={}){
+  const t=await gdGetToken(false);
+  const r=await fetch(url,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+t},opt.headers||{})}));
+  if(r.status===401){gdToken=null;throw new Error('Google sign-in expired. Tap again.')}
+  if(!r.ok) throw new Error('Google Drive error '+r.status);
+  return r.status===204?null:r.json();
+}
+const q=x=>encodeURIComponent(x);
+async function gdFind(name,parent,mime){
+  let qs=`name='${name.replace(/'/g,"\\'")}' and trashed=false`+(parent?` and '${parent}' in parents`:'')+(mime?` and mimeType='${mime}'`:'');
+  const r=await gdFetch('https://www.googleapis.com/drive/v3/files?fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc&q='+q(qs));
+  return r.files&&r.files[0];
+}
+async function gdFolder(){
+  if(gd().folderId){try{const f=await gdFetch('https://www.googleapis.com/drive/v3/files/'+gd().folderId+'?fields=id,trashed');if(f&&!f.trashed)return f.id}catch(e){}}
+  let f=await gdFind(GD_FOLDER,null,'application/vnd.google-apps.folder');
+  if(!f) f=await gdFetch('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:GD_FOLDER,mimeType:'application/vnd.google-apps.folder'})});
+  gd().folderId=f.id; save(); return f.id;
+}
+async function gdUpload(meta,body,mime,fileId){
+  const b='enb'+Math.random().toString(36).slice(2);
+  const payload=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: ${mime}\r\n\r\n${body}\r\n--${b}--`;
+  const url='https://www.googleapis.com/upload/drive/v3/files'+(fileId?'/'+fileId:'')+'?uploadType=multipart&fields=id';
+  return gdFetch(url,{method:fileId?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:payload});
+}
+async function gdBackup(){
+  const folder=await gdFolder(), name='english-goals-backup-'+today()+'.json';
+  const ex=await gdFind(name,folder);
+  await gdUpload(ex?{name}:{name,parents:[folder]},backupJson(),'application/json',ex&&ex.id);
+  const csv=backupCsv().replace(/^﻿/,'');
+  let sh=gd().sheetId; if(sh){try{const f=await gdFetch('https://www.googleapis.com/drive/v3/files/'+sh+'?fields=id,trashed');if(!f||f.trashed)sh=null}catch(e){sh=null}}
+  if(!sh){const f=await gdFind(GD_SHEET,folder);sh=f&&f.id}
+  const r=await gdUpload(sh?{name:GD_SHEET}:{name:GD_SHEET,parents:[folder],mimeType:'application/vnd.google-apps.spreadsheet'},csv,'text/csv',sh);
+  gd().sheetId=(r&&r.id)||sh; markBackup();
+}
+async function gdList(){
+  const folder=await gdFolder();
+  const r=await gdFetch('https://www.googleapis.com/drive/v3/files?fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc&pageSize=15&q='+q(`'${folder}' in parents and trashed=false and mimeType='application/json'`));
+  return r.files||[];
+}
+async function gdConnect(){
+  const t=await gdGetToken(true);
+  const a=await fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',{headers:{Authorization:'Bearer '+t}}).then(r=>r.json()).catch(()=>({}));
+  gd().email=(a.user&&a.user.emailAddress)||''; gd().connected=true; save();
+}
+const gdReady=()=>!!(S&&S.gd&&S.gd.clientId&&S.gd.connected);
+let gdBusy=false;
+async function runDrive(fn,okMsg){
+  if(gdBusy)return; gdBusy=true; toast('Working with Google Drive…');
+  try{await loadGis(); await fn(); if(okMsg) toast(okMsg)}catch(e){toast(e.message||'Something went wrong.')}finally{gdBusy=false; if(!/^#\/goal/.test(location.hash)) route()}
 }
 
 /* ---------- router & events ---------- */
@@ -844,7 +930,14 @@ const ACTS={
   saveGoal(el){saveGoal(el.dataset.id)},
   delGoal(el){const g=goalById(el.dataset.id);if(!confirm('Delete "'+g.name+'" and all its history?'))return;S.goals=S.goals.filter(x=>x!==g);delete S.entries[g.id];save();go('#/')},
   moveGoal(el){const i=S.goals.findIndex(x=>x.id===el.dataset.id),j=i+Number(el.dataset.dir);if(j<0||j>=S.goals.length)return;[S.goals[i],S.goals[j]]=[S.goals[j],S.goals[i]];save();route()},
-  backup(){const d=today();download('english-notebook-'+d+'.json',backupJson(),'application/json');setTimeout(()=>download('english-notebook-'+d+'.csv',backupCsv(),'text/csv'),900);markBackup();toast('Backup saved. Now upload it to Drive.');setTimeout(route,1000)},
+  gdConnect(){const v=($('#gdcid').value||'').trim();if(!/\.apps\.googleusercontent\.com$/.test(v)){toast('Please paste the Client ID. It ends with .apps.googleusercontent.com');return}
+    gd().clientId=v;save();runDrive(async()=>{await gdConnect();await gdBackup()},'Connected. First backup saved in Drive ✓')},
+  gdBackup(){runDrive(gdBackup,'Backed up to Google Drive ✓')},
+  gdDisconnect(){if(!confirm('Disconnect Google Drive? Your files stay in Drive.'))return;try{if(gdToken&&window.google)google.accounts.oauth2.revoke(gdToken)}catch(e){}gdToken=null;S.gd={clientId:gd().clientId};save();route()},
+  gdRestoreList(){runDrive(async()=>{const fs=await gdList();setTimeout(()=>{const el=$('#gdlist');if(!el)return;el.innerHTML=fs.length?'<p class="small">Tap a backup to restore it. It replaces what is in this app now.</p>'+fs.map(f=>`<div class="row"><button class="btn" data-act="gdRestore" data-fid="${esc(f.id)}">${esc(f.name.replace('english-goals-backup-','').replace('.json',''))}</button></div>`).join(''):'<p class="empty">No backups in Drive yet.</p>'},50)})},
+  gdRestore(el){runDrive(async()=>{const o=await gdFetch('https://www.googleapis.com/drive/v3/files/'+el.dataset.fid+'?alt=media');restoreObj(o)})},
+  backup(){if(gdReady())return ACTS.gdBackup();return ACTS.backupFile()},
+  backupFile(){const d=today();download('english-notebook-'+d+'.json',backupJson(),'application/json');setTimeout(()=>download('english-notebook-'+d+'.csv',backupCsv(),'text/csv'),900);markBackup();toast('Backup saved. Now upload it to Drive.');setTimeout(route,1000)},
   dlJson(){download('english-notebook-'+today()+'.json',backupJson(),'application/json');markBackup();route()},
   dlCsv(){download('english-notebook-'+today()+'.csv',backupCsv(),'text/csv')},
   setpin(){location.hash='#/pin'},
@@ -869,6 +962,7 @@ $('#restoreFile').addEventListener('change',ev=>{const f=ev.target.files[0];if(f
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(S&&S.pin&&unlocked&&Date.now()-hiddenAt>60000){unlocked=false;route()}});
 window.addEventListener('hashchange',route);
 route();
+if(S&&S.gd&&S.gd.clientId&&navigator.onLine)loadGis().catch(()=>{});
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 </body>
