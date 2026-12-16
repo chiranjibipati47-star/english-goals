@@ -338,6 +338,18 @@ function freshData(){
 }
 const goalById=id=>S.goals.find(g=>g.id===id);
 const entriesOf=g=>(S.entries[g.id]=S.entries[g.id]||{});
+const hasRev=r=>!!r&&((Array.isArray(r.sc)&&r.sc.some(Boolean))||(r.fillers!==''&&r.fillers!=null));
+function reviewsOf(e){if(!e)return [];if(Array.isArray(e.rs))return e.rs;return e.r?[Object.assign({link:e.link||''},e.r)]:[]}
+function reviewItems(E){const out=[];Object.keys(E).sort().forEach(k=>reviewsOf(E[k]).forEach((r,i)=>{if(hasRev(r))out.push({k,i,r,e:{r,link:r.link}})}));return out}
+const postGoal=()=>S.goals.find(g=>isMine(g));
+function reviewSlots(k,e){
+  const pg=postGoal(), posted=pg?linksOf((S.entries[pg.id]||{})[k]):[];
+  const keyOf=u=>ytId(u)||u, rs=reviewsOf(e).slice(), slots=[];
+  posted.forEach(p=>{const j=rs.findIndex(r=>r.link&&keyOf(r.link)===keyOf(p));slots.push({link:p,r:j>=0?rs.splice(j,1)[0]:null,posted:true})});
+  rs.forEach(r=>{if(!r.link){const f=slots.find(x=>!x.r);if(f){f.r=r;return}}slots.push({link:r.link||'',r,posted:false})});
+  if(!slots.length) slots.push({link:'',r:null,posted:false});
+  return slots;
+}
 function reviewTotal(e){if(!e||!e.r||!e.r.sc)return null;const v=e.r.sc.filter(x=>x);return v.length?v.reduce((a,b)=>a+b,0):null}
 
 /* ---------- statistics ---------- */
@@ -356,12 +368,12 @@ function stats(g){
   const pct=Math.min(100,Math.round(l30/(Math.max(1,g.days)*30/7)*100));
   let total=0; for(const k of doneKeys) total+=Number(E[k].amt)||0;
   const wd=[0,0,0,0,0,0,0]; for(const k of doneKeys) wd[parse(k).getDay()]++;
-  const reviews=Object.keys(E).sort().filter(k=>reviewTotal(E[k])!==null||(E[k].r&&E[k].r.fillers!==''&&E[k].r.fillers!=null));
+  const reviews=reviewItems(E);
   return {E,doneKeys,set,cur,best,week,l30,pct,total,wd,count:doneKeys.length,reviews};
 }
 function mainTiles(g,st){
   const t=[[st.cur,st.cur===1?'day streak':'days streak'],[st.week+'/'+g.days,'this week']];
-  if(g.kind==='review'){const sc=st.reviews.map(k=>reviewTotal(st.E[k])).filter(x=>x!==null);t.push([sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):'–','avg score /40'])}
+  if(g.kind==='review'){const sc=st.reviews.map(it=>reviewTotal(it.e)).filter(x=>x!==null);t.push([sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):'–','avg score /40'])}
   else if(g.unit) t.push([st.total,g.unit+' in total']);
   else t.push([st.count,'days done']);
   return t;
@@ -531,13 +543,13 @@ function viewGoal(id){
     extra=`<h3>Last 30 days</h3><p class="small">How many ${esc(g.unit)} each day. Average: ${avg} a day.</p>${barChart(vals,labs,{target:g.target,title:'Last 30 days'})}`;
   }
   // history
-  const keys=Object.keys(st.E).filter(k=>{const x=st.E[k];return x&&(x.done||x.note||linksOf(x).length||x.r)}).sort().reverse();
+  const keys=Object.keys(st.E).filter(k=>{const x=st.E[k];return x&&(x.done||x.note||linksOf(x).length||x.r||x.rs)}).sort().reverse();
   const showAll=histAll===g.id;const shown=showAll?keys:keys.slice(0,20);
   const hist=keys.length?`<ul class="hist">${shown.map(k=>{const x=st.E[k];
     let info=[]; if(x.amt&&g.unit) info.push(x.amt+' '+g.unit);
-    if(g.kind==='review'){const tt=reviewTotal(x);if(tt!==null)info.push('score '+tt+'/40');if(x.r&&x.r.fillers!==''&&x.r.fillers!=null)info.push(x.r.fillers+' fillers')}
+    if(g.kind==='review'){const rv=reviewsOf(x).filter(hasRev);if(rv.length>1)info.push(rv.length+' videos');rv.forEach(r=>{const tt=reviewTotal({r});if(tt!==null)info.push('score '+tt+'/40');if(r.fillers!==''&&r.fillers!=null)info.push(r.fillers+' fillers')})}
     const sm=[x.r&&x.r.topic?'Topic: '+x.r.topic:'',x.note||'',x.r&&x.r.next?'Next fix: '+x.r.next:''].filter(Boolean).map(s=>`<small>${esc(s)}</small>`).join('');
-    return `<li data-go="#/goal/${g.id}/day/${k}"><span class="d">${fmtShort(k)}</span><span class="${x.done?'tk':'x'}">${x.done?'✓':'–'}</span><span class="body">${esc(info.join(' · ')||(x.done?'Done':'Not done'))}${sm}</span>${linksOf(x).map(l=>thumb(l,'sm')).join('')}</li>`}).join('')}</ul>${keys.length>shown.length?`<div class="row"><button class="btn" data-act="showAll" data-id="${g.id}">Show all ${keys.length} days</button></div>`:''}`:`<p class="empty">Nothing written yet. Tick today to start.</p>`;
+    return `<li data-go="#/goal/${g.id}/day/${k}"><span class="d">${fmtShort(k)}</span><span class="${x.done?'tk':'x'}">${x.done?'✓':'–'}</span><span class="body">${esc(info.join(' · ')||(x.done?'Done':'Not done'))}${sm}</span>${(g.kind==='review'?reviewsOf(x).map(r=>r.link).filter(Boolean):linksOf(x)).map(l=>thumb(l,'sm')).join('')}</li>`}).join('')}</ul>${keys.length>shown.length?`<div class="row"><button class="btn" data-act="showAll" data-id="${g.id}">Show all ${keys.length} days</button></div>`:''}`:`<p class="empty">Nothing written yet. Tick today to start.</p>`;
   render(`<button class="back" data-go="#/">← All goals</button>
    <div class="top"><div><h1>${esc(g.name)}</h1><p class="sub">Goal: ${g.target&&g.unit?esc(g.target+' '+g.unit)+' · ':''}${daysText(g.days)}</p></div>
    <button class="back" data-go="#/edit/${g.id}">✎ Edit</button></div>
@@ -562,27 +574,26 @@ function viewGoal(id){
 }
 
 function reviewStats(g,st){
-  const ks=st.reviews; if(!ks.length) return `<h3>Video progress</h3><p class="empty">Fill your first review sheet to see your scores and fillers here.</p>`;
-  const E=st.E;
+  const its=st.reviews; if(!its.length) return `<h3>Video progress</h3><p class="empty">Fill your first review sheet to see your scores and fillers here.</p>`;
   const sc=[],scl=[],fl=[],fll=[];
-  ks.forEach((k,i)=>{const t=reviewTotal(E[k]);if(t!==null){sc.push(t);scl.push('D'+(i+1))}const f=E[k].r.fillers;if(f!==''&&f!=null){fl.push(Number(f));fll.push('D'+(i+1))}});
-  const first=E[ks[0]],last=E[ks[ks.length-1]];
+  its.forEach((it,i)=>{const t=reviewTotal(it.e);if(t!==null){sc.push(t);scl.push('V'+(i+1))}const f=it.r.fillers;if(f!==''&&f!=null){fl.push(Number(f));fll.push('V'+(i+1))}});
+  const first=its[0].e,last=its[its.length-1].e;
   const cmp=(a,b,lowGood)=>a==null||b==null?'':(b===a?'same':(lowGood?(b<a?'better ↓':'worse ↑'):(b>a?'better ↑':'worse ↓')));
   const f1=first.r.fillers===''||first.r.fillers==null?null:Number(first.r.fillers), fL=last.r.fillers===''||last.r.fillers==null?null:Number(last.r.fillers);
   const s1=reviewTotal(first), sL=reviewTotal(last);
-  const fixed=ks.map(k=>E[k].r.fixw).filter(Boolean); const yes=fixed.filter(x=>x==='Yes').length;
-  const avgOf=i=>{const v=ks.map(k=>E[k].r.sc&&E[k].r.sc[i]).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
+  const fixed=its.map(it=>it.r.fixw).filter(Boolean); const yes=fixed.filter(x=>x==='Yes').length;
+  const avgOf=i=>{const v=its.map(it=>it.r.sc&&it.r.sc[i]).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
   const AR=areasOf(g);
   const avgs=AR.map((s,i)=>Math.round(avgOf(i)*10)/10);
   const pos=avgs.filter(x=>x>0); const weak=pos.length?AR[avgs.indexOf(Math.min(...pos))][0]:'–';
-  const rows=ks.map((k,i)=>{const r=E[k].r;return `<tr data-go="#/goal/${g.id}/day/${k}" style="cursor:pointer"><td>${i+1}</td><td>${fmtShort(k).slice(4)}</td><td>${esc(r.fillers??'')}</td><td>${esc(r.restarts??'')}</td><td>${reviewTotal(E[k])??''}</td><td>${esc(r.next||'')}</td><td>${esc(r.fixw?r.fixw[0]:'')}</td><td>${esc(r.views||'')}</td></tr>`}).join('');
-  return `<h3>Day 1 vs latest</h3>
+  const rows=its.map((it,i)=>{const r=it.r;return `<tr data-go="#/goal/${g.id}/day/${it.k}/${it.i}" style="cursor:pointer"><td>${i+1}</td><td>${fmtShort(it.k).slice(4)}</td><td>${esc(r.fillers??'')}</td><td>${esc(r.restarts??'')}</td><td>${reviewTotal(it.e)??''}</td><td>${esc(r.next||'')}</td><td>${esc(r.fixw?r.fixw[0]:'')}</td><td>${esc(r.views||'')}</td></tr>`}).join('');
+  return `<h3>First video vs latest</h3>
    <div class="tiles t2">${tile((f1??'–')+' → '+(fL??'–'),'fillers in 60 s '+cmp(f1,fL,true))}${tile((s1??'–')+' → '+(sL??'–'),'score /40 '+cmp(s1,sL,false))}</div>
    <div class="tiles t2">${tile(fixed.length?yes+'/'+fixed.length:'–','fixes that worked')}${tile(weak,'weakest area – practise it')}</div>
    <h3>Fillers (first 60 s)</h3><p class="small">Lower is better.</p>${lineChart(fl,fll,{color:'#DF5830',title:'Fillers'})}
    <h3>Score out of 40</h3><p class="small">Higher is better.</p>${lineChart(sc,scl,{max:40,title:'Score'})}
    <h3>Average score by area</h3>${barChart(avgs,AR.map(s=>s[0].slice(0,5)),{max:5,h:120,showVals:true,title:'Average scores'})}
-   <h3>30-day tracker</h3><div class="tablewrap"><table class="track"><tr><th>Day</th><th>Date</th><th>Fillers</th><th>Restarts</th><th>Score</th><th>Next fix</th><th>Fixed?</th><th>Views</th></tr>${rows}</table></div>`;
+   <h3>30-day tracker</h3><div class="tablewrap"><table class="track"><tr><th>Video</th><th>Date</th><th>Fillers</th><th>Restarts</th><th>Score</th><th>Next fix</th><th>Fixed?</th><th>Views</th></tr>${rows}</table></div>`;
 }
 
 
@@ -643,8 +654,8 @@ function viewStats(){
 /* ---------- video scores page ---------- */
 function viewVideos(){
   const vids=[];
-  for(const g of S.goals.filter(x=>x.kind==='review')){const E=S.entries[g.id]||{};for(const k of Object.keys(E)){const e=E[k],t=reviewTotal(e);if(t!==null||(e.r&&e.r.fillers!==''&&e.r.fillers!=null))vids.push({g,k,e,t,f:e.r.fillers===''||e.r.fillers==null?null:Number(e.r.fillers),n:(e.r.sc||[]).filter(Boolean).length})}}
-  vids.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0); vids.forEach((v,i)=>v.day=i+1);
+  for(const g of S.goals.filter(x=>x.kind==='review')){const E=S.entries[g.id]||{};for(const it of reviewItems(E)){const e=it.e,t=reviewTotal(e);vids.push({g,k:it.k,i:it.i,e,t,f:e.r.fillers===''||e.r.fillers==null?null:Number(e.r.fillers),n:(e.r.sc||[]).filter(Boolean).length})}}
+  vids.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:a.i-b.i); vids.forEach((v,i)=>v.day=i+1);
   const sc=vids.filter(v=>v.t!==null&&v.n===8);
   let body;
   if(!vids.length) body=`<p class="empty">No videos scored yet. Open "Review my video" and fill a review sheet after each video.</p>`;
@@ -659,11 +670,11 @@ function viewVideos(){
       ${tile(last?last.t:'–','latest score')}${tile(ch===null?'–':(ch>0?'+':'')+ch,'Day 1 → latest')}${tile(avgF,'avg fillers (60 s)')}</div>
       ${a7!==null&&b7!==null?`<p>Last 7 videos: <span class="hl-text">${a7}/40</span> average. The 7 before: ${b7}/40. ${a7>b7?'You are getting better!':a7===b7?'Same level. Keep going.':'A little lower. Check your weakest area.'}</p>`:''}
       <h3>Score of each video</h3>
-      ${barChart(sc.map(v=>v.t),sc.map((v,i)=>sc.length<=12||i%Math.ceil(sc.length/10)===0?'D'+v.day:''),{max:40,h:150,showVals:sc.length<=15,title:'Score of each video'})}
-      <h3>Score line</h3>${lineChart(sc.map(v=>v.t),sc.map(v=>'D'+v.day),{max:40,title:'Score line'})}
-      <h3>Fillers line</h3><p class="small">Lower is better.</p>${lineChart(fl.map(v=>v.f),fl.map(v=>'D'+v.day),{color:'#DF5830',title:'Fillers'})}
+      ${barChart(sc.map(v=>v.t),sc.map((v,i)=>sc.length<=12||i%Math.ceil(sc.length/10)===0?'V'+v.day:''),{max:40,h:150,showVals:sc.length<=15,title:'Score of each video'})}
+      <h3>Score line</h3>${lineChart(sc.map(v=>v.t),sc.map(v=>'V'+v.day),{max:40,title:'Score line'})}
+      <h3>Fillers line</h3><p class="small">Lower is better.</p>${lineChart(fl.map(v=>v.f),fl.map(v=>'V'+v.day),{color:'#DF5830',title:'Fillers'})}
       <h3>All videos</h3>
-      ${vids.slice().reverse().map(v=>{const r=v.e.r;return `<div class="vrow" data-go="#/goal/${v.g.id}/day/${v.k}">
+      ${vids.slice().reverse().map(v=>{const r=v.e.r;return `<div class="vrow" data-go="#/goal/${v.g.id}/day/${v.k}/${v.i}">
         <div class="vt"><span><b>Video ${v.day}</b> · ${fmtShort(v.k)}${best&&v===best?'<span class="best">BEST</span>':''}</span><span class="vs">${v.t===null?'–':v.t}<span style="font-size:15px;font-weight:600">/40</span></span></div>
         ${r.topic?`<small>${esc(r.topic)}</small>`:''}
         <div class="vbar"><i style="width:${v.t===null?0:v.t/40*100}%"></i></div>
@@ -675,14 +686,18 @@ function viewVideos(){
 }
 
 /* ---------- one day page ---------- */
-function viewDay(id,k){
+function viewDay(id,k,vi){
   const g=goalById(id); if(!g) return go('#/');
   if(k==='today'||!/^\d{4}-\d{2}-\d{2}$/.test(k)) k=today();
-  const E=entriesOf(g); const e=E[k]||{}; const r=e.r||{};
-  let review='';
+  const E=entriesOf(g); const e=E[k]||{};
+  let r=e.r||{}, slots=null, link=e.link||'';
+  vi=Math.max(0,Number(vi)||0);
+  let review='', vtabs='';
   if(g.kind==='review'){
-    const prevK=Object.keys(E).filter(x=>x<k&&E[x].r&&E[x].r.next).sort().pop();
-    const prevFix=prevK?E[prevK].r.next:'';
+    slots=reviewSlots(k,e); if(vi>=slots.length) vi=0; daySlots={k,id,slots,vi};
+    r=slots[vi].r||{}; link=slots[vi].link||'';
+    if(slots.length>1) vtabs=`<h3>Videos from this day</h3><p class="small">Each video has its own review. Tap a video to review it.</p><div class="chips">${slots.map((sl,j)=>`<button class="chip ${j===vi?'on':''}" data-act="revTab" data-j="${j}">Video ${j+1}${hasRev(sl.r)?' ✓':''}</button>`).join('')}</div>`;
+    let prevFix=''; const its=reviewItems(E).filter(it=>it.r.next&&(it.k<k||(it.k===k&&it.i<vi))); if(its.length) prevFix=its[its.length-1].r.next;
     const sc=r.sc||[];
     review=`<h3>1. Last video's fix</h3>
      <label class="f">The fix I tried</label><input type="text" id="r_fix" value="${esc(r.fix??prevFix)}" placeholder="${prevFix?esc(prevFix):'(first video – no fix yet)'}">
@@ -714,9 +729,10 @@ function viewDay(id,k){
    <h1>${isToday?'Today':fmtShort(k)}</h1><p class="date">${fmtLong(k)}</p>
    ${locked?`<div class="note-red lockn">🔒 This day is locked. Ticks, scores and notes can't be changed after the day ends.${g.kind==='review'?' You can still add the video numbers (views, likes) at the bottom.':''}</div>`:`<p class="small">You can change today's entry until midnight. After that it is locked.</p>`}
    <div class="check ${e.done?'on':''}" id="doneBox" role="checkbox" aria-checked="${e.done?'true':'false'}" tabindex="0"><span class="sq"></span><span>${esc(g.name)} – done</span></div>
+   ${vtabs}${g.kind==='review'&&slots.length>1?`<h2 style="margin-top:14px">Video ${vi+1} review</h2>`:''}
    ${g.kind==='review'?`<label class="f">Video topic</label><input type="text" id="r_topic" value="${esc(r.topic||'')}"><label class="f">Video length</label><input type="text" id="r_len" value="${esc(r.len||'')}" placeholder="3:20">`:''}
    ${g.unit&&g.kind!=='review'?`<label class="f">How many ${esc(g.unit)}? ${g.target?`<small>(goal: ${g.target})</small>`:''}</label><input type="number" min="0" inputmode="numeric" id="amt" value="${esc(e.amt??'')}">`:''}
-   ${g.kind==='review'?`<label class="f">Video link <small>(paste the YouTube link)</small></label><input type="url" id="link" value="${esc(e.link||'')}" placeholder="https://youtube.com/..."><div id="ytprev">${thumb(e.link,'big')}</div>`:''}
+   ${g.kind==='review'?(slots[vi].posted?`<label class="f">Video link <small>(from your "${esc(postGoal().name)}" page)</small></label><input type="url" id="link" value="${esc(link)}" readonly><div id="ytprev">${thumb(link,'big')}</div>`:`<label class="f">Video link <small>(paste the YouTube link${postGoal()?', or add it on your "'+esc(postGoal().name)+'" page':''})</small></label><input type="url" id="link" value="${esc(link)}" placeholder="https://youtube.com/..."><div id="ytprev">${thumb(link,'big')}</div>`):''}
    ${g.kind==='link'?`<label class="f">Video links <small>(one box for each video)</small></label><div id="links"></div>
      <div class="row" id="addLinkRow"><button class="btn" data-act="addLinkBox">+ Add another video</button></div>
      ${isMine(g)?`<p class="small">Links you save here also show in <b>🎬 My videos</b>.</p>`:''}`:''}
@@ -758,13 +774,20 @@ function syncMyVideos(g,k,links){
   S.videos.unshift(...fresh); fresh.forEach(vidFetchInfo);
 }
 function updTotal(){const el=$('#tot');if(!el)return;const v=[...document.querySelectorAll('[data-score]')].map(o=>{const b=o.querySelector('.on');return b?Number(b.dataset.sc):0});const n=v.filter(Boolean).length;el.textContent=n?'Total: '+v.reduce((a,b)=>a+b,0)+' / 40'+(n<8?'  ('+n+' of 8 scored)':''):''}
-function saveDay(id,k){
+function putReview(e,k,nr){
+  const ds=daySlots&&daySlots.k===k?daySlots:null; const slots=ds?ds.slots:reviewSlots(k,e), vi=ds?ds.vi:0;
+  slots[vi].r=nr; if(!slots[vi].posted) slots[vi].link=nr.link;
+  e.rs=slots.filter(sl=>sl.r&&(hasRev(sl.r)||Object.keys(sl.r).some(x=>x!=='link'&&x!=='sc'&&sl.r[x]))).map(sl=>Object.assign({},sl.r,{link:sl.link}));
+  e.r=e.rs[0]?Object.assign({},e.rs[0]):undefined; if(e.r)delete e.r.link; e.link=e.rs[0]?e.rs[0].link:'';
+}
+function saveDay(id,k,next){
   const g=goalById(id), E=entriesOf(g); const e=Object.assign({},E[k]||{});
   if(k!==today()){ // locked day: only the 24-hour video numbers
-    if(!E[k]||g.kind!=='review'){toast('This day is locked.');return}
+    if(!E[k]||g.kind!=='review'){if(next)return go(next);toast('This day is locked.');return}
     const v=i=>{const el=$('#'+i);return el?el.value.trim():''};
-    e.r=Object.assign({},e.r||{},{views:v('r_views'),likes:v('r_likes'),comments:v('r_comm'),avd:v('r_avd'),best:v('r_best')});
-    E[k]=e; save(); toast('Video numbers saved.'); go('#/goal/'+id); return;
+    const ds=daySlots&&daySlots.k===k?daySlots:null, cur=ds&&ds.slots[ds.vi].r;
+    if(cur){Object.assign(cur,{views:v('r_views'),likes:v('r_likes'),comments:v('r_comm'),avd:v('r_avd'),best:v('r_best')});putReview(e,k,cur)}
+    E[k]=e; save(); if(next)return go(next); toast('Video numbers saved.'); go('#/goal/'+id); return;
   }
   e.done=$('#doneBox').classList.contains('on');
   const val=i=>{const el=$('#'+i);return el?el.value.trim():undefined};
@@ -776,11 +799,12 @@ function saveDay(id,k){
   if(g.kind==='review'){
     const sc=[...document.querySelectorAll('[data-score]')].map(o=>{const b=o.querySelector('.on');return b?Number(b.dataset.sc):0});
     const fw=document.querySelector('[data-group="fixw"] .on');
-    e.r={topic:val('r_topic'),len:val('r_len'),fix:val('r_fix'),fixw:fw?fw.dataset.chip:'',fillers:val('r_fillers'),restarts:val('r_restarts'),sc,
+    const nr={link:val('link')||'',topic:val('r_topic'),len:val('r_len'),fix:val('r_fix'),fixw:fw?fw.dataset.chip:'',fillers:val('r_fillers'),restarts:val('r_restarts'),sc,
       slips:val('r_slips'),phrases:val('r_phr'),good:val('r_good'),next:val('r_next'),how:val('r_how'),views:val('r_views'),likes:val('r_likes'),comments:val('r_comm'),avd:val('r_avd'),best:val('r_best')};
-    if(!e.done&&(sc.some(Boolean)||e.r.fillers!=='')) e.done=true;
+    putReview(e,k,nr);
+    if(!e.done&&hasRev(nr)) e.done=true;
   }
-  E[k]=e; save(); toast(e.done?'Saved. Well done! ✓':'Saved.'); go('#/goal/'+id);
+  E[k]=e; save(); if(next) return go(next); toast(e.done?'Saved. Well done! ✓':'Saved.'); go('#/goal/'+id);
 }
 
 /* ---------- add / edit goal ---------- */
@@ -855,8 +879,8 @@ function csvCell(v){v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.repla
 function backupCsv(){
   const head=['Date','Goal','Done','Amount','Unit','Link','Notes','Topic','Fillers (60s)','Restarts',...SCORES.map(s=>s[0]),'Total /40','Fix tried','Fix worked','Slips','New phrases','Went well','Next fix','How to practise','Views','Likes','Comments'];
   const rows=[head];
-  for(const g of S.goals){const E=S.entries[g.id]||{};for(const k of Object.keys(E).sort()){const e=E[k],r=e.r||{},sc=r.sc||[];
-    rows.push([k,g.name,e.done?'Yes':'No',e.amt??'',g.unit||'',linksOf(e).join(' '),e.note||'',r.topic||'',r.fillers??'',r.restarts??'',...SCORES.map((s,i)=>sc[i]||''),reviewTotal(e)??'',r.fix||'',r.fixw||'',r.slips||'',r.phrases||'',r.good||'',r.next||'',r.how||'',r.views||'',r.likes||'',r.comments||''])}}
+  for(const g of S.goals){const E=S.entries[g.id]||{};for(const k of Object.keys(E).sort()){const e0=E[k],rl=g.kind==='review'&&reviewsOf(e0).length?reviewsOf(e0):[e0.r||{}];for(const r of rl){const e={r,done:e0.done,amt:e0.amt,note:e0.note},sc=r.sc||[];
+    rows.push([k,g.name,e.done?'Yes':'No',e.amt??'',g.unit||'',g.kind==='review'?(r.link||e0.link||''):linksOf(e0).join(' '),e.note||'',r.topic||'',r.fillers??'',r.restarts??'',...SCORES.map((s,i)=>sc[i]||''),reviewTotal(e)??'',r.fix||'',r.fixw||'',r.slips||'',r.phrases||'',r.good||'',r.next||'',r.how||'',r.views||'',r.likes||'',r.comments||''])}}}
   rows.sort((a,b)=>a===head?-1:b===head?1:(a[0]<b[0]?-1:a[0]>b[0]?1:0));
   return '﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
 }
@@ -949,7 +973,7 @@ async function runDrive(fn,okMsg){
 
 
 /* ---------- my videos (many links with previews) ---------- */
-let vidPlaying=null, vidQuery='';
+let vidPlaying=null, vidQuery='', daySlots=null;
 const myVids=()=>(Array.isArray(S.videos)?S.videos:(S.videos=[]));
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
 function vidPreview(v){
@@ -1006,7 +1030,7 @@ function route(){
   if(S.pin&&!unlocked) return viewLock();
   const h=location.hash.replace(/^#\/?/,'').split('/');
   switch(h[0]){
-    case 'goal': return h[2]==='day'?viewDay(h[1],h[3]):viewGoal(h[1]);
+    case 'goal': return h[2]==='day'?viewDay(h[1],h[3],h[4]):viewGoal(h[1]);
     case 'edit': return viewEdit(h[1]);
     case 'new': return viewEdit(null);
     case 'settings': return viewSettings();
@@ -1044,6 +1068,7 @@ const ACTS={
   resetSheet(){SCORES.forEach((a,j)=>{$('#ar_n'+j).value=a[0];$('#ar_h'+j).value=a[1]});$('#g_ideas').value=FIX_IDEAS.join('\n');toast('Reset. Tap Save goal to keep it.')},
   showAll(el){histAll=el.dataset.id;const y=window.scrollY;route();window.scrollTo(0,y)},
   vidAdd(){vidAdd()},
+  revTab(el){if(!daySlots)return;const j=Number(el.dataset.j);if(j===daySlots.vi)return;saveDay(daySlots.id,daySlots.k,'#/goal/'+daySlots.id+'/day/'+daySlots.k+'/'+j)},
   addLinkBox(){addLinkBox('');const l=document.querySelectorAll('#links .lnk');l[l.length-1].focus()},
   vidPlay(el){vidPlaying=vidPlaying===el.dataset.vid?null:el.dataset.vid;const y=window.scrollY;viewMyVideos();window.scrollTo(0,y)},
   vidRename(el){const v=myVids().find(x=>x.id===el.dataset.vid);if(!v)return;const n=prompt('Name for this video:',v.title||'');if(n===null)return;v.title=n.trim().slice(0,200);v.named=!!v.title;save();const y=window.scrollY;viewMyVideos();window.scrollTo(0,y)},
