@@ -282,6 +282,8 @@ hr.pencil{height:1px;background:var(--border)}
 .plist{list-style:none;padding:0;margin:8px 0}
 .plist li{background:var(--surface);border-radius:12px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
 .plist li small{color:var(--muted)}
+.ytstats{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-weight:600;font-size:15px}
+.ytstats span{white-space:nowrap}
 .saved-note{color:var(--muted);font-size:14px;min-height:18px}
 .lbox{margin-bottom:14px}
 .lrow{display:flex;gap:8px;align-items:center}
@@ -726,6 +728,7 @@ function viewDay(id,k,vi){
      <div class="chips" id="ideas">${ideasOf(g).map(x=>`<button class="chip" data-idea="${esc(x)}">${esc(x)}</button>`).join('')}</div>
      <label class="f">How I'll practise it</label><input type="text" id="r_how" value="${esc(r.how||'')}">
      <h3>6. Numbers after 24 hours</h3>
+     ${ytKey()&&ytId(link)?`<div class="row" style="margin-top:0"><button class="btn hl" data-act="ytFill">↻ Fill from YouTube</button></div>`:''}
      <div class="pair"><div><label class="f">Views</label><input type="number" min="0" id="r_views" value="${esc(r.views||'')}"></div><div><label class="f">Likes</label><input type="number" min="0" id="r_likes" value="${esc(r.likes||'')}"></div></div>
      <div class="pair"><div><label class="f">Comments</label><input type="number" min="0" id="r_comm" value="${esc(r.comments||'')}"></div><div><label class="f">Avg. view time</label><input type="text" id="r_avd" value="${esc(r.avd||'')}" placeholder="0:45"></div></div>
      <label class="f">Best comment / feedback</label><input type="text" id="r_best" value="${esc(r.best||'')}">`;
@@ -867,6 +870,13 @@ function viewSettings(){
      <input type="text" id="gdcid" value="${esc(gd().clientId||'')}" placeholder="1234-abc.apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false">
      <div class="row"><button class="btn hl" data-act="gdConnect">Connect Google Drive</button></div>
      ${/^https:/.test(location.protocol)?'':'<p class="small">This works only in the installed app from your web link, not in a downloaded file.</p>'}`}
+   <h3>YouTube views & likes</h3>
+   ${ytKey()?`<p>✓ Key added. My videos shows live views and likes, and reviews have a <b>Fill from YouTube</b> button.</p>
+     <div class="row"><button class="btn" data-act="ytTest">Test the key</button><button class="link-btn" data-act="ytRemove">Remove key</button></div>`
+   :`<p>Paste your YouTube API key once to see live views and likes in the app.</p>
+     <label class="f">YouTube API key <small>(starts with AIza)</small></label>
+     <input type="text" id="ytkey" placeholder="AIza..." autocomplete="off" autocapitalize="off" spellcheck="false">
+     <div class="row"><button class="btn hl" data-act="ytSave">Save key</button></div>`}
    <h3>Back up to a file</h3>
    <p>Save your notebook as files on this device.</p>
    <p class="small">Last backup: ${lb?lb.getDate()+' '+MON[lb.getMonth()]+' '+lb.getFullYear():'never'}</p>
@@ -883,7 +893,7 @@ function viewSettings(){
    <p class="small">Everything is saved only in this browser on this device. If you clear your browser data, it will be gone, so keep backups in Google Drive.</p>`);
 }
 function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-function backupJson(){const o=Object.assign({},S);delete o.pin;delete o.rec;delete o.pinLen;delete o.gd;o.app='english-notebook';o.savedAt=new Date().toISOString();return JSON.stringify(o,null,1)}
+function backupJson(){const o=Object.assign({},S);delete o.pin;delete o.rec;delete o.pinLen;delete o.gd;delete o.yt;o.app='english-notebook';o.savedAt=new Date().toISOString();return JSON.stringify(o,null,1)}
 function csvCell(v){v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function backupCsv(){
   const head=['Date','Goal','Done','Amount','Unit','Link','Notes','Topic','Fillers (60s)','Restarts',...SCORES.map(s=>s[0]),'Total /40','Fix tried','Fix worked','Slips','New phrases','Went well','Next fix','How to practise','Views','Likes','Comments'];
@@ -902,7 +912,7 @@ function doRestore(file){
 function restoreObj(o){
   if(!o||!Array.isArray(o.goals)||typeof o.entries!=='object'){toast('This file is not a notebook backup.');return}
   if(S&&Object.values(S.entries||{}).some(x=>Object.keys(x).length)&&!confirm('Replace everything in this notebook with the backup?'))return;
-  const keep=S?{pin:S.pin,rec:S.rec,pinLen:S.pinLen,gd:S.gd}:{pin:null,rec:null};
+  const keep=S?{pin:S.pin,rec:S.rec,pinLen:S.pinLen,gd:S.gd,yt:S.yt}:{pin:null,rec:null};
   S=Object.assign({v:1,created:Date.now(),lastBackup:null},o,keep); delete S.app; delete S.savedAt; save(); unlocked=true; toast('Backup restored ✓'); location.hash='#/'; route();
 }
 
@@ -996,6 +1006,7 @@ function viewMyVideos(){
   const list=all.filter(v=>!q||(v.title||'').toLowerCase().includes(q)||v.url.toLowerCase().includes(q));
   const cards=list.map(v=>{const d=new Date(v.added);return `<div class="vcard">${vidPreview(v)}
     <h2 class="vtitle">${esc(v.title||(ytId(v.url)?'YouTube video':hostOf(v.url)||'Video'))}</h2>
+    ${ytStatsHtml(v.url)}
     <p class="vmeta">${v.day?'Posted '+fmtShort(v.day)+' '+v.day.slice(0,4)+' · from your daily log':'Added '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()}</p>
     <div class="row">${ytId(v.url)?`<button class="btn ${vidPlaying===v.id?'':'hl'}" data-act="vidPlay" data-vid="${v.id}">${vidPlaying===v.id?'■ Stop':'▶ Play here'}</button>`:''}
     <a class="btn" href="${esc(v.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open ↗</a>
@@ -1006,8 +1017,11 @@ function viewMyVideos(){
     <textarea id="vlinks" placeholder="https://youtu.be/...&#10;https://youtube.com/shorts/..."></textarea>
     <div class="row"><button class="btn hl" data-act="vidAdd">+ Add videos</button></div>
     <h3>${all.length} ${all.length===1?'video':'videos'}</h3>
+    ${ytKey()?(()=>{let tv=0,tl=0,n=0;all.forEach(v=>{const st=ytStat(ytId(v.url));if(st&&!st.missing){tv+=Number(st.v)||0;tl+=Number(st.l)||0;n++}});const lastAt=Math.max(0,...all.map(v=>(ytStat(ytId(v.url))||{}).at||0));
+      return `${n?`<div class="tiles t3">${tile(nf(tv),'total views')}${tile(nf(tl),'total likes')}${tile(n?nf(Math.round(tv/n)):'–','views per video')}</div>`:''}<div class="row"><button class="btn" data-act="ytRefresh">↻ Update views & likes</button>${lastAt?`<span class="small">Updated ${new Date(lastAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</span>`:''}</div>`})():`<p class="small">Want live views and likes here? Add your YouTube key in <a href="#/settings" class="olink" style="margin:0">⚙ Settings</a>.</p>`}
     ${all.length>6?`<input type="text" id="vq" placeholder="Search my videos…" value="${esc(vidQuery)}" style="width:100%;max-width:420px">`:''}
     ${all.length?(list.length?`<div class="vgrid">${cards}</div>`:'<p class="empty">No video matches your search.</p>'):'<p class="empty">No videos yet. Paste your first link above.</p>'}`);
+  if(ytKey()) ytRefreshHere(false);
   const qi=$('#vq'); if(qi){qi.addEventListener('input',()=>{vidQuery=qi.value;const p=qi.selectionStart;viewMyVideos();const n=$('#vq');n.focus();n.setSelectionRange(p,p)})}
 }
 async function vidFetchInfo(v){
@@ -1032,6 +1046,42 @@ function vidAdd(){
   toast(added?(added===1?'1 video added ✓':added+' videos added ✓')+(dup?' ('+dup+' already in the list)':''):'Already in your list.');
 }
 
+
+
+/* ---------- YouTube views & likes (Data API v3, user's own key) ---------- */
+const ytKey=()=>(S.yt&&S.yt.key)||'';
+const ytStat=id=>(S.ytStats||{})[id]||null;
+const nf=n=>Number(n||0).toLocaleString('en-IN');
+let ytBusy=false;
+async function ytFetchStats(ids,force){
+  const key=ytKey(); if(!key||ytBusy) return false;
+  S.ytStats=S.ytStats||{}; const now=Date.now();
+  const need=[...new Set(ids.filter(Boolean))].filter(id=>force||!S.ytStats[id]||now-S.ytStats[id].at>3600e3);
+  if(!need.length) return false;
+  ytBusy=true;
+  try{
+    for(let i=0;i<need.length;i+=50){
+      const part=need.slice(i,i+50);
+      const r=await fetch('https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet&id='+part.join(',')+'&key='+encodeURIComponent(key));
+      const o=await r.json().catch(()=>({}));
+      if(!r.ok){const m=(o.error&&o.error.message)||('Error '+r.status);throw new Error('YouTube: '+m.replace(/<[^>]+>/g,''))}
+      (o.items||[]).forEach(it=>{const st=it.statistics||{};S.ytStats[it.id]={v:st.viewCount,l:st.likeCount,c:st.commentCount,t:it.snippet&&it.snippet.title,at:now}});
+      part.forEach(id=>{if(!S.ytStats[id])S.ytStats[id]={missing:true,at:now}});
+    }
+    myVids().forEach(v=>{const id=ytId(v.url),st=id&&S.ytStats[id];if(st&&st.t&&!v.named)v.title=st.t});
+    save(); return true;
+  }finally{ytBusy=false}
+}
+function ytStatsHtml(url){
+  const id=ytId(url); if(!id||!ytKey()) return '';
+  const st=ytStat(id); if(!st) return `<div class="ytstats"><small>Loading views…</small></div>`;
+  if(st.missing) return `<div class="ytstats"><small>No numbers (video is private or removed)</small></div>`;
+  return `<div class="ytstats"><span>👁 ${nf(st.v)} views</span>${st.l!=null?`<span>👍 ${nf(st.l)} likes</span>`:''}${st.c!=null?`<span>💬 ${nf(st.c)}</span>`:''}</div>`;
+}
+function ytRefreshHere(force){
+  const ids=myVids().map(v=>ytId(v.url));
+  ytFetchStats(ids,force).then(ch=>{if(ch&&location.hash==='#/myvideos'&&!document.activeElement.matches('textarea,input')){const y=window.scrollY;viewMyVideos();window.scrollTo(0,y)}if(force)toast('Views and likes updated ✓')}).catch(e=>toast(e.message));
+}
 
 /* ---------- plan next video ---------- */
 const plans=()=>(Array.isArray(S.plans)?S.plans:(S.plans=[]));
@@ -1128,6 +1178,13 @@ const ACTS={
   resetSheet(){SCORES.forEach((a,j)=>{$('#ar_n'+j).value=a[0];$('#ar_h'+j).value=a[1]});$('#g_ideas').value=FIX_IDEAS.join('\n');toast('Reset. Tap Save goal to keep it.')},
   showAll(el){histAll=el.dataset.id;const y=window.scrollY;route();window.scrollTo(0,y)},
   vidAdd(){vidAdd()},
+  ytRefresh(){ytRefreshHere(true)},
+  ytSave(){const v=($('#ytkey').value||'').trim();if(!/^AIza[0-9A-Za-z_-]{20,}$/.test(v)){toast('That does not look like a key. It starts with AIza.');return}
+    S.yt={key:v};save();ytFetchStats(['jNQXAC9IVRw'],true).then(()=>{toast('Key works ✓');route()}).catch(e=>{toast(e.message);route()})},
+  ytTest(){ytFetchStats(['jNQXAC9IVRw'],true).then(()=>toast('Key works ✓')).catch(e=>toast(e.message))},
+  ytRemove(){if(!confirm('Remove the YouTube key?'))return;delete S.yt;save();route()},
+  ytFill(){const id=ytId(($('#link')||{}).value);if(!id)return;ytFetchStats([id],true).then(()=>{const st=ytStat(id);if(!st||st.missing){toast('No numbers for this video.');return}
+    const set=(i,v)=>{const el=$('#'+i);if(el&&v!=null)el.value=v};set('r_views',st.v);set('r_likes',st.l);set('r_comm',st.c);toast('Filled. Tap Save to keep them.')}).catch(e=>toast(e.message))},
   planNew(){const p=plans().find(x=>!x.done&&!x.topic&&!x.script&&!x.brain&&!x.hook&&!x.ending)||newPlan();go('#/plan/'+p.id)},
   planDone(el){const p=plans().find(x=>x.id===el.dataset.pid);if(!p)return;p.done=true;save();toast('Great! Now post it and review it.');go('#/plan/'+p.id)},
   planUndone(el){const p=plans().find(x=>x.id===el.dataset.pid);if(!p)return;p.done=false;save();go('#/plan/'+p.id)},
