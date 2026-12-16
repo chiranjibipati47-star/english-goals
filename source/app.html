@@ -274,6 +274,11 @@ hr.pencil{height:1px;background:var(--border)}
 .vcard .row{margin-top:8px}
 .vcard .row .btn{min-height:38px;padding:6px 12px;font-size:15px}
 #vlinks{width:100%;min-height:96px}
+.lbox{margin-bottom:14px}
+.lrow{display:flex;gap:8px;align-items:center}
+.lrow .lnk{flex:1;min-width:0}
+.lrow .btn{min-height:40px;padding:6px 12px}
+.lprev .yt,.lprev .olink{margin-top:8px}
 </style>
 </head>
 <body>
@@ -318,6 +323,7 @@ function safeUrl(u){u=String(u||'').trim();return /^https?:\/\//i.test(u)?u:''}
 function thumb(u,size){const id=ytId(u),href=safeUrl(u);if(!href)return '';
   if(!id) return `<a class="olink" href="${esc(href)}" target="_blank" rel="noopener">Open link ↗</a>`;
   return `<a class="yt ${size||''}" href="${esc(href)}" target="_blank" rel="noopener" aria-label="Watch video"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')"><span class="play">▶</span></a>`}
+const linksOf=e=>!e?[]:Array.isArray(e.links)?e.links.filter(Boolean):(e.link?[e.link]:[]);
 const KINDS={basic:'Simple: tick it + how much',link:'With a video link (for shadowing)',review:'Video review sheet (scores, fillers, fix)'};
 
 function freshData(){
@@ -525,13 +531,13 @@ function viewGoal(id){
     extra=`<h3>Last 30 days</h3><p class="small">How many ${esc(g.unit)} each day. Average: ${avg} a day.</p>${barChart(vals,labs,{target:g.target,title:'Last 30 days'})}`;
   }
   // history
-  const keys=Object.keys(st.E).filter(k=>{const x=st.E[k];return x&&(x.done||x.note||x.link||x.r)}).sort().reverse();
+  const keys=Object.keys(st.E).filter(k=>{const x=st.E[k];return x&&(x.done||x.note||linksOf(x).length||x.r)}).sort().reverse();
   const showAll=histAll===g.id;const shown=showAll?keys:keys.slice(0,20);
   const hist=keys.length?`<ul class="hist">${shown.map(k=>{const x=st.E[k];
     let info=[]; if(x.amt&&g.unit) info.push(x.amt+' '+g.unit);
     if(g.kind==='review'){const tt=reviewTotal(x);if(tt!==null)info.push('score '+tt+'/40');if(x.r&&x.r.fillers!==''&&x.r.fillers!=null)info.push(x.r.fillers+' fillers')}
     const sm=[x.r&&x.r.topic?'Topic: '+x.r.topic:'',x.note||'',x.r&&x.r.next?'Next fix: '+x.r.next:''].filter(Boolean).map(s=>`<small>${esc(s)}</small>`).join('');
-    return `<li data-go="#/goal/${g.id}/day/${k}"><span class="d">${fmtShort(k)}</span><span class="${x.done?'tk':'x'}">${x.done?'✓':'–'}</span><span class="body">${esc(info.join(' · ')||(x.done?'Done':'Not done'))}${sm}</span>${x.link?thumb(x.link,'sm'):''}</li>`}).join('')}</ul>${keys.length>shown.length?`<div class="row"><button class="btn" data-act="showAll" data-id="${g.id}">Show all ${keys.length} days</button></div>`:''}`:`<p class="empty">Nothing written yet. Tick today to start.</p>`;
+    return `<li data-go="#/goal/${g.id}/day/${k}"><span class="d">${fmtShort(k)}</span><span class="${x.done?'tk':'x'}">${x.done?'✓':'–'}</span><span class="body">${esc(info.join(' · ')||(x.done?'Done':'Not done'))}${sm}</span>${linksOf(x).map(l=>thumb(l,'sm')).join('')}</li>`}).join('')}</ul>${keys.length>shown.length?`<div class="row"><button class="btn" data-act="showAll" data-id="${g.id}">Show all ${keys.length} days</button></div>`:''}`:`<p class="empty">Nothing written yet. Tick today to start.</p>`;
   render(`<button class="back" data-go="#/">← All goals</button>
    <div class="top"><div><h1>${esc(g.name)}</h1><p class="sub">Goal: ${g.target&&g.unit?esc(g.target+' '+g.unit)+' · ':''}${daysText(g.days)}</p></div>
    <button class="back" data-go="#/edit/${g.id}">✎ Edit</button></div>
@@ -710,7 +716,10 @@ function viewDay(id,k){
    <div class="check ${e.done?'on':''}" id="doneBox" role="checkbox" aria-checked="${e.done?'true':'false'}" tabindex="0"><span class="sq"></span><span>${esc(g.name)} – done</span></div>
    ${g.kind==='review'?`<label class="f">Video topic</label><input type="text" id="r_topic" value="${esc(r.topic||'')}"><label class="f">Video length</label><input type="text" id="r_len" value="${esc(r.len||'')}" placeholder="3:20">`:''}
    ${g.unit&&g.kind!=='review'?`<label class="f">How many ${esc(g.unit)}? ${g.target?`<small>(goal: ${g.target})</small>`:''}</label><input type="number" min="0" inputmode="numeric" id="amt" value="${esc(e.amt??'')}">`:''}
-   ${g.kind!=='basic'?`<label class="f">${g.kind==='review'?'Video link':'Video link'} <small>(paste the YouTube link)</small></label><input type="url" id="link" value="${esc(e.link||'')}" placeholder="https://youtube.com/..."><div id="ytprev">${thumb(e.link,'big')}</div>`:''}
+   ${g.kind==='review'?`<label class="f">Video link <small>(paste the YouTube link)</small></label><input type="url" id="link" value="${esc(e.link||'')}" placeholder="https://youtube.com/..."><div id="ytprev">${thumb(e.link,'big')}</div>`:''}
+   ${g.kind==='link'?`<label class="f">Video links <small>(one box for each video)</small></label><div id="links"></div>
+     <div class="row" id="addLinkRow"><button class="btn" data-act="addLinkBox">+ Add another video</button></div>
+     ${isMine(g)?`<p class="small">Links you save here also show in <b>🎬 My videos</b>.</p>`:''}`:''}
    ${review}
    <label class="f">${g.kind==='review'?'Other notes':'Notes'}</label><textarea id="note" placeholder="${g.kind==='basic'?'Write today\'s phrases or what you learned…':'What did you notice?'}">${esc(e.note||'')}</textarea>
    <div class="row" style="margin-top:20px"><button class="btn big hl" data-act="saveDay" data-id="${g.id}" data-k="${k}">Save</button>
@@ -719,6 +728,9 @@ function viewDay(id,k){
   if(!locked){db.onclick=flip; db.onkeydown=ev=>{if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();flip()}}}
   if(g.kind==='review') updTotal();
   const li=$('#link'); if(li) li.addEventListener('input',()=>{$('#ytprev').innerHTML=thumb(li.value,'big')});
+  if($('#links')){const ls=linksOf(e);const n=Math.max(1,ls.length,Math.min(20,Number(e.amt)||0));for(let i=0;i<n;i++)addLinkBox(ls[i]||'');
+    const a=$('#amt'); if(a&&!locked) a.addEventListener('input',()=>{const want=Math.min(20,Number(a.value)||0);while(document.querySelectorAll('#links .lbox').length<want)addLinkBox('')});
+    if(locked){const r=$('#addLinkRow');if(r)r.remove();document.querySelectorAll('.lrow .btn').forEach(b=>b.remove());document.querySelectorAll('#links .lbox').forEach(b=>{if(!b.querySelector('.lnk').value)b.remove()})}}
   if(locked){
     const open=new Set(['r_views','r_likes','r_comm','r_avd','r_best']);
     document.querySelectorAll('#app input,#app textarea,#app select').forEach(el=>{if(!open.has(el.id)){el.readOnly=true;el.disabled=true;el.removeAttribute('placeholder')}});
@@ -727,6 +739,23 @@ function viewDay(id,k){
     ['#ideas','[data-act=delDay]'].forEach(q=>{const el=$(q);if(el)el.remove()});
     const sb=$('[data-act=saveDay]'); if(sb){if(g.kind==='review')sb.textContent='Save video numbers';else sb.remove()}
   }
+}
+const isMine=g=>g&&g.kind==='link'&&/video/i.test(g.unit||'')&&!/shadow/i.test(g.name||'');
+function addLinkBox(val){
+  const box=$('#links'); if(!box) return;
+  const d=document.createElement('div'); d.className='lbox';
+  d.innerHTML=`<div class="lrow"><input type="url" class="lnk" placeholder="https://youtube.com/..."><button class="btn red" type="button" aria-label="Remove this link">✕</button></div><div class="lprev"></div>`;
+  const inp=d.querySelector('.lnk'), pv=d.querySelector('.lprev'); inp.value=val||''; pv.innerHTML=thumb(inp.value,'mid');
+  inp.addEventListener('input',()=>{pv.innerHTML=thumb(inp.value,'mid');const a=$('#amt'),n=[...document.querySelectorAll('#links .lnk')].filter(x=>x.value.trim()).length;if(a&&(Number(a.value)||0)<n)a.value=n});
+  d.querySelector('button').addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();if(document.querySelectorAll('#links .lbox').length>1)d.remove();else{inp.value='';pv.innerHTML=''}});
+  box.appendChild(d);
+}
+function syncMyVideos(g,k,links){
+  const keyOf=u=>ytId(u)||u, want=new Set(links.map(keyOf));
+  S.videos=myVids().filter(v=>!(v.from===g.id&&v.day===k&&!want.has(keyOf(v.url))));
+  const have=new Set(S.videos.map(v=>keyOf(v.url))); const fresh=[];
+  links.forEach(u=>{if(!safeUrl(u)||have.has(keyOf(u)))return;have.add(keyOf(u));fresh.push({id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),url:u,title:'',added:Date.now(),from:g.id,day:k})});
+  S.videos.unshift(...fresh); fresh.forEach(vidFetchInfo);
 }
 function updTotal(){const el=$('#tot');if(!el)return;const v=[...document.querySelectorAll('[data-score]')].map(o=>{const b=o.querySelector('.on');return b?Number(b.dataset.sc):0});const n=v.filter(Boolean).length;el.textContent=n?'Total: '+v.reduce((a,b)=>a+b,0)+' / 40'+(n<8?'  ('+n+' of 8 scored)':''):''}
 function saveDay(id,k){
@@ -741,6 +770,8 @@ function saveDay(id,k){
   const val=i=>{const el=$('#'+i);return el?el.value.trim():undefined};
   if($('#amt')) e.amt=val('amt')===''?'':Number(val('amt'));
   if($('#link')) e.link=val('link');
+  if($('#links')){e.links=[...document.querySelectorAll('#links .lnk')].map(x=>x.value.trim()).filter(Boolean);e.link=e.links[0]||'';
+    if(isMine(g)){if(e.links.length&&(e.amt===''||e.amt===undefined||e.amt<e.links.length))e.amt=e.links.length;syncMyVideos(g,k,e.links)}}
   e.note=val('note');
   if(g.kind==='review'){
     const sc=[...document.querySelectorAll('[data-score]')].map(o=>{const b=o.querySelector('.on');return b?Number(b.dataset.sc):0});
@@ -825,7 +856,7 @@ function backupCsv(){
   const head=['Date','Goal','Done','Amount','Unit','Link','Notes','Topic','Fillers (60s)','Restarts',...SCORES.map(s=>s[0]),'Total /40','Fix tried','Fix worked','Slips','New phrases','Went well','Next fix','How to practise','Views','Likes','Comments'];
   const rows=[head];
   for(const g of S.goals){const E=S.entries[g.id]||{};for(const k of Object.keys(E).sort()){const e=E[k],r=e.r||{},sc=r.sc||[];
-    rows.push([k,g.name,e.done?'Yes':'No',e.amt??'',g.unit||'',e.link||'',e.note||'',r.topic||'',r.fillers??'',r.restarts??'',...SCORES.map((s,i)=>sc[i]||''),reviewTotal(e)??'',r.fix||'',r.fixw||'',r.slips||'',r.phrases||'',r.good||'',r.next||'',r.how||'',r.views||'',r.likes||'',r.comments||''])}}
+    rows.push([k,g.name,e.done?'Yes':'No',e.amt??'',g.unit||'',linksOf(e).join(' '),e.note||'',r.topic||'',r.fillers??'',r.restarts??'',...SCORES.map((s,i)=>sc[i]||''),reviewTotal(e)??'',r.fix||'',r.fixw||'',r.slips||'',r.phrases||'',r.good||'',r.next||'',r.how||'',r.views||'',r.likes||'',r.comments||''])}}
   rows.sort((a,b)=>a===head?-1:b===head?1:(a[0]<b[0]?-1:a[0]>b[0]?1:0));
   return '﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
 }
@@ -932,7 +963,7 @@ function viewMyVideos(){
   const list=all.filter(v=>!q||(v.title||'').toLowerCase().includes(q)||v.url.toLowerCase().includes(q));
   const cards=list.map(v=>{const d=new Date(v.added);return `<div class="vcard">${vidPreview(v)}
     <h2 class="vtitle">${esc(v.title||(ytId(v.url)?'YouTube video':hostOf(v.url)||'Video'))}</h2>
-    <p class="vmeta">Added ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}</p>
+    <p class="vmeta">${v.day?'Posted '+fmtShort(v.day)+' '+v.day.slice(0,4)+' · from your daily log':'Added '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()}</p>
     <div class="row">${ytId(v.url)?`<button class="btn ${vidPlaying===v.id?'':'hl'}" data-act="vidPlay" data-vid="${v.id}">${vidPlaying===v.id?'■ Stop':'▶ Play here'}</button>`:''}
     <a class="btn" href="${esc(v.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open ↗</a>
     <button class="btn" data-act="vidRename" data-vid="${v.id}">✎ Name</button>
@@ -1013,6 +1044,7 @@ const ACTS={
   resetSheet(){SCORES.forEach((a,j)=>{$('#ar_n'+j).value=a[0];$('#ar_h'+j).value=a[1]});$('#g_ideas').value=FIX_IDEAS.join('\n');toast('Reset. Tap Save goal to keep it.')},
   showAll(el){histAll=el.dataset.id;const y=window.scrollY;route();window.scrollTo(0,y)},
   vidAdd(){vidAdd()},
+  addLinkBox(){addLinkBox('');const l=document.querySelectorAll('#links .lnk');l[l.length-1].focus()},
   vidPlay(el){vidPlaying=vidPlaying===el.dataset.vid?null:el.dataset.vid;const y=window.scrollY;viewMyVideos();window.scrollTo(0,y)},
   vidRename(el){const v=myVids().find(x=>x.id===el.dataset.vid);if(!v)return;const n=prompt('Name for this video:',v.title||'');if(n===null)return;v.title=n.trim().slice(0,200);v.named=!!v.title;save();const y=window.scrollY;viewMyVideos();window.scrollTo(0,y)},
   vidDel(el){const v=myVids().find(x=>x.id===el.dataset.vid);if(!v||!confirm('Remove "'+(v.title||v.url)+'" from My videos?'))return;S.videos=myVids().filter(x=>x!==v);if(vidPlaying===v.id)vidPlaying=null;save();const y=window.scrollY;viewMyVideos();window.scrollTo(0,y);toast('Removed.')},
