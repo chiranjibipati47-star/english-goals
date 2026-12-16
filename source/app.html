@@ -554,12 +554,12 @@ function viewGoal(id){
     extra=`<h3>Last 30 days</h3><p class="small">How many ${esc(g.unit)} each day. Average: ${avg} a day.</p>${barChart(vals,labs,{target:g.target,title:'Last 30 days'})}`;
   }
   // history
-  const keys=Object.keys(st.E).filter(k=>{const x=st.E[k];return x&&(x.done||x.note||linksOf(x).length||x.r||x.rs)}).sort().reverse();
+  const keys=Object.keys(st.E).filter(k=>{const x=st.E[k];return x&&(x.done||x.note||x.learn||x.fix||linksOf(x).length||x.r||x.rs)}).sort().reverse();
   const showAll=histAll===g.id;const shown=showAll?keys:keys.slice(0,20);
   const hist=keys.length?`<ul class="hist">${shown.map(k=>{const x=st.E[k];
     let info=[]; if(x.amt&&g.unit) info.push(x.amt+' '+g.unit);
     if(g.kind==='review'){const rv=reviewsOf(x).filter(hasRev);if(rv.length>1)info.push(rv.length+' videos');rv.forEach(r=>{const tt=reviewTotal({r});if(tt!==null)info.push('score '+tt+'/40');if(r.fillers!==''&&r.fillers!=null)info.push(r.fillers+' fillers')})}
-    const sm=[x.r&&x.r.topic?'Topic: '+x.r.topic:'',x.note||'',x.r&&x.r.next?'Next fix: '+x.r.next:''].filter(Boolean).map(s=>`<small>${esc(s)}</small>`).join('');
+    const sm=[x.r&&x.r.topic?'Topic: '+x.r.topic:'',x.learn?'Learned: '+x.learn:'',x.fix?'Fix next: '+x.fix:'',x.note||'',x.r&&x.r.next?'Next fix: '+x.r.next:''].filter(Boolean).map(s=>`<small>${esc(s)}</small>`).join('');
     return `<li data-go="#/goal/${g.id}/day/${k}"><span class="d">${fmtShort(k)}</span><span class="${x.done?'tk':'x'}">${x.done?'✓':'–'}</span><span class="body">${esc(info.join(' · ')||(x.done?'Done':'Not done'))}${sm}</span>${(g.kind==='review'?reviewsOf(x).map(r=>r.link).filter(Boolean):linksOf(x)).map(l=>thumb(l,'sm')).join('')}</li>`}).join('')}</ul>${keys.length>shown.length?`<div class="row"><button class="btn" data-act="showAll" data-id="${g.id}">Show all ${keys.length} days</button></div>`:''}`:`<p class="empty">Nothing written yet. Tick today to start.</p>`;
   render(`<button class="back" data-go="#/">← All goals</button>
    <div class="top"><div><h1>${esc(g.name)}</h1><p class="sub">Goal: ${g.target&&g.unit?esc(g.target+' '+g.unit)+' · ':''}${daysText(g.days)}</p></div>
@@ -740,6 +740,8 @@ function viewDay(id,k,vi){
   render(`<button class="back" data-go="#/goal/${g.id}">← ${esc(g.name)}</button>
    <h1>${isToday?'Today':fmtShort(k)}</h1><p class="date">${fmtLong(k)}</p>
    ${locked?`<div class="note-red lockn">🔒 This day is locked. Ticks, scores and notes can't be changed after the day ends.${g.kind==='review'?' You can still add the video numbers (views, likes) at the bottom.':''}</div>`:`<p class="small">You can change today's entry until midnight. After that it is locked.</p>`}
+   ${isShadow(g)?(()=>{const pk=Object.keys(E).filter(x=>x<k&&E[x]&&(E[x].learn||E[x].fix)).sort().pop();if(!pk)return '';const pe=E[pk];
+     return `<div class="fixcard" style="margin-bottom:14px"><small>From your last shadowing · ${fmtShort(pk)}</small>${pe.fix?`<p style="margin:6px 0 0"><b>Fix today:</b> <span class="big" style="font-size:20px">${esc(pe.fix)}</span></p>`:''}${pe.learn?`<p style="margin:6px 0 0"><b>What I learned:</b> ${esc(pe.learn)}</p>`:''}${linksOf(pe).length?`<p class="small" style="margin:6px 0 0">Video: <a class="olink" style="margin:0" href="${esc(safeUrl(linksOf(pe)[0]))}" target="_blank" rel="noopener">open last video ↗</a></p>`:''}</div>`})():''}
    <div class="check ${e.done?'on':''}" id="doneBox" role="checkbox" aria-checked="${e.done?'true':'false'}" tabindex="0"><span class="sq"></span><span>${esc(g.name)} – done</span></div>
    ${vtabs}${g.kind==='review'&&slots.length>1?`<h2 style="margin-top:14px">Video ${vi+1} review</h2>`:''}
    ${g.kind==='review'?`<label class="f">Video topic</label><input type="text" id="r_topic" value="${esc(r.topic||'')}"><label class="f">Video length</label><input type="text" id="r_len" value="${esc(r.len||'')}" placeholder="3:20">`:''}
@@ -748,6 +750,8 @@ function viewDay(id,k,vi){
    ${g.kind==='link'?`<label class="f">Video links <small>(one box for each video)</small></label><div id="links"></div>
      <div class="row" id="addLinkRow"><button class="btn" data-act="addLinkBox">+ Add another video</button></div>
      ${isMine(g)?`<p class="small">Links you save here also show in <b>🎬 My videos</b>.</p>`:''}`:''}
+   ${isShadow(g)?`<label class="f">What I learned <small>(words, phrases, how they said it)</small></label><textarea id="s_learn" placeholder="&quot;I'm heading out&quot; – they link the words: heading-out">${esc(e.learn||'')}</textarea>
+     <label class="f">What I should fix next time</label><textarea id="s_fix" placeholder="I said 'wor-king' too slowly. Copy their rhythm.">${esc(e.fix||'')}</textarea>`:''}
    ${review}
    <label class="f">${g.kind==='review'?'Other notes':'Notes'}</label><textarea id="note" placeholder="${g.kind==='basic'?'Write today\'s phrases or what you learned…':'What did you notice?'}">${esc(e.note||'')}</textarea>
    <div class="row" style="margin-top:20px"><button class="btn big hl" data-act="saveDay" data-id="${g.id}" data-k="${k}">Save</button>
@@ -768,6 +772,7 @@ function viewDay(id,k,vi){
     const sb=$('[data-act=saveDay]'); if(sb){if(g.kind==='review')sb.textContent='Save video numbers';else sb.remove()}
   }
 }
+const isShadow=g=>g&&g.kind==='link'&&!isMine(g);
 const isMine=g=>g&&g.kind==='link'&&/video/i.test(g.unit||'')&&!/shadow/i.test(g.name||'');
 function addLinkBox(val){
   const box=$('#links'); if(!box) return;
@@ -808,6 +813,7 @@ function saveDay(id,k,next){
   if($('#links')){e.links=[...document.querySelectorAll('#links .lnk')].map(x=>x.value.trim()).filter(Boolean);e.link=e.links[0]||'';
     if(isMine(g)){if(e.links.length&&(e.amt===''||e.amt===undefined||e.amt<e.links.length))e.amt=e.links.length;syncMyVideos(g,k,e.links)}}
   e.note=val('note');
+  if($('#s_learn')){e.learn=val('s_learn');e.fix=val('s_fix')}
   if(g.kind==='review'){
     const sc=[...document.querySelectorAll('[data-score]')].map(o=>{const b=o.querySelector('.on');return b?Number(b.dataset.sc):0});
     const fw=document.querySelector('[data-group="fixw"] .on');
@@ -896,10 +902,10 @@ function download(name,text,type){const b=new Blob([text],{type});const a=docume
 function backupJson(){const o=Object.assign({},S);delete o.pin;delete o.rec;delete o.pinLen;delete o.gd;delete o.yt;o.app='english-notebook';o.savedAt=new Date().toISOString();return JSON.stringify(o,null,1)}
 function csvCell(v){v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function backupCsv(){
-  const head=['Date','Goal','Done','Amount','Unit','Link','Notes','Topic','Fillers (60s)','Restarts',...SCORES.map(s=>s[0]),'Total /40','Fix tried','Fix worked','Slips','New phrases','Went well','Next fix','How to practise','Views','Likes','Comments'];
+  const head=['Date','Goal','Done','Amount','Unit','Link','Notes','Topic','Fillers (60s)','Restarts',...SCORES.map(s=>s[0]),'Total /40','Fix tried','Fix worked','Slips','New phrases','Went well','Next fix','How to practise','Views','Likes','Comments','Learned (shadowing)','Fix next time (shadowing)'];
   const rows=[head];
   for(const g of S.goals){const E=S.entries[g.id]||{};for(const k of Object.keys(E).sort()){const e0=E[k],rl=g.kind==='review'&&reviewsOf(e0).length?reviewsOf(e0):[e0.r||{}];for(const r of rl){const e={r,done:e0.done,amt:e0.amt,note:e0.note},sc=r.sc||[];
-    rows.push([k,g.name,e.done?'Yes':'No',e.amt??'',g.unit||'',g.kind==='review'?(r.link||e0.link||''):linksOf(e0).join(' '),e.note||'',r.topic||'',r.fillers??'',r.restarts??'',...SCORES.map((s,i)=>sc[i]||''),reviewTotal(e)??'',r.fix||'',r.fixw||'',r.slips||'',r.phrases||'',r.good||'',r.next||'',r.how||'',r.views||'',r.likes||'',r.comments||''])}}}
+    rows.push([k,g.name,e.done?'Yes':'No',e.amt??'',g.unit||'',g.kind==='review'?(r.link||e0.link||''):linksOf(e0).join(' '),e.note||'',r.topic||'',r.fillers??'',r.restarts??'',...SCORES.map((s,i)=>sc[i]||''),reviewTotal(e)??'',r.fix||'',r.fixw||'',r.slips||'',r.phrases||'',r.good||'',r.next||'',r.how||'',r.views||'',r.likes||'',r.comments||'',e0.learn||'',e0.fix||''])}}}
   rows.sort((a,b)=>a===head?-1:b===head?1:(a[0]<b[0]?-1:a[0]>b[0]?1:0));
   return '﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
 }
