@@ -322,6 +322,14 @@ hr.pencil{height:1px;background:var(--border)}
 .tp .tpctl button{background:#333;color:#fff;border:none;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;font-size:16px;cursor:pointer}
 .tp .tpctl button.go{background:var(--primary)}
 .tp .tpctl span{color:#ccc;font-size:14px}
+.spk{background:var(--surface);border-radius:20px;box-shadow:0 10px 28px rgba(0,0,0,.10);padding:22px;margin-top:12px;text-align:center}
+.spk .topic{font-family:'Head',Arial,sans-serif;font-size:28px;font-weight:700;line-height:1.3;margin:6px 0 14px}
+.ring{width:210px;height:210px;margin:10px auto;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Head',Arial,sans-serif;font-size:52px;font-weight:700}
+.ring.done .t{color:var(--primary)}
+.helpers{text-align:left;margin-top:10px}
+.helpers li{margin:4px 0}
 .tbar .sep{width:1px;background:#cfcbc4;margin:4px 2px}
 .plist{list-style:none;padding:0;margin:8px 0}
 .plist li{background:var(--surface);border-radius:12px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
@@ -596,7 +604,7 @@ function viewHome(){
   if(!S.goals.length) list=`<p class="empty">No goals yet. Add your first goal below.</p>`;
   render(`<div class="top"><div><h1>My English Goals</h1><p class="date">${WDL[now.getDay()]}, ${now.getDate()} ${MONL[now.getMonth()]}</p></div>
     <button class="back" data-go="#/settings" aria-label="Settings">⚙ Settings</button></div>
-    <div class="row" style="margin-top:6px"><button class="btn" data-go="#/stats">📈 All goals stats</button><button class="btn" data-go="#/cards">🧠 Phrase cards${(()=>{try{const n=dueCards().length+Math.max(0,Math.min(newCards().length,dayLimit()-newToday()));return n?' ('+n+')':''}catch(e){return ''}})()}</button><button class="btn" data-go="#/plan">📝 Plan next video</button><button class="btn" data-go="#/myvideos">🎬 My videos${S.videos&&S.videos.length?' ('+S.videos.length+')':''}</button>${S.goals.some(g=>g.kind==='review')?`<button class="btn" data-go="#/videos">📊 Video scores</button>`:''}</div>
+    <div class="row" style="margin-top:6px"><button class="btn" data-go="#/stats">📈 All goals stats</button><button class="btn" data-go="#/speak">🎤 Daily speaking${(S.speak&&(S.speak[today()]||[]).length)?' ✓':''}</button><button class="btn" data-go="#/cards">🧠 Phrase cards${(()=>{try{const n=dueCards().length+Math.max(0,Math.min(newCards().length,dayLimit()-newToday()));return n?' ('+n+')':''}catch(e){return ''}})()}</button><button class="btn" data-go="#/plan">📝 Plan next video</button><button class="btn" data-go="#/myvideos">🎬 My videos${S.videos&&S.videos.length?' ('+S.videos.length+')':''}</button>${S.goals.some(g=>g.kind==='review')?`<button class="btn" data-go="#/videos">📊 Video scores</button>`:''}</div>
     <p class="today-line">Today: <span class="hl-text">${doneN} of ${S.goals.length} goals done</span>${doneN&&doneN===S.goals.length?' – great day!':''}</p>
     ${warn}
     <div id="goals">${list}</div>
@@ -1290,6 +1298,7 @@ function inspAdd(pid){
 
 
 /* ---------- rich text editor (Notion-style) ---------- */
+const SPEAK_TOPICS=["Describe your morning routine.", "What did you do last weekend?", "Talk about your favourite food and why you like it.", "Describe your home town.", "What is one habit you want to build this year?", "Talk about a person who inspires you.", "What would you do with an extra hour every day?", "Describe your best friend.", "What is your favourite festival and how do you celebrate it?", "Talk about a movie you watched recently.", "What is the best advice you have ever received?", "Describe a place you want to visit and why.", "Is social media good or bad for young people?", "Talk about your first day at school or college.", "What makes a good teacher?", "Describe your perfect day.", "What did you learn this week?", "Talk about a time you were very nervous.", "What are three things you are grateful for today?", "How do you deal with stress?", "Should students learn to cook? Why?", "Describe your favourite season.", "Talk about a skill you want to learn.", "What is the hardest part of learning English for you?", "Describe a book or video that changed how you think.", "Talk about a time you helped someone.", "What would you tell your younger self?", "Is it better to live in a city or a village?", "Describe your phone and how you use it.", "What makes you laugh?", "Talk about a goal you achieved.", "Describe the weather today and how it makes you feel.", "What is one mistake that taught you something?", "Should people work from home or from an office?", "Describe your favourite place to relax.", "Talk about a family tradition.", "What kind of videos do you enjoy watching on YouTube?", "Why do you want to make YouTube videos?", "Give three tips for someone starting to learn English.", "Describe a typical meal in Odisha.", "Talk about a time you got lost.", "What would you do if you won a lot of money?", "What is your opinion on online shopping?", "Describe your favourite teacher.", "Talk about a sport you like to watch or play.", "What does success mean to you?", "How has technology changed your life?", "Describe a memorable trip.", "What is one small thing that makes your day better?", "Talk about your dream job.", "How do you stay motivated when you feel lazy?", "Describe a day without your phone.", "What is the most useful app on your phone and why?", "Talk about something you are proud of.", "What did you have for dinner yesterday? Describe it.", "Should everyone learn a second language?", "Describe your favourite song and how it makes you feel.", "Talk about a time you changed your mind.", "What is the best way to learn new words?", "Describe your neighbourhood.", "What would your ideal weekend look like?", "Talk about an interesting conversation you had recently.", "Why is sleep important?", "Describe a hobby you had as a child.", "What do you do when you can't sleep?", "Talk about a problem in your city and how to fix it.", "What makes a good friend?", "Describe something you bought recently.", "Is it important to exercise every day?", "Talk about the last time you felt really happy.", "Explain how to make tea, step by step.", "What do you think about doomscrolling?", "Talk about procrastination and how you fight it.", "Describe your study or work desk.", "What would you change about your daily routine?", "Talk about a time you were late.", "What do you like about rainy days?", "Describe a street food you love.", "If you could meet anyone, who would it be and why?", "Talk about a challenge you are facing right now.", "What is the best time of day for you to work?", "Describe how you learn English every day.", "Should children have smartphones?", "Talk about a time you tried something new.", "What is your favourite way to spend a Sunday?", "Describe a famous place in India.", "What do you want to achieve in the next six months?", "Talk about a time you said sorry.", "What is one thing everyone should try at least once?", "Describe your favourite YouTuber and why you like them.", "How do you plan a video before recording?", "Talk about a time you felt confident.", "What is more important: talent or hard work?", "Describe your favourite childhood memory.", "Explain one tip that helps you speak without saying 'uh'."];
 const RT_OK=new Set(['P','DIV','BR','B','STRONG','I','EM','U','S','STRIKE','H1','H2','H3','UL','OL','LI','BLOCKQUOTE','MARK','SPAN','FONT','HR','A','PRE','CODE','SUB','SUP']);
 const RT_COLORS={red:'#d32f2f',orange:'#DF5830',blue:'#1565c0',green:'#2e7d32',purple:'#7b1fa2',grey:'#777777'};
 const colorName=c=>{const d=document.createElement('i');d.style.color=c;document.body.appendChild(d);const v=getComputedStyle(d).color;d.remove();for(const k in RT_COLORS){const e=document.createElement('i');e.style.color=RT_COLORS[k];document.body.appendChild(e);const w=getComputedStyle(e).color;e.remove();if(w===v)return k}return null};
@@ -1430,6 +1439,49 @@ function readAloud(pid){
   toast('Reading… tap again to stop.');
 }
 
+
+/* ---------- daily speaking prompt ---------- */
+let spk=null;
+const speakLog=()=>(S.speak&&typeof S.speak==='object'?S.speak:(S.speak={}));
+function topicOfDay(k){const n=dayNum(k);return SPEAK_TOPICS[((n*7)%SPEAK_TOPICS.length+SPEAK_TOPICS.length)%SPEAK_TOPICS.length]}
+function speakStreak(){const L=speakLog();let d=new Date();if(!(L[dkey(d)]||[]).length)d=addDays(d,-1);let n=0;while((L[dkey(d)]||[]).length){n++;d=addDays(d,-1)}return n}
+function viewSpeak(){
+  const t=today(); if(!spk||spk.day!==t) spk={day:t,topic:topicOfDay(t),secs:60,left:60,run:false,timer:null,done:false};
+  const L=speakLog(), todayN=(L[t]||[]).length, streak=speakStreak(), total=Object.values(L).reduce((a,x)=>a+x.length,0);
+  const seen=allCards().filter(c=>cs()[c.id]); const pool=seen.length>=3?seen:allCards();
+  if(!spk.phr) spk.phr=[...pool].sort(()=>Math.random()-.5).slice(0,2).map(c=>c.phrase);
+  const C=2*Math.PI*92, frac=spk.left/spk.secs;
+  const past=Object.keys(L).sort().reverse().flatMap(k=>L[k].slice().reverse().map(x=>({k,...x}))).slice(0,15);
+  render(`<button class="back" data-go="#/">← All goals</button>
+   <h1>Daily speaking</h1>
+   <p class="sub">Speak about the topic without a script. Don't stop: if you get stuck, use a "buying time" phrase and keep going.</p>
+   <div class="tiles t3">${tile(todayN,'done today')}${tile(streak,streak===1?'day streak':'days streak')}${tile(total,'times in total')}</div>
+   <div class="spk">
+     <span class="small">Today's topic</span>
+     <div class="topic">${esc(spk.topic)}</div>
+     <div class="row" style="justify-content:center;margin-top:0"><button class="btn" data-act="spkNew">🔀 Another topic</button><button class="btn" data-act="spkSay">🔊 Hear the topic</button></div>
+     <div class="ring ${spk.done?'done':''}"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="#e6e2dc" stroke-width="12"/><circle id="spkArc" cx="100" cy="100" r="92" fill="none" stroke="#DF5830" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-frac)}"/></svg><div class="t" id="spkT">${spk.done?'✓':Math.floor(spk.left/60)+':'+pad2(spk.left%60)}</div></div>
+     <div class="chips" style="justify-content:center">${[30,60,90,120].map(n=>`<button class="chip ${spk.secs===n?'on':''}" data-act="spkLen" data-n="${n}" ${spk.run?'disabled':''}>${n<60?n+' sec':n/60+' min'}</button>`).join('')}</div>
+     <div class="row" style="justify-content:center">${spk.done?`<button class="btn big hl" data-act="spkAgain">↻ Go again</button>`:`<button class="btn big hl" data-act="spkGo">${spk.run?'⏸ Pause':spk.left<spk.secs?'▶ Continue':'▶ Start speaking'}</button>${spk.left<spk.secs?'<button class="btn" data-act="spkReset">Reset</button>':''}`}</div>
+     ${spk.done?`<p><b>Well done!</b> Logged ✓. Speak the same topic again: the second time is always smoother.</p>`:''}
+     <div class="helpers"><p class="small" style="margin:10px 0 4px"><b>Simple plan:</b></p><ol class="small" style="margin:0;padding-left:20px"><li>Say your answer in one sentence.</li><li>Give an example from your life.</li><li>Finish with a tip or a question.</li></ol>
+     <p class="small" style="margin:10px 0 4px"><b>Try to use:</b> ${spk.phr.map(x=>'“'+esc(x)+'”').join(' and ')}</p>
+     <p class="small" style="margin:4px 0 0"><b>Stuck?</b> Say “Let me think for a second” or “What I mean is…” instead of “uh”.</p></div>
+   </div>
+   ${past.length?`<h3>Recent topics</h3><ul class="plist">${past.map(x=>`<li style="cursor:default"><span><b>${esc(x.topic)}</b><br><small>${fmtShort(x.k)} · ${x.secs<60?x.secs+' sec':x.secs/60+' min'}</small></span></li>`).join('')}</ul>`:''}`);
+}
+function spkTick(){
+  if(!spk||!spk.run) return; spk.left--;
+  const el=$('#spkT'), arc=$('#spkArc'), C=2*Math.PI*92;
+  if(spk.left<=0){clearInterval(spk.timer);spk.run=false;spk.left=0;spk.done=true;
+    const L=speakLog(),t=today();(L[t]=L[t]||[]).push({topic:spk.topic,secs:spk.secs,at:Date.now()});save();
+    try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+    try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator();const g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(a.currentTime+.35)}catch(e){}
+    if(location.hash==='#/speak') viewSpeak(); return}
+  if(el) el.textContent=Math.floor(spk.left/60)+':'+pad2(spk.left%60);
+  if(arc) arc.setAttribute('stroke-dashoffset',C*(1-spk.left/spk.secs));
+}
+
 /* ---------- plan next video ---------- */
 const plans=()=>(Array.isArray(S.plans)?S.plans:(S.plans=[]));
 function newPlan(){const p={id:'p'+Date.now().toString(36),topic:'',hook:'',brain:'',script:'',ending:'',created:Date.now(),updated:Date.now(),done:false};plans().unshift(p);save();return p}
@@ -1500,6 +1552,7 @@ function route(){
     case 'settings': return viewSettings();
     case 'videos': return viewVideos();
     case 'cards': return viewCards();
+    case 'speak': return viewSpeak();
     case 'plan': return viewPlan(h[1]);
     case 'myvideos': vidPlaying=null; return viewMyVideos();
     case 'stats': return viewStats();
@@ -1534,6 +1587,12 @@ const ACTS={
   resetSheet(){SCORES.forEach((a,j)=>{$('#ar_n'+j).value=a[0];$('#ar_h'+j).value=a[1]});$('#g_ideas').value=FIX_IDEAS.join('\n');toast('Reset. Tap Save goal to keep it.')},
   showAll(el){histAll=el.dataset.id;const y=window.scrollY;route();window.scrollTo(0,y)},
   vidAdd(){vidAdd()},
+  spkGo(){if(!spk)return;if(spk.run){spk.run=false;clearInterval(spk.timer)}else{spk.run=true;clearInterval(spk.timer);spk.timer=setInterval(spkTick,1000)}viewSpeak()},
+  spkReset(){if(!spk)return;clearInterval(spk.timer);spk.run=false;spk.left=spk.secs;spk.done=false;viewSpeak()},
+  spkAgain(){if(!spk)return;spk.left=spk.secs;spk.done=false;spk.run=true;clearInterval(spk.timer);spk.timer=setInterval(spkTick,1000);viewSpeak()},
+  spkLen(el){if(!spk||spk.run)return;spk.secs=Number(el.dataset.n);spk.left=spk.secs;spk.done=false;viewSpeak()},
+  spkNew(){if(!spk)return;clearInterval(spk.timer);let n;do{n=SPEAK_TOPICS[Math.floor(Math.random()*SPEAK_TOPICS.length)]}while(n===spk.topic);Object.assign(spk,{topic:n,left:spk.secs,run:false,done:false,phr:null});viewSpeak()},
+  spkSay(){if(spk)speak(spk.topic)},
   tpOpen(el){tpOpen(el.dataset.pid)},
   readAloud(el){readAloud(el.dataset.pid)},
   inspAdd(el){inspAdd(el.dataset.pid)},
