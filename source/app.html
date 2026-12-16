@@ -300,6 +300,14 @@ hr.pencil{height:1px;background:var(--border)}
 .phl li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border)}
 .phl li .st{flex:none;width:22px;text-align:center}
 .phl li small{color:var(--muted);display:block}
+.icard{cursor:pointer;text-decoration:none;color:var(--ink)}
+.icard .img{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--chip);display:flex;align-items:center;justify-content:center;position:relative}
+.icard .img img{width:100%;height:100%;object-fit:cover;display:block}
+.icard .img .ic{font-size:40px}
+.icard .site{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;margin-top:10px}
+.icard .site img{width:16px;height:16px;border-radius:3px}
+.icard .ititle{font-weight:700;font-size:17px;line-height:1.3;margin:4px 0 2px;word-break:break-word}
+.icard .idesc{color:var(--muted);font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .saved-note{color:var(--muted);font-size:14px;min-height:18px}
 .lbox{margin-bottom:14px}
 .lrow{display:flex;gap:8px;align-items:center}
@@ -1197,6 +1205,45 @@ function viewCards(){
   $('#perDay').addEventListener('change',ev=>{cset().perDay=Number(ev.target.value);save();sess=null;viewCards()});
 }
 
+
+/* ---------- inspiration links (any site) ---------- */
+const SITE_IC={'instagram.com':'📸','pinterest.com':'📌','pin.it':'📌','substack.com':'📰','youtube.com':'▶️','youtu.be':'▶️','tiktok.com':'🎵','x.com':'𝕏','twitter.com':'𝕏','facebook.com':'👍','linkedin.com':'💼','medium.com':'📰','reddit.com':'💬','spotify.com':'🎧'};
+const siteIcon=h=>{for(const k in SITE_IC)if(h===k||h.endsWith('.'+k))return SITE_IC[k];return '🔗'};
+async function inspFetch(planId,it){
+  const id=ytId(it.url); let m=null;
+  try{const r=await fetch('https://api.microlink.io/?url='+encodeURIComponent(it.url));const o=await r.json();
+    if(o&&o.status==='success'&&o.data){const d=o.data;m={title:d.title||'',desc:d.description||'',img:(d.image&&d.image.url)||(d.screenshot&&d.screenshot.url)||'',logo:(d.logo&&d.logo.url)||'',site:d.publisher||''}}}catch(e){}
+  if(!m||(!m.title&&!m.img)){try{const r=await fetch('https://noembed.com/embed?url='+encodeURIComponent(it.url));const o=await r.json();if(o&&!o.error)m=Object.assign(m||{},{title:o.title||(m&&m.title)||'',img:o.thumbnail_url||(m&&m.img)||'',site:o.provider_name||(m&&m.site)||''})}catch(e){}}
+  if(id&&m&&!m.img) m.img='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
+  const pl=plans().find(x=>x.id===planId); if(!pl||!pl.insp) return; const cur=pl.insp.find(x=>x.id===it.id); if(!cur) return;
+  cur.meta=m||{failed:true}; save();
+  if(location.hash.startsWith('#/plan')&&!document.activeElement.matches('textarea,input')){const y=window.scrollY;route();window.scrollTo(0,y)}
+}
+function inspCard(pl,it){
+  const h=hostOf(it.url), m=it.meta||{}, id=ytId(it.url);
+  const img=safeUrl(m.img)||(id?'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg':'');
+  const logo=safeUrl(m.logo)||'https://www.google.com/s2/favicons?sz=64&domain='+encodeURIComponent(h);
+  return `<div class="vcard"><a class="icard" href="${esc(it.url)}" target="_blank" rel="noopener">
+    <div class="img">${img?`<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="ic" style="${img?'position:absolute;opacity:0':''}">${siteIcon(h)}</span></div>
+    <div class="site"><img src="${esc(logo)}" alt="" onerror="this.remove()">${esc(m.site||h)}</div>
+    <div class="ititle">${esc(m.title||(it.meta?h:'Loading preview…'))}</div>
+    ${m.desc?`<div class="idesc">${esc(m.desc)}</div>`:''}</a>
+    ${it.note?`<p class="small" style="margin:6px 0 0">📝 ${esc(it.note)}</p>`:''}
+    <div class="row"><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open ↗</a>
+    <button class="btn" data-act="inspNote" data-pid="${pl.id}" data-iid="${it.id}">✎ Note</button>
+    <button class="btn red" data-act="inspDel" data-pid="${pl.id}" data-iid="${it.id}">Remove</button></div></div>`;
+}
+function inspAdd(pid){
+  const pl=plans().find(x=>x.id===pid); if(!pl) return;
+  const urls=(($('#p_insp').value||'').match(/https?:\/\/[^\s<>"']+/gi)||[]).map(u=>u.replace(/[),.;]+$/,''));
+  if(!urls.length){toast('Paste a link that starts with https://');return}
+  pl.insp=pl.insp||[]; const have=new Set(pl.insp.map(x=>x.url)); const fresh=[];
+  urls.forEach(u=>{if(have.has(u))return;have.add(u);fresh.push({id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),url:u,added:Date.now()})});
+  pl.insp.unshift(...fresh); save(); const y=window.scrollY; route(); window.scrollTo(0,y);
+  fresh.forEach(it=>inspFetch(pl.id,it));
+  toast(fresh.length?fresh.length+(fresh.length===1?' link':' links')+' added ✓':'Already added.');
+}
+
 /* ---------- plan next video ---------- */
 const plans=()=>(Array.isArray(S.plans)?S.plans:(S.plans=[]));
 function newPlan(){const p={id:'p'+Date.now().toString(36),topic:'',hook:'',brain:'',script:'',ending:'',created:Date.now(),updated:Date.now(),done:false};plans().unshift(p);save();return p}
@@ -1228,6 +1275,11 @@ function viewPlan(pid){
    <h3>Brainstorm</h3>
    <p class="small">Write any ideas, stories from your life, points, phrases you want to use. No need to be neat.</p>
    <textarea id="p_brain" placeholder="- Why it matters&#10;- A story from my life&#10;- One tip for viewers">${esc(p.brain)}</textarea>
+   <h3>Inspiration</h3>
+   <p class="small">Paste any link: YouTube, Instagram reel, Pinterest, Substack, an article… Each one gets a preview. Tap it to open the original.</p>
+   <textarea id="p_insp" style="width:100%;min-height:70px" placeholder="https://www.instagram.com/reel/...&#10;https://pin.it/..."></textarea>
+   <div class="row"><button class="btn hl" data-act="inspAdd" data-pid="${p.id}">+ Add inspiration</button></div>
+   ${(p.insp||[]).length?`<div class="vgrid">${p.insp.map(it=>inspCard(p,it)).join('')}</div>`:''}
    <h3>Script</h3>
    <label class="f">First line (hook) <small>(the first 10 seconds)</small></label><input type="text" id="p_hook" value="${esc(p.hook)}" placeholder="Have you ever…?" style="width:100%">
    <label class="f">Main script</label>
@@ -1293,6 +1345,9 @@ const ACTS={
   resetSheet(){SCORES.forEach((a,j)=>{$('#ar_n'+j).value=a[0];$('#ar_h'+j).value=a[1]});$('#g_ideas').value=FIX_IDEAS.join('\n');toast('Reset. Tap Save goal to keep it.')},
   showAll(el){histAll=el.dataset.id;const y=window.scrollY;route();window.scrollTo(0,y)},
   vidAdd(){vidAdd()},
+  inspAdd(el){inspAdd(el.dataset.pid)},
+  inspNote(el){const pl=plans().find(x=>x.id===el.dataset.pid),it=pl&&(pl.insp||[]).find(x=>x.id===el.dataset.iid);if(!it)return;const n=prompt('Why does this inspire you? (what to copy or try)',it.note||'');if(n===null)return;it.note=n.trim();save();const y=window.scrollY;route();window.scrollTo(0,y)},
+  inspDel(el){const pl=plans().find(x=>x.id===el.dataset.pid);if(!pl||!confirm('Remove this inspiration?'))return;pl.insp=(pl.insp||[]).filter(x=>x.id!==el.dataset.iid);save();const y=window.scrollY;route();window.scrollTo(0,y)},
   cardFlip(){if(sess){sess.flip=true;viewCards()}},
   cardGrade(el){grade(Number(el.dataset.g))},
   cardSpeak(el){speak(el.dataset.t)},
@@ -1304,7 +1359,7 @@ const ACTS={
   ytRemove(){if(!confirm('Remove the YouTube key?'))return;delete S.yt;save();route()},
   ytFill(){const id=ytId(($('#link')||{}).value);if(!id)return;ytFetchStats([id],true).then(()=>{const st=ytStat(id);if(!st||st.missing){toast('No numbers for this video.');return}
     const set=(i,v)=>{const el=$('#'+i);if(el&&v!=null)el.value=v};set('r_views',st.v);set('r_likes',st.l);set('r_comm',st.c);toast('Filled. Tap Save to keep them.')}).catch(e=>toast(e.message))},
-  planNew(){const p=plans().find(x=>!x.done&&!x.topic&&!x.script&&!x.brain&&!x.hook&&!x.ending)||newPlan();go('#/plan/'+p.id)},
+  planNew(){const p=plans().find(x=>!x.done&&!x.topic&&!x.script&&!x.brain&&!x.hook&&!x.ending&&!(x.insp&&x.insp.length))||newPlan();go('#/plan/'+p.id)},
   planDone(el){const p=plans().find(x=>x.id===el.dataset.pid);if(!p)return;p.done=true;save();toast('Great! Now post it and review it.');go('#/plan/'+p.id)},
   planUndone(el){const p=plans().find(x=>x.id===el.dataset.pid);if(!p)return;p.done=false;save();go('#/plan/'+p.id)},
   planDel(el){const p=plans().find(x=>x.id===el.dataset.pid);if(!p||!confirm('Delete this plan and its script?'))return;S.plans=plans().filter(x=>x!==p);save();go('#/plan')},
