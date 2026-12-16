@@ -259,6 +259,21 @@ hr.pencil{height:1px;background:var(--border)}
 .yt.sm .play{width:30px;height:22px;font-size:11px;border-radius:7px}
 .yt.sm.noimg::after{content:'▶ video';font-size:11px}
 .olink{display:inline-block;margin-top:8px;color:var(--primary);font-weight:600}
+.vgrid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:14px}
+@media(min-width:700px){.vgrid{grid-template-columns:1fr 1fr}}
+@media(min-width:1100px){.vgrid{grid-template-columns:1fr 1fr 1fr}}
+.vcard{background:var(--surface);border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.08);padding:12px;display:flex;flex-direction:column}
+.vcard .yt{margin-top:0}
+.vcard .frame{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.vcard .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vcard .other{aspect-ratio:16/9;border-radius:12px;background:var(--chip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink);text-decoration:none;font-weight:600;overflow:hidden;position:relative}
+.vcard .other img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vcard .other .ic{font-size:34px}
+.vcard h2.vtitle{font-size:18px;margin:10px 0 2px;line-height:1.3;word-break:break-word}
+.vcard .vmeta{color:var(--muted);font-size:14px}
+.vcard .row{margin-top:8px}
+.vcard .row .btn{min-height:38px;padding:6px 12px;font-size:15px}
+#vlinks{width:100%;min-height:96px}
 </style>
 </head>
 <body>
@@ -483,7 +498,7 @@ function viewHome(){
   if(!S.goals.length) list=`<p class="empty">No goals yet. Add your first goal below.</p>`;
   render(`<div class="top"><div><h1>My English Goals</h1><p class="date">${WDL[now.getDay()]}, ${now.getDate()} ${MONL[now.getMonth()]}</p></div>
     <button class="back" data-go="#/settings" aria-label="Settings">⚙ Settings</button></div>
-    <div class="row" style="margin-top:6px"><button class="btn" data-go="#/stats">📈 All goals stats</button>${S.goals.some(g=>g.kind==='review')?`<button class="btn" data-go="#/videos">📊 Video scores</button>`:''}</div>
+    <div class="row" style="margin-top:6px"><button class="btn" data-go="#/stats">📈 All goals stats</button><button class="btn" data-go="#/myvideos">🎬 My videos${S.videos&&S.videos.length?' ('+S.videos.length+')':''}</button>${S.goals.some(g=>g.kind==='review')?`<button class="btn" data-go="#/videos">📊 Video scores</button>`:''}</div>
     <p class="today-line">Today: <span class="hl-text">${doneN} of ${S.goals.length} goals done</span>${doneN&&doneN===S.goals.length?' – great day!':''}</p>
     ${warn}
     <div id="goals">${list}</div>
@@ -901,6 +916,58 @@ async function runDrive(fn,okMsg){
   try{await loadGis(); await fn(); if(okMsg) toast(okMsg)}catch(e){toast(e.message||'Something went wrong.')}finally{gdBusy=false; if(!/^#\/goal/.test(location.hash)) route()}
 }
 
+
+/* ---------- my videos (many links with previews) ---------- */
+let vidPlaying=null, vidQuery='';
+const myVids=()=>(Array.isArray(S.videos)?S.videos:(S.videos=[]));
+const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
+function vidPreview(v){
+  const id=ytId(v.url);
+  if(id&&vidPlaying===v.id) return `<div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Video"></iframe></div>`;
+  if(id) return `<a class="yt" href="${esc(v.url)}" data-act="vidPlay" data-vid="${v.id}" aria-label="Play video"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg')"><span class="play">▶</span></a>`;
+  return `<a class="other" href="${esc(v.url)}" target="_blank" rel="noopener">${v.thumb&&safeUrl(v.thumb)?`<img src="${esc(v.thumb)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="ic">🔗</span><span>${esc(hostOf(v.url))}</span></a>`;
+}
+function viewMyVideos(){
+  const all=myVids(), q=vidQuery.trim().toLowerCase();
+  const list=all.filter(v=>!q||(v.title||'').toLowerCase().includes(q)||v.url.toLowerCase().includes(q));
+  const cards=list.map(v=>{const d=new Date(v.added);return `<div class="vcard">${vidPreview(v)}
+    <h2 class="vtitle">${esc(v.title||(ytId(v.url)?'YouTube video':hostOf(v.url)||'Video'))}</h2>
+    <p class="vmeta">Added ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}</p>
+    <div class="row">${ytId(v.url)?`<button class="btn ${vidPlaying===v.id?'':'hl'}" data-act="vidPlay" data-vid="${v.id}">${vidPlaying===v.id?'■ Stop':'▶ Play here'}</button>`:''}
+    <a class="btn" href="${esc(v.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open ↗</a>
+    <button class="btn" data-act="vidRename" data-vid="${v.id}">✎ Name</button>
+    <button class="btn red" data-act="vidDel" data-vid="${v.id}">Remove</button></div></div>`}).join('');
+  render(`<button class="back" data-go="#/">← All goals</button><h1>My videos</h1>
+    <p class="sub">Paste one link or many links (one on each line). Each video gets its own preview.</p>
+    <textarea id="vlinks" placeholder="https://youtu.be/...&#10;https://youtube.com/shorts/..."></textarea>
+    <div class="row"><button class="btn hl" data-act="vidAdd">+ Add videos</button></div>
+    <h3>${all.length} ${all.length===1?'video':'videos'}</h3>
+    ${all.length>6?`<input type="text" id="vq" placeholder="Search my videos…" value="${esc(vidQuery)}" style="width:100%;max-width:420px">`:''}
+    ${all.length?(list.length?`<div class="vgrid">${cards}</div>`:'<p class="empty">No video matches your search.</p>'):'<p class="empty">No videos yet. Paste your first link above.</p>'}`);
+  const qi=$('#vq'); if(qi){qi.addEventListener('input',()=>{vidQuery=qi.value;const p=qi.selectionStart;viewMyVideos();const n=$('#vq');n.focus();n.setSelectionRange(p,p)})}
+}
+async function vidFetchInfo(v){
+  const tries=ytId(v.url)?['https://www.youtube.com/oembed?format=json&url=','https://noembed.com/embed?url=']:['https://noembed.com/embed?url='];
+  for(const base of tries){
+    try{const r=await fetch(base+encodeURIComponent(v.url));if(!r.ok)continue;const o=await r.json();if(o&&o.title){
+      const cur=myVids().find(x=>x.id===v.id); if(!cur)return;
+      if(!cur.named)cur.title=String(o.title).slice(0,200); if(o.thumbnail_url&&!ytId(v.url))cur.thumb=o.thumbnail_url; save();
+      if(location.hash==='#/myvideos'&&!document.activeElement.matches('textarea,input'))viewMyVideos(); return}}catch(e){}
+  }
+}
+function vidAdd(){
+  const raw=($('#vlinks').value||'');
+  const urls=(raw.match(/https?:\/\/[^\s<>"']+/gi)||[]).map(u=>u.replace(/[),.;]+$/,''));
+  if(!urls.length){toast('Paste a link that starts with https://');return}
+  const have=new Set(myVids().map(v=>ytId(v.url)||v.url));
+  let added=0, dup=0; const fresh=[];
+  for(const u of urls){const key=ytId(u)||u; if(have.has(key)){dup++;continue} have.add(key);
+    const v={id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),url:u,title:'',added:Date.now()};
+    fresh.push(v); added++}
+  myVids().unshift(...fresh); save(); fresh.forEach(vidFetchInfo); viewMyVideos();
+  toast(added?(added===1?'1 video added ✓':added+' videos added ✓')+(dup?' ('+dup+' already in the list)':''):'Already in your list.');
+}
+
 /* ---------- router & events ---------- */
 function go(h){if(location.hash===h)route();else location.hash=h}
 function route(){
@@ -913,6 +980,7 @@ function route(){
     case 'new': return viewEdit(null);
     case 'settings': return viewSettings();
     case 'videos': return viewVideos();
+    case 'myvideos': vidPlaying=null; return viewMyVideos();
     case 'stats': return viewStats();
     case 'pin': return startPinSetup();
     default: return viewHome();
@@ -944,9 +1012,14 @@ const ACTS={
   snooze(){snoozed=true;route()},
   resetSheet(){SCORES.forEach((a,j)=>{$('#ar_n'+j).value=a[0];$('#ar_h'+j).value=a[1]});$('#g_ideas').value=FIX_IDEAS.join('\n');toast('Reset. Tap Save goal to keep it.')},
   showAll(el){histAll=el.dataset.id;const y=window.scrollY;route();window.scrollTo(0,y)},
+  vidAdd(){vidAdd()},
+  vidPlay(el){vidPlaying=vidPlaying===el.dataset.vid?null:el.dataset.vid;const y=window.scrollY;viewMyVideos();window.scrollTo(0,y)},
+  vidRename(el){const v=myVids().find(x=>x.id===el.dataset.vid);if(!v)return;const n=prompt('Name for this video:',v.title||'');if(n===null)return;v.title=n.trim().slice(0,200);v.named=!!v.title;save();const y=window.scrollY;viewMyVideos();window.scrollTo(0,y)},
+  vidDel(el){const v=myVids().find(x=>x.id===el.dataset.vid);if(!v||!confirm('Remove "'+(v.title||v.url)+'" from My videos?'))return;S.videos=myVids().filter(x=>x!==v);if(vidPlaying===v.id)vidPlaying=null;save();const y=window.scrollY;viewMyVideos();window.scrollTo(0,y);toast('Removed.')},
   pinoff(){if(!confirm('Turn off the PIN lock?'))return;S.pin=null;S.rec=null;save();route()}
 };
 document.addEventListener('click',ev=>{
+  const va=ev.target.closest('a[data-act]'); if(va){ev.preventDefault();ACTS[va.dataset.act](va);return}
   if(ev.target.closest('a[href]'))return;
   const p=ev.target.closest('[data-pin]'); if(p){pinPress(p.dataset.pin);return}
   const sc=ev.target.closest('[data-sc]'); if(sc&&sc.disabled)return; if(sc){const box=sc.parentElement,on=sc.classList.contains('on');box.querySelectorAll('button').forEach(b=>b.classList.remove('on'));if(!on)sc.classList.add('on');updTotal();return}
