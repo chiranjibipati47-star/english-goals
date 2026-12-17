@@ -371,7 +371,8 @@ hr.pencil{height:1px;background:var(--border)}
 .rte-wrap.full{position:fixed;left:0;right:0;top:0;bottom:auto;height:100vh;height:100dvh;z-index:50;background:var(--surface);padding:0;overflow:hidden;display:flex;flex-direction:column}
 .rte-wrap.full .fsbar{display:flex}
 .fsbar{display:none;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));background:var(--paper);border-bottom:1px solid var(--border);flex:none}
-.fsbar b{font-family:'Head',Arial,sans-serif;font-size:18px;flex:1}
+.fsbar b{font-family:'Head',Arial,sans-serif;font-size:18px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsbar .fstopic{font-weight:600;color:var(--muted)}
 .fsbar small{color:var(--muted);font-size:14px}
 .fsbar .btn{min-height:38px;padding:6px 16px}
 .rte-wrap.full .tbar{position:static;flex:none;max-width:none;width:100%;margin:0;border:none;border-bottom:1px solid var(--border);border-radius:0;padding:6px max(10px,env(safe-area-inset-left))}
@@ -1612,7 +1613,7 @@ function viewPlan(pid){
    ${(p.insp||[]).length?`<div class="vgrid">${p.insp.map(it=>inspCard(p,it)).join('')}</div>`:''}
    <h3>Script</h3>
    <label class="f">First line (hook) <small>(the first 10 seconds)</small></label><input type="text" id="p_hook" value="${esc(p.hook)}" placeholder="Have you ever…?" style="width:100%">
-   <label class="f">Main script</label>
+   <label class="f">Main script <small id="p_stopic">${p.topic?'· '+esc(p.topic):''}</small></label>
    <div class="rte-wrap">${rtToolbar('p_script')}<div id="p_script" class="rte" contenteditable="true" data-ph="Write your video here, the way you will say it.">${p.scriptH!=null?rtClean(p.scriptH):(p.script?txt2html(p.script):'')}</div></div>
    <div class="row" style="margin-top:8px"><button class="btn hl" data-act="tpOpen" data-pid="${p.id}">🎬 Teleprompter</button><button class="btn" data-act="readAloud" data-pid="${p.id}">🔊 Read my script aloud</button></div>
    <p class="small" id="p_count">${w} words · about ${speakTime(w)} to say</p>
@@ -1625,6 +1626,7 @@ function viewPlan(pid){
   let tmr=null;
   const later=()=>{p.updated=Date.now();$('#p_saved').textContent='Saving…';clearTimeout(tmr);tmr=setTimeout(()=>{save();const n=$('#p_saved');if(n)n.textContent='✓ Saved'},500)};
   const map={p_topic:'topic',p_hook:'hook',p_end:'ending'};
+  $('#p_topic').addEventListener('input',()=>{const st=$('#p_stopic');if(st)st.textContent=$('#p_topic').value.trim()?'· '+$('#p_topic').value.trim():''});
   // keep the page still while typing in a one-line box (iPad/phone browsers can jump the page when anything on it changes)
   Object.keys(map).forEach(idd=>{const el=$('#'+idd);el.addEventListener('input',()=>{const y=window.scrollY;p[map[idd]]=el.value;later();requestAnimationFrame(()=>{if(document.activeElement===el&&Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)})})});
   const clearEmpty=ed=>{if(!rtText(ed)&&!ed.querySelector('ul,ol,h1,h2,h3,blockquote'))ed.innerHTML=''};
@@ -1673,7 +1675,7 @@ function viewWrite(k){
    <h3>Check my English</h3>
    <p class="small">A quick check for common slips (many from your own call notes). It's only a helper, so trust your ear too.</p>
    <div id="w_chk">${writeCheckHtml(w.body)}</div>
-   <div class="row" style="margin-top:8px"><button class="btn hl" data-act="tpOpen" data-pid="${w.id}">🎬 Teleprompter</button><button class="btn" data-act="readAloud" data-pid="${w.id}">🔊 Read my writing aloud</button></div>
+   <div class="row" style="margin-top:8px"><button class="btn hl" data-act="tpOpen" data-pid="${w.id}">🎬 Teleprompter</button><button class="btn" data-act="readAloud" data-pid="${w.id}">🔊 Read my writing aloud</button><button class="btn" data-act="wToScript" data-k="${k}">🎬 Turn into a video script</button></div>
    <h3>Inspiration</h3>
    ${live?`<p class="small">Paste any link that gave you an idea: YouTube, Instagram reel, Pinterest, Substack, an article… Each one gets a preview.</p>
    <textarea id="p_insp" style="width:100%;min-height:70px" placeholder="https://www.instagram.com/reel/...&#10;https://pin.it/..."></textarea>
@@ -1830,8 +1832,12 @@ function rtFull(ed,on){
   const vv=window.visualViewport;
   if(fsFit){if(vv){vv.removeEventListener('resize',fsFit);vv.removeEventListener('scroll',fsFit)}window.removeEventListener('resize',fsFit);fsFit=null}
   if(on){
-    if(!w.querySelector('.fsbar')){const b=document.createElement('div');b.className='fsbar';b.innerHTML='<b>✍️ Writing</b><small class="fscount"></small><button type="button" class="btn hl fsdone">✓ Done</button>';w.prepend(b);
+    if(!w.querySelector('.fsbar')){const b=document.createElement('div');b.className='fsbar';b.innerHTML='<b class="fstitle"></b><small class="fscount"></small><button type="button" class="btn hl fsdone">✓ Done</button>';w.prepend(b);
       b.querySelector('.fsdone').addEventListener('click',ev=>{ev.preventDefault();rtFull(ed,false)})}
+    const tt=w.querySelector('.fstitle');if(tt){let lab='✍️ Writing',top='';
+      if(ed.id==='w_body'){const x=(S.write||{})[today()];top=x?(x.title||x.topic||''):''}
+      else if(ed.id==='p_script'||ed.id==='p_brain'){lab=ed.id==='p_script'?'📝 Script':'💡 Brainstorm';const ti=$('#p_topic');top=ti?ti.value.trim():''}
+      tt.innerHTML=esc(lab)+(top?' <span class="fstopic">· '+esc(top)+'</span>':'')}
     const cnt=()=>{const c=w.querySelector('.fscount');if(c){const n=wordsOf(rtText(ed));c.textContent=n+' words'}};cnt();
     if(!ed._fsCnt){ed._fsCnt=true;ed.addEventListener('input',()=>{if(w.classList.contains('full'))cnt()})}
     // keep the page inside the part of the screen you can see (above the iPad keyboard)
@@ -1920,6 +1926,10 @@ const ACTS={
   wSprintGo(el){wSprintStart(Number(el.dataset.n)||300)},
   wSprintStop(){wSprintEnd(true)},
   wPhrNew(){const w=writeDay(today());w.phr=null;writePhrases(w);save();const y=window.scrollY;viewWrite();window.scrollTo(0,y)},
+  wToScript(el){const w=writeLog()[el.dataset.k];if(!w||!wordsOf(w.body)){toast('Write something first.');return}
+    const topic=(w.title||w.topic||'').trim(),ex=plans().find(x=>x.fromWrite===w.id);
+    if(ex&&!confirm('You already made a script from this page. Open it? (Cancel = make a new copy)')){}else if(ex){go('#/plan/'+ex.id);return}
+    const p=newPlan();Object.assign(p,{topic,scriptH:w.bodyH||txt2html(w.body),script:w.body,fromWrite:w.id});save();toast('Copied to Plan next video ✓');go('#/plan/'+p.id)},
   planNew(){const p=plans().find(x=>!x.done&&!x.topic&&!x.script&&!x.brain&&!x.hook&&!x.ending&&!(x.insp&&x.insp.length))||newPlan();go('#/plan/'+p.id)},
   planDone(el){const p=plans().find(x=>x.id===el.dataset.pid);if(!p)return;p.done=true;save();toast('Great! Now post it and review it.');go('#/plan/'+p.id)},
   planUndone(el){const p=plans().find(x=>x.id===el.dataset.pid);if(!p)return;p.done=false;save();go('#/plan/'+p.id)},
