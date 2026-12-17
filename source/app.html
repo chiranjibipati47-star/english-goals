@@ -608,7 +608,7 @@ function viewHome(){
   if(!S.goals.length) list=`<p class="empty">No goals yet. Add your first goal below.</p>`;
   render(`<div class="top"><div><h1>My English Goals</h1><p class="date">${WDL[now.getDay()]}, ${now.getDate()} ${MONL[now.getMonth()]}</p></div>
     <button class="back" data-go="#/settings" aria-label="Settings">⚙ Settings</button></div>
-    <div class="row" style="margin-top:6px"><button class="btn" data-go="#/stats">📈 All goals stats</button><button class="btn" data-go="#/speak">🎤 Daily speaking${(S.speak&&(S.speak[today()]||[]).length)?' ✓':''}</button><button class="btn" data-go="#/cards">🧠 Phrase cards${(()=>{try{const n=dueCards().length+Math.max(0,Math.min(newCards().length,dayLimit()-newToday()));return n?' ('+n+')':''}catch(e){return ''}})()}</button><button class="btn" data-go="#/plan">📝 Plan next video</button><button class="btn" data-go="#/myvideos">🎬 My videos${S.videos&&S.videos.length?' ('+S.videos.length+')':''}</button>${S.goals.some(g=>g.kind==='review')?`<button class="btn" data-go="#/videos">📊 Video scores</button>`:''}</div>
+    <div class="row" style="margin-top:6px"><button class="btn" data-go="#/stats">📈 All goals stats</button><button class="btn" data-go="#/speak">🎤 Daily speaking${(S.speak&&(S.speak[today()]||[]).length)?' ✓':''}</button><button class="btn" data-go="#/cards">🧠 Phrase cards${(()=>{try{const n=dueCards().length+Math.max(0,Math.min(newCards().length,dayLimit()-newToday()));return n?' ('+n+')':''}catch(e){return ''}})()}</button><button class="btn" data-go="#/write">✍️ Daily writing${(()=>{try{return hasWriting(writeLog()[today()])?' ✓':''}catch(e){return ''}})()}</button><button class="btn" data-go="#/plan">📝 Plan next video</button><button class="btn" data-go="#/myvideos">🎬 My videos${S.videos&&S.videos.length?' ('+S.videos.length+')':''}</button>${S.goals.some(g=>g.kind==='review')?`<button class="btn" data-go="#/videos">📊 Video scores</button>`:''}</div>
     <p class="today-line">Today: <span class="hl-text">${doneN} of ${S.goals.length} goals done</span>${doneN&&doneN===S.goals.length?' – great day!':''}</p>
     ${warn}
     <div id="goals">${list}</div>
@@ -1271,11 +1271,11 @@ async function inspFetch(planId,it){
     if(o&&o.status==='success'&&o.data){const d=o.data;m={title:d.title||'',desc:d.description||'',img:(d.image&&d.image.url)||(d.screenshot&&d.screenshot.url)||'',logo:(d.logo&&d.logo.url)||'',site:d.publisher||''}}}catch(e){}
   if(!m||(!m.title&&!m.img)){try{const r=await fetch('https://noembed.com/embed?url='+encodeURIComponent(it.url));const o=await r.json();if(o&&!o.error)m=Object.assign(m||{},{title:o.title||(m&&m.title)||'',img:o.thumbnail_url||(m&&m.img)||'',site:o.provider_name||(m&&m.site)||''})}catch(e){}}
   if(id&&m&&!m.img) m.img='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
-  const pl=plans().find(x=>x.id===planId); if(!pl||!pl.insp) return; const cur=pl.insp.find(x=>x.id===it.id); if(!cur) return;
+  const pl=inspOwner(planId); if(!pl||!pl.insp) return; const cur=pl.insp.find(x=>x.id===it.id); if(!cur) return;
   cur.meta=m||{failed:true}; save();
-  if(location.hash.startsWith('#/plan')&&!document.activeElement.matches('textarea,input')){const y=window.scrollY;route();window.scrollTo(0,y)}
+  if((location.hash.startsWith('#/plan')||location.hash.startsWith('#/write'))&&!document.activeElement.matches('textarea,input')){const y=window.scrollY;route();window.scrollTo(0,y)}
 }
-function inspCard(pl,it){
+function inspCard(pl,it,ro){
   const h=hostOf(it.url), m=it.meta||{}, id=ytId(it.url);
   const img=safeUrl(m.img)||(id?'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg':'');
   const logo=safeUrl(m.logo)||'https://www.google.com/s2/favicons?sz=64&domain='+encodeURIComponent(h);
@@ -1285,12 +1285,12 @@ function inspCard(pl,it){
     <div class="ititle">${esc(m.title||(it.meta?h:'Loading preview…'))}</div>
     ${m.desc?`<div class="idesc">${esc(m.desc)}</div>`:''}</a>
     ${it.note?`<p class="small" style="margin:6px 0 0">📝 ${esc(it.note)}</p>`:''}
-    <div class="row"><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open ↗</a>
+    <div class="row"><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Open ↗</a>${ro?'</div></div>':`
     <button class="btn" data-act="inspNote" data-pid="${pl.id}" data-iid="${it.id}">✎ Note</button>
-    <button class="btn red" data-act="inspDel" data-pid="${pl.id}" data-iid="${it.id}">Remove</button></div></div>`;
+    <button class="btn red" data-act="inspDel" data-pid="${pl.id}" data-iid="${it.id}">Remove</button></div></div>`}`;
 }
 function inspAdd(pid){
-  const pl=plans().find(x=>x.id===pid); if(!pl) return;
+  const pl=inspOwner(pid); if(!pl) return;
   const urls=(($('#p_insp').value||'').match(/https?:\/\/[^\s<>"']+/gi)||[]).map(u=>u.replace(/[),.;]+$/,''));
   if(!urls.length){toast('Paste a link that starts with https://');return}
   pl.insp=pl.insp||[]; const have=new Set(pl.insp.map(x=>x.url)); const fresh=[];
@@ -1405,7 +1405,8 @@ function rtInit(id,onChange){
 /* ---------- teleprompter ---------- */
 let tpState=null;
 function tpOpen(pid){
-  const p=plans().find(x=>x.id===pid); if(!p) return;
+  const wr=writeById(pid);
+  const p=wr?{hook:'',ending:'',script:wr.body,scriptH:wr.bodyH||null}:plans().find(x=>x.id===pid); if(!p) return;
   const parts=[p.hook?'<p>'+esc(p.hook)+'</p>':'', p.scriptH!=null?rtClean(p.scriptH):txt2html(p.script||''), p.ending?'<p>'+esc(p.ending)+'</p>':''].join('');
   if(!(p.hook||p.script||p.ending)){toast('Write your script first.');return}
   const d=document.createElement('div'); d.className='tp';
@@ -1433,7 +1434,8 @@ function tpOpen(pid){
   d.querySelector('.tpbody').addEventListener('wheel',e=>{tpState.y=Math.max(0,tpState.y+e.deltaY);tx.style.top=(-tpState.y)+'px'},{passive:true});
 }
 function readAloud(pid){
-  const p=plans().find(x=>x.id===pid); if(!p) return;
+  const wr=writeById(pid);
+  const p=wr?{script:[wr.title,wr.body].filter(Boolean).join('\n')}:plans().find(x=>x.id===pid); if(!p) return;
   const t=[p.hook,p.script,p.ending].filter(Boolean).join('\n');
   if(!t){toast('Write your script first.');return}
   if(!('speechSynthesis' in window)){toast('Your browser cannot read aloud.');return}
@@ -1544,6 +1546,67 @@ function viewPlan(pid){
   rtInit('p_script',ed=>{clearEmpty(ed);p.scriptH=ed.innerHTML;p.script=rtText(ed);const n=wordsOf(p.script);$('#p_count').textContent=n+' words · about '+speakTime(n)+' to say';later()});
 }
 
+/* ---------- daily writing ---------- */
+const writeLog=()=>(S.write&&typeof S.write==='object'&&!Array.isArray(S.write)?S.write:(S.write={}));
+const writeById=id=>Object.values(writeLog()).find(x=>x&&x.id===id);
+const inspOwner=id=>plans().find(x=>x.id===id)||writeById(id);
+function writeTopicOfDay(k){const n=dayNum(k);return SPEAK_TOPICS[((n*11+40)%SPEAK_TOPICS.length+SPEAK_TOPICS.length)%SPEAK_TOPICS.length]}
+const hasWriting=w=>!!(w&&(wordsOf(w.body)||(w.title||'').trim()||(w.insp&&w.insp.length)));
+function writeStreak(){const L=writeLog();let d=new Date();if(!hasWriting(L[dkey(d)]))d=addDays(d,-1);let n=0;while(hasWriting(L[dkey(d)])){n++;d=addDays(d,-1)}return n}
+function writeDay(k){const L=writeLog();if(!L[k])L[k]={id:'w'+k.replace(/-/g,''),title:'',topic:writeTopicOfDay(k),bodyH:'',body:'',insp:[],created:Date.now(),updated:Date.now()};return L[k]}
+function viewWrite(k){
+  const t=today(); if(!k||!/^\d{4}-\d{2}-\d{2}$/.test(k)||k>t) k=t;
+  const L=writeLog(), live=k===t;
+  if(!live&&!hasWriting(L[k])){toast('Nothing was written on that day.');return go('#/write')}
+  const w=live?writeDay(t):L[k];
+  const days=Object.keys(L).filter(x=>hasWriting(L[x])).sort().reverse();
+  const totalW=days.reduce((a,x)=>a+wordsOf(L[x].body),0), streak=writeStreak(), n=wordsOf(w.body);
+  const goalW=Number(S.writeGoal)||150;
+  const past=days.filter(x=>x!==k).slice(0,30);
+  const body=w.bodyH?rtClean(w.bodyH):(w.body?txt2html(w.body):'');
+  render(`<button class="back" data-go="#/">← All goals</button>
+   <h1>Daily writing</h1>
+   <p class="sub">${live?'Write a little every day, the way you would say it. Everything saves by itself while you type. You can change today\'s page until midnight.':'<b>'+esc(fmtShort(k))+'</b> · This day is locked. You can read it, hear it and use the teleprompter.'}</p>
+   ${live?`<div class="tiles t3">${tile(n,'words today')}${tile(streak,streak===1?'day streak':'days streak')}${tile(days.length,days.length===1?'day written':'days written')}</div>
+   <div class="pbar" style="margin-top:12px"><i id="w_bar" style="width:${Math.min(100,n/goalW*100)}%"></i></div>
+   <p class="small" id="w_goal">${n>=goalW?'✓ Daily goal reached ('+goalW+' words). Great!':(goalW-n)+' more words to reach today\'s goal of '+goalW+'.'}</p>`:''}
+   <h3>${live?'Today\'s topic':'Topic'}</h3>
+   <div class="fixcard"><small>${live?'Write about this, or anything you like':'Topic of that day'}</small><div class="big" id="w_topic">${esc(w.topic||writeTopicOfDay(k))}</div></div>
+   ${live?`<div class="row"><button class="btn" data-act="writeTopic">🔀 Another topic</button><button class="btn" data-act="writeUseTopic">⬇ Use it as my title</button></div>`:''}
+   <h3>Title</h3>
+   ${live?`<input type="text" id="w_title" value="${esc(w.title)}" placeholder="Give today's page a title" style="width:100%">`:`<p style="font-size:18px"><b>${esc(w.title||'(no title)')}</b></p>`}
+   <h3>My writing</h3>
+   ${live?`<div class="rte-wrap">${rtToolbar('w_body')}<div id="w_body" class="rte" contenteditable="true" data-ph="Start writing… Tip: type # and a space for a heading, - and a space for a list, [] and a space for a to-do.">${body}</div></div>`
+     :`<div class="rte-wrap"><div class="rte" style="min-height:0">${body||'<p class="empty">No text.</p>'}</div></div>`}
+   <p class="small" id="w_count">${n} words · about ${speakTime(n)} to say</p>
+   <div class="row" style="margin-top:8px"><button class="btn hl" data-act="tpOpen" data-pid="${w.id}">🎬 Teleprompter</button><button class="btn" data-act="readAloud" data-pid="${w.id}">🔊 Read my writing aloud</button></div>
+   <h3>Inspiration</h3>
+   ${live?`<p class="small">Paste any link that gave you an idea: YouTube, Instagram reel, Pinterest, Substack, an article… Each one gets a preview.</p>
+   <textarea id="p_insp" style="width:100%;min-height:70px" placeholder="https://www.instagram.com/reel/...&#10;https://pin.it/..."></textarea>
+   <div class="row"><button class="btn hl" data-act="inspAdd" data-pid="${w.id}">+ Add inspiration</button></div>`:''}
+   ${(w.insp||[]).length?`<div class="vgrid">${w.insp.map(it=>inspCard(w,it,!live)).join('')}</div>`:(live?'':'<p class="empty">No links on this day.</p>')}
+   ${live?`<p class="saved-note" id="w_saved"></p>
+   <label class="f">Daily word goal</label>
+   <select id="w_goalsel" style="max-width:200px">${[50,100,150,200,300,500].map(x=>`<option value="${x}" ${goalW===x?'selected':''}>${x} words a day</option>`).join('')}</select>`
+    :`<div class="row"><button class="btn hl" data-go="#/write">✎ Go to today's page</button></div>`}
+   <h3>${live?'Past days':'Other days'}</h3>
+   ${past.length?`<ul class="plist">${past.map(x=>`<li data-go="#/write/${x}"><span><b>${esc(L[x].title||L[x].topic||'(no title)')}</b><br><small>${fmtShort(x)} · ${wordsOf(L[x].body)} words</small></span><span class="chev">›</span></li>`).join('')}</ul>`:`<p class="empty">Your past pages will show up here.</p>`}
+   ${days.length?`<p class="small">${totalW} words written in total.</p>`:''}`);
+  if(!live) return;
+  let tmr=null;
+  const later=()=>{w.updated=Date.now();const s=$('#w_saved');if(s)s.textContent='Saving…';clearTimeout(tmr);tmr=setTimeout(()=>{save();const s2=$('#w_saved');if(s2)s2.textContent='✓ Saved'},500)};
+  const ti=$('#w_title'); ti.addEventListener('input',()=>{const y=window.scrollY;w.title=ti.value;later();requestAnimationFrame(()=>{if(document.activeElement===ti&&Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)})});
+  $('#w_goalsel').addEventListener('change',ev=>{S.writeGoal=Number(ev.target.value);save();const y=window.scrollY;viewWrite();window.scrollTo(0,y)});
+  rtInit('w_body',ed=>{if(!rtText(ed)&&!ed.querySelector('ul,ol,h1,h2,h3,blockquote'))ed.innerHTML='';
+    if(today()!==k){toast('It is a new day. Yesterday\'s page is now locked.');return go('#/write')}
+    w.bodyH=ed.innerHTML;w.body=rtText(ed);const c=wordsOf(w.body);
+    $('#w_count').textContent=c+' words · about '+speakTime(c)+' to say';
+    $('#w_bar').style.width=Math.min(100,c/goalW*100)+'%';
+    const tb=document.querySelector('.tiles .box b');if(tb)tb.textContent=c;
+    $('#w_goal').textContent=c>=goalW?'✓ Daily goal reached ('+goalW+' words). Great!':(goalW-c)+' more words to reach today\'s goal of '+goalW+'.';
+    later()});
+}
+
 /* ---------- router & events ---------- */
 function go(h){if(location.hash===h)route();else location.hash=h}
 function route(){
@@ -1559,6 +1622,7 @@ function route(){
     case 'cards': return viewCards();
     case 'speak': return viewSpeak();
     case 'plan': return viewPlan(h[1]);
+    case 'write': return viewWrite(h[1]);
     case 'myvideos': vidPlaying=null; return viewMyVideos();
     case 'stats': return viewStats();
     case 'pin': return startPinSetup();
@@ -1601,8 +1665,8 @@ const ACTS={
   tpOpen(el){tpOpen(el.dataset.pid)},
   readAloud(el){readAloud(el.dataset.pid)},
   inspAdd(el){inspAdd(el.dataset.pid)},
-  inspNote(el){const pl=plans().find(x=>x.id===el.dataset.pid),it=pl&&(pl.insp||[]).find(x=>x.id===el.dataset.iid);if(!it)return;const n=prompt('Why does this inspire you? (what to copy or try)',it.note||'');if(n===null)return;it.note=n.trim();save();const y=window.scrollY;route();window.scrollTo(0,y)},
-  inspDel(el){const pl=plans().find(x=>x.id===el.dataset.pid);if(!pl||!confirm('Remove this inspiration?'))return;pl.insp=(pl.insp||[]).filter(x=>x.id!==el.dataset.iid);save();const y=window.scrollY;route();window.scrollTo(0,y)},
+  inspNote(el){const pl=inspOwner(el.dataset.pid),it=pl&&(pl.insp||[]).find(x=>x.id===el.dataset.iid);if(!it)return;const n=prompt('Why does this inspire you? (what to copy or try)',it.note||'');if(n===null)return;it.note=n.trim();save();const y=window.scrollY;route();window.scrollTo(0,y)},
+  inspDel(el){const pl=inspOwner(el.dataset.pid);if(!pl||!confirm('Remove this inspiration?'))return;pl.insp=(pl.insp||[]).filter(x=>x.id!==el.dataset.iid);save();const y=window.scrollY;route();window.scrollTo(0,y)},
   cardFlip(){if(sess){sess.flip=true;viewCards()}},
   cardGrade(el){grade(Number(el.dataset.g))},
   cardSpeak(el){speak(el.dataset.t)},
@@ -1614,6 +1678,8 @@ const ACTS={
   ytRemove(){if(!confirm('Remove the YouTube key?'))return;delete S.yt;save();route()},
   ytFill(){const id=ytId(($('#link')||{}).value);if(!id)return;ytFetchStats([id],true).then(()=>{const st=ytStat(id);if(!st||st.missing){toast('No numbers for this video.');return}
     const set=(i,v)=>{const el=$('#'+i);if(el&&v!=null)el.value=v};set('r_views',st.v);set('r_likes',st.l);set('r_comm',st.c);toast('Filled. Tap Save to keep them.')}).catch(e=>toast(e.message))},
+  writeTopic(){const w=writeDay(today());let n;do{n=SPEAK_TOPICS[Math.floor(Math.random()*SPEAK_TOPICS.length)]}while(n===w.topic);w.topic=n;save();const el=$('#w_topic');if(el)el.textContent=n},
+  writeUseTopic(){const w=writeDay(today());const el=$('#w_title');if(!el)return;if(el.value.trim()&&!confirm('Replace your title with the topic?'))return;el.value=w.topic;el.dispatchEvent(new Event('input'))},
   planNew(){const p=plans().find(x=>!x.done&&!x.topic&&!x.script&&!x.brain&&!x.hook&&!x.ending&&!(x.insp&&x.insp.length))||newPlan();go('#/plan/'+p.id)},
   planDone(el){const p=plans().find(x=>x.id===el.dataset.pid);if(!p)return;p.done=true;save();toast('Great! Now post it and review it.');go('#/plan/'+p.id)},
   planUndone(el){const p=plans().find(x=>x.id===el.dataset.pid);if(!p)return;p.done=false;save();go('#/plan/'+p.id)},
