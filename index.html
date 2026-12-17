@@ -466,6 +466,109 @@ html.dark .wspbar{background:#333}
 .spdanger select{padding:2px 6px;font-size:14px;width:auto!important;display:inline-block;min-height:0}
 .wspbar.danger{background:#c42e10}
 .rte{transition:opacity .25s}
+/* ---------- progress dashboard (one screen) ---------- */
+.paper.dashon{max-width:none;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));min-height:0}
+.dash{--th:160px;display:flex;flex-direction:column;gap:10px}
+.dtop{display:flex;align-items:center;gap:12px;flex:none}
+.dtt{flex:1;display:flex;align-items:baseline;gap:12px;min-width:0}
+.dtt h1{font-size:26px;white-space:nowrap}.dtt .date{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dgrid{display:grid;gap:10px;grid-template-columns:1fr 1fr;grid-auto-rows:var(--th)}
+.a-heat,.a-goals{grid-column:span 2}
+.a-goals{grid-row:span 2}
+.dt{background:var(--surface);border-radius:18px;padding:calc(var(--th)*.075) calc(var(--th)*.09);display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.06);position:relative}
+.dt:not([data-go]):not([data-act]){cursor:default}
+.dt.hot{background:var(--primary);color:#fff}
+.dt.hot .dl,.dt.hot .dr,.dt.hot .dc span,.dt.hot .dmini span{color:#fff}
+.dt.hot .dring .trk{stroke:rgba(255,255,255,.28)}.dt.hot .dring .val{stroke:#fff}
+.dt.warn{box-shadow:inset 0 0 0 2px var(--primary),0 6px 18px rgba(235,63,30,.18)}
+.dh{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex:none;font-size:clamp(11px,calc(var(--th)*.082),16px);line-height:1.2}
+.dl{font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dr{color:var(--muted);font-weight:600;white-space:nowrap}
+.dr .up{color:#1f8a4c}.dr .down{color:var(--primary)}
+.dv{font-family:'Head',Arial,sans-serif;font-weight:700;font-size:clamp(22px,calc(var(--th)*.24),46px);letter-spacing:-1px;line-height:1.05;margin-top:2px;flex:none;white-space:nowrap}
+.dv small{font-size:.42em;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:5px}
+.df{font-size:clamp(11px,calc(var(--th)*.078),15px);color:var(--muted);margin-top:auto;padding-top:3px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.df+.df{margin-top:1px;padding-top:0}
+.df b{color:var(--ink);font-weight:700}
+.dviz{flex:1;min-height:0;display:flex;align-items:stretch;margin-top:4px}
+.dnone{color:var(--muted);font-size:13px;margin:auto}
+.dsplit{flex:1;min-height:0;display:flex;align-items:center;gap:10px;margin-top:4px}
+.dringw{position:relative;height:100%;aspect-ratio:1;max-height:calc(var(--th)*.74);flex:none}
+.dringw.sm{max-height:calc(var(--th)*.68)}
+.dring{width:100%;height:100%;display:block}
+.dring .trk,.dgauge .trk{stroke:var(--chip)}.dring .val,.dgauge .val{stroke:var(--primary);transition:stroke-dashoffset .6s}
+.dgauge .val{stroke-linecap:round}.dgauge .knob{fill:var(--surface);stroke:var(--primary);stroke-width:3}
+.dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.dc b{font-family:'Head',Arial,sans-serif;font-size:clamp(18px,calc(var(--th)*.19),36px);letter-spacing:-.5px}
+.dc span{font-size:clamp(10px,calc(var(--th)*.068),13px);color:var(--muted);margin-top:2px}
+.dmini{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:clamp(11px,calc(var(--th)*.075),14px)}
+.dmini span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}.dmini span.on{opacity:1;font-weight:700}
+.dmini.q{font-size:clamp(12px,calc(var(--th)*.085),16px);font-weight:600;color:var(--ink);line-height:1.3}
+.dt.hot .dmini.q{color:#fff}
+.dbars{flex:1;display:flex;align-items:stretch;gap:4px;min-height:0;width:100%;margin-top:4px}
+.db{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.dbi{flex:1;min-height:0;width:100%;position:relative;display:flex;justify-content:center;align-items:flex-end}
+.db i{display:block;width:100%;max-width:24px;background:#f5a08a;border-radius:6px 6px 3px 3px}
+.db.hi i{background:var(--primary)}.db.dim i{opacity:.35}
+.db span{font-size:clamp(9px,calc(var(--th)*.062),12px);color:var(--muted);line-height:1;flex:none}
+.db.hi span{color:var(--ink);font-weight:700}
+.dgw{flex:1;min-height:0;position:relative;display:flex;justify-content:center;align-items:flex-end;margin-top:2px}
+.dgauge{height:100%;max-width:100%;display:block}
+.dgw b{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-family:'Head',Arial,sans-serif;font-size:clamp(18px,calc(var(--th)*.17),32px);letter-spacing:-.5px;line-height:1}
+.dgw b small{font-size:.55em}
+.dspark{width:100%;height:100%;display:block}
+.dspark .ln{stroke:var(--primary);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.dspark .ar{fill:var(--primary);opacity:.15}
+.dprog{position:relative;height:clamp(10px,calc(var(--th)*.1),18px);background:var(--chip);border-radius:999px;margin:auto 0 0;overflow:hidden;flex:none}
+.dprog i{position:absolute;left:0;top:0;bottom:0;background:#f5a08a;border-radius:999px}.dprog i.m{background:var(--primary)}
+.ddots{flex:1;min-height:0;display:flex;gap:3px;align-items:center;margin-top:4px}
+.ddots span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.ddots i{display:block;width:100%;max-width:16px;aspect-ratio:1;border-radius:50%;background:var(--chip)}
+.ddots .half i{background:#f5a08a}.ddots .full i{background:var(--primary)}.ddots .now i{outline:2px solid var(--ink);outline-offset:1px}
+.ddots em{font-style:normal;font-size:clamp(8px,calc(var(--th)*.055),11px);color:var(--muted);line-height:1}
+.dthumbs{flex:1;min-height:0;display:flex;gap:6px;margin-top:6px;overflow:hidden}
+.dthumbs img{height:100%;max-height:calc(var(--th)*.42);aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none;background:var(--chip)}
+.dpill{margin-top:auto;align-self:flex-start;background:var(--primary);color:#fff;font-weight:700;border-radius:999px;padding:6px 14px;font-size:clamp(12px,calc(var(--th)*.08),15px)}
+.dmini .lf{opacity:.75;font-weight:400}
+.dmini.q{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.dheat{flex:1;min-height:0;display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin-top:6px}
+.dheat i,.dleg i{display:block;background:#e6dfd1;border-radius:3px;min-width:0;min-height:0}
+.dheat i.l1,.dleg i.l1{background:#fad3c8}.dheat i.half,.dleg i.half{background:#f5a08a}.dheat i.full,.dleg i.full{background:var(--primary)}
+.dheat i.fut{background:transparent;box-shadow:inset 0 0 0 1px var(--border)}.dheat i.now{outline:2px solid var(--ink);outline-offset:-1px}
+.dleg{display:flex;gap:10px;align-items:center;font-size:clamp(10px,calc(var(--th)*.068),13px);color:var(--muted);margin-top:5px;flex:none;white-space:nowrap;overflow:hidden}
+.dleg span{display:flex;align-items:center;gap:4px}.dleg i{width:11px;height:11px}.dleg .tot{margin-left:auto;color:var(--ink);font-weight:600}
+.dglist{flex:1;min-height:0;display:grid;grid-template-columns:1fr;align-content:space-evenly;gap:6px 16px;margin-top:4px}
+.dg{min-width:0;cursor:pointer}
+.dgt{display:flex;align-items:center;gap:6px;font-size:clamp(12px,calc(var(--th)*.085),16px)}
+.dgt b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dgt em{font-style:normal;font-family:'Head',Arial,sans-serif;font-weight:700}
+.dck{width:1.15em;height:1.15em;border-radius:50%;border:1.5px solid var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:.75em;flex:none}
+.dck.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.dgb{height:6px;background:var(--chip);border-radius:999px;margin:4px 0 2px;overflow:hidden}.dgb i{display:block;height:100%;background:var(--primary);border-radius:999px}
+.dg small{font-size:clamp(10px,calc(var(--th)*.068),13px);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+/* iPad and computer: everything on one screen, no scrolling */
+@media (min-width:700px) and (min-height:560px){
+  .dash{height:calc(100vh - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)));height:calc(100dvh - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)))}
+  .dgrid{flex:1;min-height:0;grid-auto-rows:auto}
+  .a-today{grid-area:today}.a-streak{grid-area:streak}.a-goalday{grid-area:goalday}.a-week{grid-area:week}.a-month{grid-area:month}.a-heat{grid-area:heat}.a-goals{grid-area:goals}
+  .a-score{grid-area:score}.a-fill{grid-area:fill}.a-speak{grid-area:speak}.a-cards{grid-area:cards}.a-write{grid-area:write}.a-vids{grid-area:vids}.a-backup{grid-area:backup}
+}
+@media (min-width:700px) and (min-height:560px) and (orientation:landscape){
+  .dash{--th:calc((100dvh - 120px)/4)}
+  .dgrid{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);grid-template-areas:"today streak goalday week" "heat heat month goals" "score fill speak goals" "cards write vids backup"}
+}
+@media (min-width:700px) and (min-height:560px) and (orientation:portrait){
+  .dash{--th:calc((100dvh - 150px)/6)}
+  .dgrid{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(6,1fr);grid-template-areas:"today streak goalday" "week month backup" "heat heat heat" "goals goals score" "fill speak cards" "write vids vids"}
+  .dglist{grid-template-columns:1fr 1fr}
+}
+html.dark .dt{background:#1a1a1a;box-shadow:0 1px 0 rgba(255,255,255,.04),0 6px 18px rgba(0,0,0,.4)}
+html.dark .dt.hot{background:var(--primary)}
+html.dark .dheat i,html.dark .dleg i{background:#2e2e2e}html.dark .dheat i.l1,html.dark .dleg i.l1{background:#5a2618}html.dark .dheat i.half,html.dark .dleg i.half{background:#a8442c}html.dark .dheat i.full,html.dark .dleg i.full{background:var(--primary)}
+html.dark .dheat i.fut{background:transparent;box-shadow:inset 0 0 0 1px #333}
+html.dark .db i{background:#a8442c}html.dark .db.hi i{background:var(--primary)}
+html.dark .dprog i{background:#a8442c}html.dark .dprog i.m{background:var(--primary)}
+html.dark .dr .up{color:#5fd08f}
+html.dark .ddots i{background:#2e2e2e}html.dark .ddots .half i{background:#a8442c}html.dark .ddots .full i{background:var(--primary)}
 </style>
 <script>(function(){var t='auto';try{t=localStorage.getItem('eg_theme')||'auto'}catch(e){}var d=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');})()</script>
 </head>
@@ -705,7 +808,7 @@ function viewHome(){
   if(!S.goals.length) list=`<p class="empty">No goals yet. Add your first goal below.</p>`;
   render(`<div class="top"><div><h1>My English Goals</h1><p class="date">${WDL[now.getDay()]}, ${now.getDate()} ${MONL[now.getMonth()]}</p></div>
     <div style="display:flex;gap:8px;align-items:center"><button class="themebtn" data-act="themeToggle" aria-label="Night mode" title="Night mode">${isDark()?'☀️':'🌙'}</button><button class="back" data-go="#/settings" aria-label="Settings">⚙ Settings</button></div></div>
-    <div class="row" style="margin-top:6px"><button class="btn" data-go="#/stats">📈 All goals stats</button><button class="btn" data-go="#/speak">🎤 Daily speaking${(S.speak&&(S.speak[today()]||[]).length)?' ✓':''}</button><button class="btn" data-go="#/cards">🧠 Phrase cards${(()=>{try{const n=dueCards().length+Math.max(0,Math.min(newCards().length,dayLimit()-newToday()));return n?' ('+n+')':''}catch(e){return ''}})()}</button><button class="btn" data-go="#/write">✍️ Daily writing${(()=>{try{return hasWriting(writeLog()[today()])?' ✓':''}catch(e){return ''}})()}</button><button class="btn" data-go="#/plan">📝 Plan next video</button><button class="btn" data-go="#/myvideos">🎬 My videos${S.videos&&S.videos.length?' ('+S.videos.length+')':''}</button>${S.goals.some(g=>g.kind==='review')?`<button class="btn" data-go="#/videos">📊 Video scores</button>`:''}</div>
+    <div class="row" style="margin-top:6px"><button class="btn hl" data-go="#/dash">🎯 My progress</button><button class="btn" data-go="#/stats">📈 All goals stats</button><button class="btn" data-go="#/speak">🎤 Daily speaking${(S.speak&&(S.speak[today()]||[]).length)?' ✓':''}</button><button class="btn" data-go="#/cards">🧠 Phrase cards${(()=>{try{const n=dueCards().length+Math.max(0,Math.min(newCards().length,dayLimit()-newToday()));return n?' ('+n+')':''}catch(e){return ''}})()}</button><button class="btn" data-go="#/write">✍️ Daily writing${(()=>{try{return hasWriting(writeLog()[today()])?' ✓':''}catch(e){return ''}})()}</button><button class="btn" data-go="#/plan">📝 Plan next video</button><button class="btn" data-go="#/myvideos">🎬 My videos${S.videos&&S.videos.length?' ('+S.videos.length+')':''}</button>${S.goals.some(g=>g.kind==='review')?`<button class="btn" data-go="#/videos">📊 Video scores</button>`:''}</div>
     <p class="today-line">Today: <span class="hl-text">${doneN} of ${S.goals.length} goals done</span>${doneN&&doneN===S.goals.length?' – great day!':''}</p>
     ${warn}
     ${(()=>{try{return writeHomeCard()}catch(e){return ''}})()}
@@ -839,6 +942,86 @@ function viewStats(){
    <h3>Which days you practise</h3><p class="small">All goal ticks per weekday.</p>
    ${barChart(wd,['S','M','T','W','T','F','S'],{h:110,showVals:true,title:'Ticks per weekday'})}`);
   const hw=document.querySelector('.heatwrap'); if(hw) hw.scrollLeft=hw.scrollWidth;
+}
+
+/* ---------- progress dashboard: every stat on one screen ---------- */
+const GOAL_DAY='2027-03-11'; // Harada goal: speak fluent English about anything
+function dRing(p,w){const r=42,C=2*Math.PI*r,v=Math.max(0,Math.min(1,p));return `<svg viewBox="0 0 100 100" class="dring" aria-hidden="true"><circle cx="50" cy="50" r="${r}" class="trk" stroke-width="${w||11}" fill="none"/><circle cx="50" cy="50" r="${r}" class="val" stroke-width="${w||11}" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-v)}" transform="rotate(-90 50 50)"/></svg>`}
+function dGauge(p){const v=Math.max(0,Math.min(1,p)),a=Math.PI*(1-v),x=50+40*Math.cos(a),y=52-40*Math.sin(a),C=Math.PI*40;
+  return `<svg viewBox="0 0 100 56" class="dgauge" aria-hidden="true"><path d="M10 52 A40 40 0 0 1 90 52" class="trk" stroke-width="12" fill="none"/><path d="M10 52 A40 40 0 0 1 90 52" class="val" stroke-width="12" fill="none" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-v)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" class="knob"/></svg>`}
+function dSpark(vals,max){if(vals.length<2)return '<div class="dnone">Need 2 or more</div>';const mx=max||Math.max(...vals,1),n=vals.length;
+  const pts=vals.map((v,i)=>[i/(n-1)*100,38-v/mx*34]);const l=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 100 40" preserveAspectRatio="none" class="dspark" aria-hidden="true"><polygon points="0,40 ${l} 100,40" class="ar"/><polyline points="${l}" class="ln" fill="none" vector-effect="non-scaling-stroke"/></svg>`}
+function dBars(vals,labs,o){o=o||{};const mx=o.max||Math.max(...vals,1);
+  return `<div class="dbars">${vals.map((v,i)=>`<div class="db${o.hi===i?' hi':''}${o.dim&&o.dim[i]?' dim':''}"><div class="dbi"><i style="height:${v>0?Math.max(6,Math.round(v/mx*100)):0}%"></i></div><span>${esc(labs[i])}</span></div>`).join('')}</div>`}
+function dTile(area,label,right,body,go,cls){return `<div class="dt a-${area} ${cls||''}" ${go?`data-go="${go}"`:''}><div class="dh"><span class="dl">${label}</span><span class="dr">${right||''}</span></div>${body}</div>`}
+function viewDash(){
+  const gs=S.goals,N=gs.length,now=new Date(),t=today();
+  const sts=gs.map(g=>stats(g)); const cnt=k=>sts.reduce((a,st)=>a+(st.set.has(k)?1:0),0);
+  // goals: today, streaks, week, month
+  const doneN=N?cnt(t):0;
+  let d=now; if(cnt(dkey(d))<N||!N) d=addDays(d,-1); let pcur=0; while(N&&cnt(dkey(d))===N){pcur++;d=addDays(d,-1)}
+  const allKeys=[...new Set(sts.flatMap(st=>st.doneKeys))].sort();
+  let pbest=0,run=0,prev=null; for(const k of allKeys.filter(k=>cnt(k)===N)){const dt=parse(k);run=(prev&&Math.round((dt-prev)/864e5)===1)?run+1:1;pbest=Math.max(pbest,run);prev=dt}
+  let acur=0; d=now; if(cnt(dkey(d))===0) d=addDays(d,-1); while(cnt(dkey(d))>0){acur++;d=addDays(d,-1)}
+  const ws=addDays(now,-now.getDay()), wk=[],wkDim=[]; for(let i=0;i<7;i++){const x=addDays(ws,i);wk.push(cnt(dkey(x)));wkDim.push(x>now&&dkey(x)!==t)}
+  const weekDone=sts.reduce((a,st,i)=>a+Math.min(st.week,gs[i].days),0), weekNeed=gs.reduce((a,g)=>a+g.days,0);
+  const wpct=weekNeed?Math.round(weekDone/weekNeed*100):0;
+  const p30=N?Math.round(sts.reduce((a,st)=>a+st.pct,0)/N):0;
+  let d30=0; for(let i=0;i<30;i++) if(cnt(dkey(addDays(now,-i)))>0) d30++;
+  // goal day countdown
+  const left=Math.max(0,dayNum(GOAL_DAY)-dayNum(t)), startK=dkey(new Date(S.created||Date.now())), span=Math.max(1,dayNum(GOAL_DAY)-dayNum(startK));
+  // heatmap (26 weeks, all goals)
+  const weeks=26,end=addDays(now,6-now.getDay()),hs=addDays(end,-(weeks*7)+1); let cells='';
+  for(let w=0;w<weeks;w++)for(let i=0;i<7;i++){const x=addDays(hs,w*7+i),k=dkey(x),c=N?cnt(k):0;let cls='c';
+    if(x>now&&k!==t)cls+=' fut';else if(N&&c===N)cls+=' full';else if(c>0)cls+=(c/N<=.5?' l1':' half');if(k===t)cls+=' now';
+    cells+=`<i class="${cls}" title="${esc(fmtShort(k)+': '+c+' of '+N)}"></i>`}
+  // goals list
+  const glist=gs.map((g,i)=>{const st=sts[i],e=(S.entries[g.id]||{})[t];return `<div class="dg" data-go="#/goal/${g.id}"><div class="dgt"><span class="dck${e&&e.done?' on':''}">${e&&e.done?'✓':''}</span><b>${esc(g.name)}</b><em>${st.pct}%</em></div><div class="dgb"><i style="width:${st.pct}%"></i></div><small>🔥 ${st.cur} · best ${st.best} · week ${st.week}/${g.days}</small></div>`}).join('')||'<div class="dnone">No goals yet</div>';
+  // video scores + fillers
+  const vids=[]; for(const g of gs.filter(x=>x.kind==='review')){const E=S.entries[g.id]||{};for(const it of reviewItems(E)){const e=it.e;vids.push({k:it.k,i:it.i,t:reviewTotal(e),n:(e.r.sc||[]).filter(Boolean).length,f:e.r.fillers===''||e.r.fillers==null?null:Number(e.r.fillers)})}}
+  vids.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:a.i-b.i);
+  const sc=vids.filter(v=>v.t!==null&&v.n===8).map(v=>v.t), fl=vids.filter(v=>v.f!==null).map(v=>v.f);
+  const sAvg=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):null, sDiff=sc.length>1?sc[sc.length-1]-sc[0]:null, fDiff=fl.length>1?fl[fl.length-1]-fl[0]:null;
+  const sgn=n=>n>0?'+'+n:String(n);
+  // daily speaking
+  const L=speakLog(); const spDays=Object.keys(L).filter(k=>(L[k]||[]).length); const spMin=Math.round(Object.values(L).flat().reduce((a,x)=>a+(Number(x&&x.secs)||0),0)/60);
+  const sp7=[],l7=[]; for(let i=6;i>=0;i--){const x=addDays(now,-i);sp7.push(Math.round((L[dkey(x)]||[]).reduce((a,y)=>a+(Number(y.secs)||0),0)/6)/10);l7.push(WD[x.getDay()][0])}
+  const spToday=(L[t]||[]).length;
+  // phrase cards
+  let cTot=0,cLearn=0,cMast=0,cDue=0; try{const C=cs();cTot=allCards().length;cLearn=Object.keys(C).length;cMast=Object.values(C).filter(c=>(c.ivl||0)>=21).length;cDue=dueCards().length+Math.max(0,Math.min(newCards().length,dayLimit()-newToday()))}catch(e){}
+  // daily writing
+  const W=writeLog(); const wToday=W[t]?wordsOf(W[t].body):0; const wTot=Object.values(W).reduce((a,x)=>a+wordsOf(x&&x.body),0);
+  const w7=[]; for(let i=6;i>=0;i--){const x=W[dkey(addDays(now,-i))];w7.push(x?wordsOf(x.body):0)}
+  const wDays=Object.keys(W).filter(k=>hasWriting(W[k])).length;
+  // my videos + plans
+  const V=S.videos||[]; let views=0,likes=0,haveStats=false; V.forEach(v=>{const st=(S.ytStats||{})[ytId(v.url)];if(st&&!st.missing){haveStats=true;views+=Number(st.v)||0;likes+=Number(st.l)||0}});
+  const P=plans(); const pOpen=P.filter(p=>!p.done).length;
+  // backup
+  const bd=S.lastBackup?Math.floor((dayNum(t)-dayNum(dkey(new Date(S.lastBackup))))):null;
+  const nf=n=>n>=1e6?(Math.round(n/1e5)/10)+'M':n>=1e4?Math.round(n/1e3)+'K':n>=1e3?(Math.round(n/100)/10)+'K':String(n);
+  const big=(v,u)=>`<div class="dv">${v}${u?`<small>${u}</small>`:''}</div>`;
+  const foot=s=>`<div class="df">${s}</div>`;
+
+  const tiles=[
+    dTile('today','Today',N?Math.round(doneN/N*100)+'%':'',`<div class="dsplit"><div class="dringw">${dRing(N?doneN/N:0)}<div class="dc"><b>${doneN}</b><span>of ${N}</span></div></div><div class="dmini q">${(()=>{const lf=gs.filter(g=>!((S.entries[g.id]||{})[t]||{}).done);return !N?'Add a goal to start':!lf.length?'All done. Great day!':`<span class="lf">Still to do:</span> ${lf.map(g=>esc(g.name)).join(', ')}`})()}</div></div>`,'#/','hot'),
+    dTile('streak','Perfect days','🔥',big(pcur,pcur===1?'day':'days')+`<div class="ddots">${(()=>{let o='';for(let i=13;i>=0;i--){const x=addDays(now,-i),k=dkey(x),c=N?cnt(k):0;o+=`<span class="${N&&c===N?'full':c>0?'half':''}${i===0?' now':''}" title="${esc(fmtShort(k))}"><i></i><em>${WD[x.getDay()][0]}</em></span>`}return o})()}</div>`+foot(`Best <b>${pbest}</b> · any goal <b>${acur}</b> in a row`),'#/stats'),
+    dTile('goalday','Goal day',`${parse(GOAL_DAY).getDate()} ${MON[parse(GOAL_DAY).getMonth()]}`,`<div class="dsplit"><div class="dringw sm">${dRing(1-left/span,10)}<div class="dc"><b>${left}</b><span>days</span></div></div><div class="dmini q">Speak fluent English about anything</div></div>`,null),
+    dTile('week','This week',wpct+'%',dBars(wk,['S','M','T','W','T','F','S'],{max:Math.max(N,1),hi:now.getDay(),dim:wkDim}),'#/stats'),
+    dTile('month','Last 30 days',`${d30} days`,`<div class="dgw">${dGauge(p30/100)}<b>${p30}<small>%</small></b></div>`+foot('of your plan done'),'#/stats'),
+    dTile('heat','Every day, all goals','26 weeks',`<div class="dheat">${cells}</div><div class="dleg"><span><i></i>none</span><span><i class="l1"></i>some</span><span><i class="half"></i>most</span><span><i class="full"></i>all</span><span class="tot">${allKeys.length} days practised</span></div>`,'#/stats'),
+    dTile('goals','Goals',`${N}`,`<div class="dglist">${glist}</div>`,null),
+    dTile('score','Video score',sDiff!==null?`<span class="${sDiff>=0?'up':'down'}">${sgn(sDiff)} since V1</span>`:'',sc.length?big(sc[sc.length-1],'/40')+`<div class="dviz">${dSpark(sc,40)}</div>`+foot(`Avg <b>${sAvg}</b> · best <b>${Math.max(...sc)}</b> · ${sc.length} scored`):big('–')+foot('Score a video 8/8 to see it'),'#/videos'),
+    dTile('fill','Fillers in 60 s',fDiff!==null?`<span class="${fDiff<=0?'up':'down'}">${sgn(fDiff)} since V1</span>`:'',fl.length?big(fl[fl.length-1],'latest')+`<div class="dviz">${dBars(fl.slice(-10),fl.slice(-10).map((_,i)=>'V'+(fl.length-Math.min(10,fl.length)+i+1)),{hi:Math.min(10,fl.length)-1})}</div>`:big('–')+foot('Lower is better'),'#/videos'),
+    dTile('speak','Daily speaking',spToday?'<span class="up">✓ today</span>':'not yet',big(speakStreak(),'day streak')+`<div class="dviz">${dBars(sp7,l7,{hi:6})}</div>`+foot(`<b>${spMin}</b> min · <b>${spDays.length}</b> days`),'#/speak'),
+    dTile('cards','Phrase cards',cDue?`${cDue} to do`:'<span class="up">✓ done</span>',big(cLearn,'/ '+cTot)+`<div class="dprog"><i style="width:${cTot?Math.round(cLearn/cTot*100):0}%"></i><i class="m" style="width:${cTot?Math.round(cMast/cTot*100):0}%"></i></div>`+foot(`<b>${cMast}</b> mastered · <b>${cLearn-cMast}</b> learning`),'#/cards'),
+    dTile('write','Daily writing',hasWriting(W[t])?'<span class="up">✓ today</span>':'not yet',big(wToday,'words today')+`<div class="dviz">${dBars(w7,l7,{hi:6})}</div>`+foot(`🔥 <b>${writeStreak()}</b> · best <b>${writeBestStreak()}</b> · <b>${nf(wTot)}</b> words`),'#/write'),
+    dTile('vids','My videos',`${P.length} plan${P.length===1?'':'s'}`,big(V.length,V.length===1?'video':'videos')+`<div class="dthumbs">${V.slice().sort((a,b)=>(b.added||0)-(a.added||0)).filter(v=>ytId(v.url)).slice(0,4).map(v=>`<img src="https://i.ytimg.com/vi/${ytId(v.url)}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">`).join('')}</div>`+foot(haveStats?`👁 <b>${nf(views)}</b> views · 👍 <b>${nf(likes)}</b>`:'Add a YouTube key for views')+foot(`${pOpen} video plan${pOpen===1?'':'s'} in progress`),'#/myvideos'),
+    dTile('backup','Backup',bd===0?'<span class="up">✓</span>':'',big(bd===null?'Never':bd===0?'Today':bd,bd>0?(bd===1?'day ago':'days ago'):'')+(S.lastBackup?foot('Last: '+fmtShort(dkey(new Date(S.lastBackup)))):'')+(bd===0?foot('Your data is safe ✓'):'<div class="dpill">☁︎ Back up now</div>'),null,bd===0?'':'warn')
+  ];
+  render(`<div class="dash"><div class="dtop"><button class="back" data-go="#/">← Home</button><div class="dtt"><h1>My progress</h1><span class="date">${WDL[now.getDay()]}, ${now.getDate()} ${MONL[now.getMonth()]}</span></div><button class="themebtn" data-act="themeToggle" aria-label="Night mode" title="Night mode">${isDark()?'☀️':'🌙'}</button></div>
+    <div class="dgrid">${tiles.join('')}</div></div>`);
+  const b=document.querySelector('.dt.a-backup'); if(b&&bd!==0) b.dataset.act='backup';
 }
 
 /* ---------- video scores page ---------- */
@@ -1935,6 +2118,7 @@ function go(h){if(location.hash===h)route();else location.hash=h}
 function route(){
   if(wsp)sprintEnd('stop');
   if(fsFit||document.querySelector('.rte-wrap.full')){document.body.style.overflow='';fsFit=null;document.querySelectorAll('body>.rte-wrap.full').forEach(x=>x.remove());const pp=document.querySelector('.paper');if(pp)pp.style.display=''}
+  {const pp=document.querySelector('.paper');if(pp)pp.classList.toggle('dashon',!!S&&(!S.pin||unlocked)&&/^#\/dash/.test(location.hash))}
   if(!S) return viewWelcome();
   if(S.pin&&!unlocked) return viewLock();
   const h=location.hash.replace(/^#\/?/,'').split('/');
@@ -1950,6 +2134,7 @@ function route(){
     case 'write': return viewWrite(h[1]);
     case 'myvideos': vidPlaying=null; return viewMyVideos();
     case 'stats': return viewStats();
+    case 'dash': return viewDash();
     case 'pin': return startPinSetup();
     default: return viewHome();
   }
