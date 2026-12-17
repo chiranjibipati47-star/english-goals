@@ -1677,6 +1677,10 @@ let fsFit=null;
 function rtFull(ed,on){
   const w=ed.closest('.rte-wrap'); if(on===undefined) on=!w.classList.contains('full');
   w.classList.toggle('full',on); document.body.style.overflow=on?'hidden':'';
+  // move the editor out of the page while it is full, so nothing else can show around it (works the same on every page and on iPad Safari)
+  const paper=document.querySelector('.paper');
+  if(on&&!w._home){w._home=document.createComment('rte');w._y=window.scrollY;w.replaceWith(w._home);document.body.appendChild(w);if(paper)paper.style.display='none';window.scrollTo(0,0)}
+  else if(!on&&w._home){const h=w._home;w._home=null;if(paper)paper.style.display='';h.replaceWith(w);window.scrollTo(0,w._y||0)}
   const vv=window.visualViewport;
   if(fsFit){if(vv){vv.removeEventListener('resize',fsFit);vv.removeEventListener('scroll',fsFit)}window.removeEventListener('resize',fsFit);fsFit=null}
   if(on){
@@ -1694,7 +1698,7 @@ function rtFull(ed,on){
 /* ---------- router & events ---------- */
 function go(h){if(location.hash===h)route();else location.hash=h}
 function route(){
-  if(fsFit||document.querySelector('.rte-wrap.full')){document.body.style.overflow='';fsFit=null}
+  if(fsFit||document.querySelector('.rte-wrap.full')){document.body.style.overflow='';fsFit=null;document.querySelectorAll('body>.rte-wrap.full').forEach(x=>x.remove());const pp=document.querySelector('.paper');if(pp)pp.style.display=''}
   if(!S) return viewWelcome();
   if(S.pin&&!unlocked) return viewLock();
   const h=location.hash.replace(/^#\/?/,'').split('/');
