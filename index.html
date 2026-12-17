@@ -244,6 +244,10 @@ table.track th,table.track td{border-bottom:1px solid var(--border)}
 .pad button{background:var(--surface);border-radius:50%;font-family:'Head',Arial,sans-serif;font-weight:500;font-size:28px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
 .pad button.blank{background:transparent;box-shadow:none}
 .pad button::before{display:none}
+/* no zoom when tapping PIN keys fast (iPad/phone double-tap zoom) */
+html,body,button,.pad,.pad button,a,input,select,textarea,[data-act],[data-go]{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.pad,.pad button,.dots{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .code{background:var(--primary);color:#fff;border-radius:12px;transform:none;font-size:34px}
 .toast{background:var(--surface);color:var(--ink);border:1px solid #f3c3ae;border-radius:12px;transform:translateX(-50%);box-shadow:0 8px 24px rgba(223,88,48,.25);font-size:16px}
 hr.pencil{height:1px;background:var(--border)}
