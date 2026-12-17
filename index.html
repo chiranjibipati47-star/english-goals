@@ -421,6 +421,35 @@ html.dark .tpop button{border-color:#2c2c2c;box-shadow:0 0 0 1px #555}
 html.dark .yt.noimg::after{color:#aaa}
 html.dark .themebtn{background:var(--chip)}
 .themebtn{font:inherit;font-size:18px;line-height:1;border:none;background:var(--chip);color:var(--ink);border-radius:999px;width:42px;height:42px;cursor:pointer;flex:none}
+.wcard{display:block;background:var(--surface);border-radius:18px;padding:16px 16px 14px;margin:14px 0 18px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 22px rgba(0,0,0,.07);border-left:6px solid var(--primary);cursor:pointer}
+.wcard .wtop{display:flex;align-items:center;gap:10px}
+.wcard .wlab{font-family:'Head',Arial,sans-serif;font-weight:700;font-size:18px;flex:1}
+.wpill{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.wcard .wtopic{font-family:'Head',Arial,sans-serif;font-size:24px;font-weight:700;line-height:1.3;margin:8px 0 10px}
+.wheat{max-width:640px}
+.wcard .wlb{margin:10px 0 0;cursor:pointer}
+.wchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.wchip{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-weight:600}
+.wchip.ok{background:var(--primary);border-color:var(--primary);color:#fff}
+.wchk{list-style:none;padding:0;margin:0}
+.wchk li{background:var(--surface);border-radius:10px;padding:8px 12px;margin-bottom:6px;line-height:1.4}
+.wchk li s{color:#c2410c}
+.wchk li small{display:block;color:var(--muted)}
+.wlook{background:var(--surface);border-radius:16px;padding:14px 16px;box-shadow:0 6px 18px rgba(0,0,0,.08);cursor:pointer}
+.wlook .q{margin:6px 0 0;color:var(--muted);font-style:italic;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.wchart{position:relative;display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:6px}
+.wbar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
+.wbar i{display:block;width:100%;max-width:26px;background:#f0a688;border-radius:5px 5px 2px 2px;min-height:2px;max-height:calc(100% - 18px)}
+.wbar i.ok{background:var(--primary)}
+.wbar span{font-size:11px;color:var(--muted);height:14px}
+.wgl{position:absolute;left:0;right:0;border-top:1.5px dashed var(--muted);opacity:.6;pointer-events:none}
+.wspbar{position:fixed;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));z-index:70;background:#1a1a1a;color:#fff;border-radius:999px;padding:8px 10px 8px 16px;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.wspbar b{font-family:'Head',Arial,sans-serif;font-size:18px}
+.wspbar button{background:var(--primary);color:#fff;border:none;border-radius:999px;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer}
+html.dark .wchk li s{color:#ff9b7a}
+html.dark .wcard,html.dark .wlook{box-shadow:0 1px 0 rgba(255,255,255,.04),0 6px 18px rgba(0,0,0,.4)}
+html.dark .wbar i{background:#a8553a}html.dark .wbar i.ok{background:var(--primary)}
+html.dark .wspbar{background:#333}
 </style>
 <script>(function(){var t='auto';try{t=localStorage.getItem('eg_theme')||'auto'}catch(e){}var d=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');})()</script>
 </head>
@@ -663,6 +692,7 @@ function viewHome(){
     <div class="row" style="margin-top:6px"><button class="btn" data-go="#/stats">📈 All goals stats</button><button class="btn" data-go="#/speak">🎤 Daily speaking${(S.speak&&(S.speak[today()]||[]).length)?' ✓':''}</button><button class="btn" data-go="#/cards">🧠 Phrase cards${(()=>{try{const n=dueCards().length+Math.max(0,Math.min(newCards().length,dayLimit()-newToday()));return n?' ('+n+')':''}catch(e){return ''}})()}</button><button class="btn" data-go="#/write">✍️ Daily writing${(()=>{try{return hasWriting(writeLog()[today()])?' ✓':''}catch(e){return ''}})()}</button><button class="btn" data-go="#/plan">📝 Plan next video</button><button class="btn" data-go="#/myvideos">🎬 My videos${S.videos&&S.videos.length?' ('+S.videos.length+')':''}</button>${S.goals.some(g=>g.kind==='review')?`<button class="btn" data-go="#/videos">📊 Video scores</button>`:''}</div>
     <p class="today-line">Today: <span class="hl-text">${doneN} of ${S.goals.length} goals done</span>${doneN&&doneN===S.goals.length?' – great day!':''}</p>
     ${warn}
+    ${(()=>{try{return writeHomeCard()}catch(e){return ''}})()}
     <div id="goals">${list}</div>
     <hr class="pencil"><div class="row"><button class="btn" data-go="#/new">+ Add a new goal</button></div>`);
 }
@@ -1630,18 +1660,31 @@ function viewWrite(k){
    <h3>${live?'Today\'s topic':'Topic'}</h3>
    <div class="fixcard"><small>${live?'Write about this, or anything you like':'Topic of that day'}</small><div class="big" id="w_topic">${esc(w.topic||writeTopicOfDay(k))}</div></div>
    ${live?`<div class="row"><button class="btn" data-act="writeTopic">🔀 Another topic</button><button class="btn" data-act="writeUseTopic">⬇ Use it as my title</button></div>`:''}
+   ${live?`<h3>Phrase challenge</h3><p class="small">Try to use these 3 phrases from your phrase book today. They light up when you use them.</p>
+   <div class="wchips" id="w_phr">${writePhrases(w).map(p=>`<span class="wchip ${phraseUsed(w.body,p)?'ok':''}">${phraseUsed(w.body,p)?'✓ ':''}${esc(p)}</span>`).join('')}</div>
+   <div class="row"><button class="btn" data-act="wPhrNew">🔀 Other phrases</button></div>`:''}
    <h3>Title</h3>
    ${live?`<input type="text" id="w_title" value="${esc(w.title)}" placeholder="Give today's page a title" style="width:100%">`:`<p style="font-size:18px"><b>${esc(w.title||'(no title)')}</b></p>`}
    <h3>My writing</h3>
    ${live?`<div class="rte-wrap">${rtToolbar('w_body')}<div id="w_body" class="rte" contenteditable="true" data-ph="Start writing… Tip: type # and a space for a heading, - and a space for a list, [] and a space for a to-do.">${body}</div></div>`
      :`<div class="rte-wrap"><div class="rte" style="min-height:0">${body||'<p class="empty">No text.</p>'}</div></div>`}
    <p class="small" id="w_count">${n} words · about ${speakTime(n)} to say</p>
+   ${live?`<div class="row" style="margin-top:4px"><span class="small" style="align-self:center">⏱ Sprint:</span>${[[180,'3 min'],[300,'5 min'],[600,'10 min']].map(([v,l])=>`<button class="btn" data-act="wSprintGo" data-n="${v}">${l}</button>`).join('')}</div>`:''}
+   <h3>Check my English</h3>
+   <p class="small">A quick check for common slips (many from your own call notes). It's only a helper, so trust your ear too.</p>
+   <div id="w_chk">${writeCheckHtml(w.body)}</div>
    <div class="row" style="margin-top:8px"><button class="btn hl" data-act="tpOpen" data-pid="${w.id}">🎬 Teleprompter</button><button class="btn" data-act="readAloud" data-pid="${w.id}">🔊 Read my writing aloud</button></div>
    <h3>Inspiration</h3>
    ${live?`<p class="small">Paste any link that gave you an idea: YouTube, Instagram reel, Pinterest, Substack, an article… Each one gets a preview.</p>
    <textarea id="p_insp" style="width:100%;min-height:70px" placeholder="https://www.instagram.com/reel/...&#10;https://pin.it/..."></textarea>
    <div class="row"><button class="btn hl" data-act="inspAdd" data-pid="${w.id}">+ Add inspiration</button></div>`:''}
    ${(w.insp||[]).length?`<div class="vgrid">${w.insp.map(it=>inspCard(w,it,!live)).join('')}</div>`:(live?'':'<p class="empty">No links on this day.</p>')}
+   ${(()=>{const lb=writeLookBack(k);if(!lb)return '';const x=L[lb.k],a=wordsOf(x.body);return `<h3>Look back</h3><div class="wlook" data-go="#/write/${lb.k}"><b>📖 ${lb.lab}</b> · ${fmtShort(lb.k)} · ${a} words${live&&n?` <small>(today: ${n})</small>`:''}<br><b>${esc(x.title||x.topic||'')}</b><p class="q">${esc((x.body||'').slice(0,240))}</p></div>`})()}
+   ${live?`<h3>Writing sprints</h3><div id="w_sprints">${sprintHtml()}</div>`:''}
+   ${days.length?`<h3>My progress</h3><div class="tiles t3">${tile(totalW,'words in total')}${tile(writeBestStreak(),'best streak')}${tile(Math.max(...days.map(x=>wWords(x))),'most in one day')}</div>
+   <p class="small" style="margin-top:12px">Last 14 days. The dashed line is your daily goal.</p>${writeChart(14)}
+   <p class="small" style="margin-top:12px">Last 6 months</p><div class="wheat">${writeHeat(26)}</div>
+   <p class="small">${(()=>{const M=[500,1000,2500,5000,10000,25000,50000,100000],nx=M.find(m=>m>totalW);return nx?`Next milestone: <b>${nx.toLocaleString()} words</b>, ${(nx-totalW).toLocaleString()} to go.`:'Over 100,000 words. Amazing!'})()}</p>`:''}
    ${live?`<p class="saved-note" id="w_saved"></p>
    <label class="f">Daily word goal</label>
    <select id="w_goalsel" style="max-width:200px">${[50,100,150,200,300,500].map(x=>`<option value="${x}" ${goalW===x?'selected':''}>${x} words a day</option>`).join('')}</select>`
@@ -1650,7 +1693,7 @@ function viewWrite(k){
    ${past.length?`<ul class="plist">${past.map(x=>`<li data-go="#/write/${x}"><span><b>${esc(L[x].title||L[x].topic||'(no title)')}</b><br><small>${fmtShort(x)} · ${wordsOf(L[x].body)} words</small></span><span class="chev">›</span></li>`).join('')}</ul>`:`<p class="empty">Your past pages will show up here.</p>`}
    ${days.length?`<p class="small">${totalW} words written in total.</p>`:''}`);
   if(!live) return;
-  let tmr=null;
+  let tmr=null,chkT=null;
   const later=()=>{w.updated=Date.now();const s=$('#w_saved');if(s)s.textContent='Saving…';clearTimeout(tmr);tmr=setTimeout(()=>{save();const s2=$('#w_saved');if(s2)s2.textContent='✓ Saved'},500)};
   const ti=$('#w_title'); ti.addEventListener('input',()=>{const y=window.scrollY;w.title=ti.value;later();requestAnimationFrame(()=>{if(document.activeElement===ti&&Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)})});
   $('#w_goalsel').addEventListener('change',ev=>{S.writeGoal=Number(ev.target.value);save();const y=window.scrollY;viewWrite();window.scrollTo(0,y)});
@@ -1661,8 +1704,111 @@ function viewWrite(k){
     $('#w_bar').style.width=Math.min(100,c/goalW*100)+'%';
     const tb=document.querySelector('.tiles .box b');if(tb)tb.textContent=c;
     $('#w_goal').textContent=c>=goalW?'✓ Daily goal reached ('+goalW+' words). Great!':(goalW-c)+' more words to reach today\'s goal of '+goalW+'.';
+    const ph=$('#w_phr');if(ph)ph.innerHTML=writePhrases(w).map(p=>`<span class="wchip ${phraseUsed(w.body,p)?'ok':''}">${phraseUsed(w.body,p)?'✓ ':''}${esc(p)}</span>`).join('');
+    clearTimeout(chkT);chkT=setTimeout(()=>{const el=$('#w_chk');if(el)el.innerHTML=writeCheckHtml(w.body)},700);
+    if(wsp)wSprintShow();
     later()});
 }
+
+/* ---------- daily writing extras ---------- */
+const wGoal=()=>Number(S.writeGoal)||150;
+const wWords=k=>{const w=writeLog()[k];return w?wordsOf(w.body):0};
+function writeBestStreak(){const ks=Object.keys(writeLog()).filter(k=>hasWriting(writeLog()[k])).sort();let best=0,cur=0,prev=null;ks.forEach(k=>{cur=(prev&&dayNum(k)-dayNum(prev)===1)?cur+1:1;best=Math.max(best,cur);prev=k});return best}
+function writeHeat(weeks){
+  const now=new Date(),tk=dkey(now),end=addDays(now,6-now.getDay()),start=addDays(end,-(weeks*7)+1),G=wGoal();
+  let cells='';['S','M','T','W','T','F','S'].forEach(l=>cells+=`<span class="lab">${l}</span>`);
+  for(let w=0;w<weeks;w++)for(let i=0;i<7;i++){const d=addDays(start,w*7+i),k=dkey(d),n=wWords(k);let c='c';
+    if(d>now&&k!==tk)c+=' fut';else if(n>=G)c+=' full';else if(n>=G/2)c+=' half';else if(n>0)c+=' l1';if(k===tk)c+=' now';
+    cells+=`<span class="${c}" title="${esc(fmtShort(k)+(n?' · '+n+' words':''))}"></span>`}
+  return `<div class="heat" style="grid-template-columns:14px repeat(${weeks},1fr)">${cells}</div>`;
+}
+// a page from a week ago, a month ago, or your very first page
+function writeLookBack(exclude){
+  const L=writeLog(),now=new Date(),ks=Object.keys(L).filter(k=>hasWriting(L[k])&&k!==exclude).sort();
+  for(const [n,lab] of [[7,'A week ago'],[30,'A month ago'],[90,'Three months ago'],[180,'Six months ago']]){const k=dkey(addDays(now,-n));if(L[k]&&hasWriting(L[k])&&k!==exclude)return {k,lab}}
+  if(ks.length>=3)return {k:ks[0],lab:'Your first page'};
+  return null;
+}
+function writeHomeCard(){
+  const t=today(),L=writeLog(),w=L[t],n=wWords(t),G=wGoal(),st=writeStreak(),topic=(w&&w.topic)||writeTopicOfDay(t),lb=writeLookBack(t);
+  return `<section class="wcard" data-go="#/write">
+    <div class="wtop"><span class="wlab">✍️ Today's writing</span>${st?`<span class="wpill">🔥 ${st} ${st===1?'day':'days'} in a row</span>`:''}<span class="chev">›</span></div>
+    <div class="wtopic">${esc(topic)}</div>
+    <div class="pbar"><i style="width:${Math.min(100,n/G*100)}%"></i></div>
+    <p class="small" style="margin:2px 0 6px">${n>=G?'✓ Done for today: '+n+' words. Great!':n?n+' of '+G+' words. Keep going!':'Not started yet. Even 5 minutes counts.'}</p>
+    <div class="wheat">${writeHeat(26)}</div>
+    <div class="row"><button class="btn hl" data-go="#/write">${n?'✎ Keep writing':'✎ Start writing'}</button><button class="btn" data-act="wSprintGo" data-n="300">⏱ 5-minute sprint</button></div>
+    ${lb?`<p class="small wlb" data-go="#/write/${lb.k}">📖 <b>${lb.lab}</b> you wrote “${esc((L[lb.k].title||L[lb.k].topic||'').slice(0,80))}”. Tap to read it.</p>`:''}
+  </section>`;
+}
+// three phrases from your phrase book to try in today's writing
+const normTxt=s=>' '+String(s||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim()+' ';
+function writePhrases(w){
+  if(!Array.isArray(w.phr)||!w.phr.length){
+    const ok=allCards().filter(c=>!/\.\.\.|…|\/|\(/.test(c.phrase)&&wordsOf(c.phrase)>=2&&wordsOf(c.phrase)<=6);
+    const seen=ok.filter(c=>cs()[c.id]),pool=seen.length>=6?seen:ok;
+    w.phr=[...pool].sort(()=>Math.random()-.5).slice(0,3).map(c=>c.phrase);save();
+  }
+  return w.phr;
+}
+function phraseUsed(text,p){const a=normTxt(text),b=normTxt(p);if(a.includes(b))return true;const c=b.replace(/ (you|it|me|this|that|them) $/,' ');return c.trim().split(' ').length>=2&&a.includes(c)}
+// gentle English checker: common slips (many from your own call notes)
+const W_RULES=[
+ [/\b(cant|dont|doesnt|didnt|isnt|wasnt|wont|wouldnt|couldnt|shouldnt|havent|hasnt|arent|werent)\b/gi,m=>({cant:"can't",wont:"won't"})[m.toLowerCase()]||m.replace(/nt$/i,"n't"),"Add the apostrophe"],
+ [/\b(im|ive)\b/g,m=>({im:"I'm",ive:"I've"})[m],"Short form of I"],
+ [/(^|[\s(])i(?=[\s,.!?'])/g,m=>m.replace('i','I'),"Always write I as a capital"],
+ [/([\w')]+)\s+([.,!?;:])(?=\s|$)/g,(m,a,p)=>a+p,"No space before . , ! ?"],
+ [/([a-z]{2,})\.([A-Za-z]+)/g,(m,a,b)=>a+'. '+b[0].toUpperCase()+b.slice(1),"Put a space after a full stop"],
+ [/(\w+),([A-Za-z]+)/g,(m,a,b)=>a+', '+b,"Put a space after a comma"],
+ [/([.!?])\s+([a-z]\w*)/g,(m,p,w)=>p+' '+w[0].toUpperCase()+w.slice(1),"Start a new sentence with a capital letter"],
+ [/\b(\w+)[ ,]+\1\b/gi,(m,a)=>a,"Repeated word (a restart)"],
+ [/\bdoing good\b/gi,()=>'doing well',""],[/\breached to\b/gi,()=>'reached out to',""],[/\bon the next video\b/gi,()=>'in the next video',""],
+ [/\ba hard work\b/gi,()=>'hard work',""],[/\bourself\b/gi,()=>'ourselves',""],[/\b(bcz|bcoz|coz|bcs)\b/gi,()=>'because',""],
+ [/\bresemble with\b/gi,()=>'resemble / relate to',""],[/\banother one minute\b/gi,()=>'one more minute',""],[/\bdiscuss about\b/gi,()=>'discuss',""],
+ [/\bin return of\b/gi,()=>'in return for',""],[/\bwill (got|gets|getting)\b/gi,()=>'will get',""],[/\bevery one around\b/gi,()=>'everyone around',""],
+ [/\bmore (better|easier|faster|bigger|smaller)\b/gi,(m,a)=>a,""],[/\baccording to me\b/gi,()=>'in my opinion',""],[/\bexplain me\b/gi,()=>'explain to me',""],
+ [/\bsince (\d+|two|three|four|five|many) (years|months|days|weeks)\b/gi,m=>m.replace(/^since/i,'for'),""],[/\bcan able to\b/gi,()=>'can / am able to',""],
+ [/\bcope up with\b/gi,()=>'cope with',""],[/\brevert back\b/gi,()=>'reply',""],[/\bdo the needful\b/gi,()=>'please do it',""],[/\bhelp me to\b/gi,()=>'help me',""],
+ [/\bhow I can\b/g,()=>'how to / how can I',""],[/\bmyself is\b/gi,()=>'my name is',""],[/\bout of station\b/gi,()=>'out of town',""],[/\bpass out\b(?= (from|of) (college|school))/gi,()=>'graduate',""],
+ [/\bthe both\b/gi,()=>'both',""],[/\bone of my friend\b/gi,()=>'one of my friends',""],[/\bdoomscroll ing\b|\bdoom scrolling\b/gi,()=>'doomscrolling',""]
+];
+function writeCheck(text){
+  const out=[],seen=new Set(),t=String(text||'').replace(/https?:\/\/\S+/g,' ');
+  W_RULES.forEach(([re,fix,why])=>{re.lastIndex=0;let m;while((m=re.exec(t))){const raw=m[0];const f=fix(...m);if(f===raw){if(!m[0].length)re.lastIndex++;continue}
+    const key=raw.trim().toLowerCase()+'→'+String(f).trim().toLowerCase();if(!seen.has(key)){seen.add(key);out.push({raw:raw.trim()||raw,fix:String(f).trim()||f,why})}if(out.length>20)return}});
+  (t.match(/[^.!?\n]+[.!?]*/g)||[]).forEach(s=>{const n=wordsOf(s);if(n>35&&out.length<22)out.push({raw:s.slice(0,40)+'…',fix:'split into two sentences',why:'Very long sentence ('+n+' words)'})});
+  return out;
+}
+function writeCheckHtml(text){const c=writeCheck(text);if(!wordsOf(text))return '<p class="small">Start writing. Common slips will show here as you type.</p>';
+  return c.length?`<p class="small" style="margin:0 0 6px">${c.length} thing${c.length===1?'':'s'} to check:</p><ul class="wchk">${c.map(x=>`<li><s>${esc(x.raw)}</s> → <b>${esc(x.fix)}</b>${x.why?` <small>${esc(x.why)}</small>`:''}</li>`).join('')}</ul>`:'<p class="small">✓ No common slips found. Nice and clean!</p>'}
+function writeChart(days){
+  const now=new Date(),G=wGoal(),ks=Array.from({length:days},(_,i)=>dkey(addDays(now,i-days+1))),vals=ks.map(wWords),mx=Math.max(G,...vals,1);
+  return `<div class="wchart">${ks.map((k,i)=>`<div class="wbar" title="${esc(fmtShort(k)+': '+vals[i]+' words')}"><i style="height:${vals[i]/mx*100}%" class="${vals[i]>=G?'ok':''}"></i><span>${parse(k).getDate()}</span></div>`).join('')}<div class="wgl" style="bottom:calc(${G/mx*100}% * .82 + 18px)"></div></div>`;
+}
+// writing sprint: write without stopping for a few minutes
+let wsp=null;
+function wSprintStart(secs){
+  if(location.hash.replace(/\/$/,'')!=='#/write'){go('#/write');setTimeout(()=>wSprintStart(secs),150);return}
+  clearInterval(wsp&&wsp.timer); const w=writeDay(today());
+  wsp={secs,left:secs,start:wordsOf(w.body),timer:setInterval(wSprintTick,1000)};
+  let b=$('#wspbar'); if(!b){b=document.createElement('div');b.id='wspbar';b.className='wspbar';document.body.appendChild(b)}
+  wSprintShow(); const ed=$('#w_body'); if(ed){const ws=ed.closest('.rte-wrap');if(!ws.classList.contains('full'))rtFull(ed,true);else ed.focus()}
+}
+function wSprintShow(){const b=$('#wspbar');if(!b||!wsp)return;const w=(S.write||{})[today()],n=Math.max(0,wordsOf(w&&w.body)-wsp.start);
+  b.innerHTML=`⏱ <b>${Math.floor(wsp.left/60)}:${pad2(wsp.left%60)}</b> · ${n} new words <button type="button" data-act="wSprintStop">Stop</button>`}
+function wSprintTick(){if(!wsp)return;wsp.left--;if(wsp.left<=0)return wSprintEnd();wSprintShow()}
+function wSprintEnd(stopped){
+  if(!wsp)return;clearInterval(wsp.timer);const w=writeDay(today()),n=Math.max(0,wordsOf(w.body)-wsp.start),used=wsp.secs-Math.max(0,wsp.left);
+  if(n>0&&used>=30){(w.sprints=w.sprints||[]).push({secs:used,words:n,at:Date.now()});save()}
+  const best=Math.max(0,...Object.values(writeLog()).flatMap(x=>(x.sprints||[]).map(s=>Math.round(s.words/(s.secs/60)))));
+  wsp=null;const b=$('#wspbar');if(b)b.remove();
+  if(!stopped){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+  toast(n?`Sprint done: ${n} words in ${Math.round(used/60)||1} min${best?' · best '+best+' words/min':''}`:'Sprint stopped.');
+  const s=$('#w_sprints');if(s)s.innerHTML=sprintHtml();
+}
+function sprintHtml(){const all=Object.values(writeLog()).flatMap(x=>(x.sprints||[]));if(!all.length)return '<p class="small">No sprints yet. A sprint is a few minutes of non-stop writing: don\'t fix, don\'t stop, just keep going.</p>';
+  const rate=s=>Math.round(s.words/(s.secs/60)),best=Math.max(...all.map(rate)),last=all[all.length-1];
+  return `<div class="tiles t3">${tile(all.length,all.length===1?'sprint':'sprints')}${tile(best,'best words / min')}${tile(rate(last),'last sprint words / min')}</div>`}
 
 /* ---------- night mode ---------- */
 function themePref(){try{return localStorage.getItem('eg_theme')||'auto'}catch(e){return 'auto'}}
@@ -1691,7 +1837,7 @@ function rtFull(ed,on){
     // keep the page inside the part of the screen you can see (above the iPad keyboard)
     fsFit=()=>{if(!w.classList.contains('full'))return;if(vv){w.style.height=vv.height+'px';w.style.top=vv.offsetTop+'px'}else{w.style.height=window.innerHeight+'px'}};
     if(vv){vv.addEventListener('resize',fsFit);vv.addEventListener('scroll',fsFit)}window.addEventListener('resize',fsFit);fsFit();
-    window.scrollTo(0,window.scrollY); ed.focus();
+    window.scrollTo(0,window.scrollY); if(document.activeElement!==ed){ed.focus();try{const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}catch(e){}}
   }else{w.style.height='';w.style.top='';ed.blur()}
 }
 
@@ -1771,6 +1917,9 @@ const ACTS={
   writeUseTopic(){const w=writeDay(today());const el=$('#w_title');if(!el)return;if(el.value.trim()&&!confirm('Replace your title with the topic?'))return;el.value=w.topic;el.dispatchEvent(new Event('input'))},
   themeToggle(){setTheme(isDark()?'light':'dark');route()},
   themeSet(el){setTheme(el.dataset.t);route()},
+  wSprintGo(el){wSprintStart(Number(el.dataset.n)||300)},
+  wSprintStop(){wSprintEnd(true)},
+  wPhrNew(){const w=writeDay(today());w.phr=null;writePhrases(w);save();const y=window.scrollY;viewWrite();window.scrollTo(0,y)},
   planNew(){const p=plans().find(x=>!x.done&&!x.topic&&!x.script&&!x.brain&&!x.hook&&!x.ending&&!(x.insp&&x.insp.length))||newPlan();go('#/plan/'+p.id)},
   planDone(el){const p=plans().find(x=>x.id===el.dataset.pid);if(!p)return;p.done=true;save();toast('Great! Now post it and review it.');go('#/plan/'+p.id)},
   planUndone(el){const p=plans().find(x=>x.id===el.dataset.pid);if(!p)return;p.done=false;save();go('#/plan/'+p.id)},
