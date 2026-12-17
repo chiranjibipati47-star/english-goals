@@ -451,6 +451,14 @@ html.dark .wchk li s{color:#ff9b7a}
 html.dark .wcard,html.dark .wlook{box-shadow:0 1px 0 rgba(255,255,255,.04),0 6px 18px rgba(0,0,0,.4)}
 html.dark .wbar i{background:#a8553a}html.dark .wbar i.ok{background:var(--primary)}
 html.dark .wspbar{background:#333}
+.spsetup{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.spbox{background:var(--surface);color:var(--ink);border-radius:18px;padding:20px;max-width:460px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35);max-height:90vh;overflow:auto}
+.spdanger{display:flex;gap:10px;align-items:flex-start;margin-top:16px;background:var(--paper);border-radius:12px;padding:12px;cursor:pointer}
+.spdanger input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--primary)}
+.spdanger small{color:var(--muted);line-height:1.5}
+.spdanger select{padding:2px 6px;font-size:14px;width:auto!important;display:inline-block;min-height:0}
+.wspbar.danger{background:#c2410c}
+.rte{transition:opacity .25s}
 </style>
 <script>(function(){var t='auto';try{t=localStorage.getItem('eg_theme')||'auto'}catch(e){}var d=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');})()</script>
 </head>
@@ -1606,6 +1614,7 @@ function viewPlan(pid){
    <h3>Brainstorm</h3>
    <p class="small">Write any ideas, stories from your life, points, phrases you want to use. No need to be neat.</p>
    <div class="rte-wrap">${rtToolbar('p_brain')}<div id="p_brain" class="rte" contenteditable="true" data-ph="Ideas, stories, phrases… Tip: type # and a space for a heading, - and a space for a list.">${p.brainH!=null?rtClean(p.brainH):(p.brain?txt2html(p.brain):'')}</div></div>
+   <div class="row" style="margin-top:8px"><button class="btn" data-act="wSprintGo" data-ed="p_brain">⏱ Brainstorm sprint</button></div>
    <h3>Inspiration</h3>
    <p class="small">Paste any link: YouTube, Instagram reel, Pinterest, Substack, an article… Each one gets a preview. Tap it to open the original.</p>
    <textarea id="p_insp" style="width:100%;min-height:70px" placeholder="https://www.instagram.com/reel/...&#10;https://pin.it/..."></textarea>
@@ -1615,7 +1624,7 @@ function viewPlan(pid){
    <label class="f">First line (hook) <small>(the first 10 seconds)</small></label><input type="text" id="p_hook" value="${esc(p.hook)}" placeholder="Have you ever…?" style="width:100%">
    <label class="f">Main script <small id="p_stopic">${p.topic?'· '+esc(p.topic):''}</small></label>
    <div class="rte-wrap">${rtToolbar('p_script')}<div id="p_script" class="rte" contenteditable="true" data-ph="Write your video here, the way you will say it.">${p.scriptH!=null?rtClean(p.scriptH):(p.script?txt2html(p.script):'')}</div></div>
-   <div class="row" style="margin-top:8px"><button class="btn hl" data-act="tpOpen" data-pid="${p.id}">🎬 Teleprompter</button><button class="btn" data-act="readAloud" data-pid="${p.id}">🔊 Read my script aloud</button></div>
+   <div class="row" style="margin-top:8px"><button class="btn" data-act="wSprintGo" data-ed="p_script">⏱ Writing sprint</button><button class="btn hl" data-act="tpOpen" data-pid="${p.id}">🎬 Teleprompter</button><button class="btn" data-act="readAloud" data-pid="${p.id}">🔊 Read my script aloud</button></div>
    <p class="small" id="p_count">${w} words · about ${speakTime(w)} to say</p>
    <label class="f">Ending <small>(clear finish + a question for viewers)</small></label><input type="text" id="p_end" value="${esc(p.ending)}" placeholder="What do you think? Tell me in the comments." style="width:100%">
    <p class="saved-note" id="p_saved"></p>
@@ -1671,7 +1680,7 @@ function viewWrite(k){
    ${live?`<div class="rte-wrap">${rtToolbar('w_body')}<div id="w_body" class="rte" contenteditable="true" data-ph="Start writing… Tip: type # and a space for a heading, - and a space for a list, [] and a space for a to-do.">${body}</div></div>`
      :`<div class="rte-wrap"><div class="rte" style="min-height:0">${body||'<p class="empty">No text.</p>'}</div></div>`}
    <p class="small" id="w_count">${n} words · about ${speakTime(n)} to say</p>
-   ${live?`<div class="row" style="margin-top:4px"><span class="small" style="align-self:center">⏱ Sprint:</span>${[[180,'3 min'],[300,'5 min'],[600,'10 min']].map(([v,l])=>`<button class="btn" data-act="wSprintGo" data-n="${v}">${l}</button>`).join('')}</div>`:''}
+   ${live?`<div class="row" style="margin-top:4px"><button class="btn" data-act="wSprintGo" data-ed="w_body">⏱ Writing sprint <small>(${spCfg().mins} min${spCfg().danger?' · 🔥':''})</small></button></div>`:''}
    <h3>Check my English</h3>
    <p class="small">A quick check for common slips (many from your own call notes). It's only a helper, so trust your ear too.</p>
    <div id="w_chk">${writeCheckHtml(w.body)}</div>
@@ -1708,7 +1717,7 @@ function viewWrite(k){
     $('#w_goal').textContent=c>=goalW?'✓ Daily goal reached ('+goalW+' words). Great!':(goalW-c)+' more words to reach today\'s goal of '+goalW+'.';
     const ph=$('#w_phr');if(ph)ph.innerHTML=writePhrases(w).map(p=>`<span class="wchip ${phraseUsed(w.body,p)?'ok':''}">${phraseUsed(w.body,p)?'✓ ':''}${esc(p)}</span>`).join('');
     clearTimeout(chkT);chkT=setTimeout(()=>{const el=$('#w_chk');if(el)el.innerHTML=writeCheckHtml(w.body)},700);
-    if(wsp)wSprintShow();
+    if(wsp)sprintShow();
     later()});
 }
 
@@ -1739,7 +1748,7 @@ function writeHomeCard(){
     <div class="pbar"><i style="width:${Math.min(100,n/G*100)}%"></i></div>
     <p class="small" style="margin:2px 0 6px">${n>=G?'✓ Done for today: '+n+' words. Great!':n?n+' of '+G+' words. Keep going!':'Not started yet. Even 5 minutes counts.'}</p>
     <div class="wheat">${writeHeat(26)}</div>
-    <div class="row"><button class="btn hl" data-go="#/write">${n?'✎ Keep writing':'✎ Start writing'}</button><button class="btn" data-act="wSprintGo" data-n="300">⏱ 5-minute sprint</button></div>
+    <div class="row"><button class="btn hl" data-go="#/write">${n?'✎ Keep writing':'✎ Start writing'}</button><button class="btn" data-act="wSprintGo" data-ed="w_body">⏱ ${spCfg().mins}-minute sprint</button></div>
     ${lb?`<p class="small wlb" data-go="#/write/${lb.k}">📖 <b>${lb.lab}</b> you wrote “${esc((L[lb.k].title||L[lb.k].topic||'').slice(0,80))}”. Tap to read it.</p>`:''}
   </section>`;
 }
@@ -1789,24 +1798,70 @@ function writeChart(days){
 }
 // writing sprint: write without stopping for a few minutes
 let wsp=null;
-function wSprintStart(secs){
-  if(location.hash.replace(/\/$/,'')!=='#/write'){go('#/write');setTimeout(()=>wSprintStart(secs),150);return}
-  clearInterval(wsp&&wsp.timer); const w=writeDay(today());
-  wsp={secs,left:secs,start:wordsOf(w.body),timer:setInterval(wSprintTick,1000)};
-  let b=$('#wspbar'); if(!b){b=document.createElement('div');b.id='wspbar';b.className='wspbar';document.body.appendChild(b)}
-  wSprintShow(); const ed=$('#w_body'); if(ed){const ws=ed.closest('.rte-wrap');if(!ws.classList.contains('full'))rtFull(ed,true);else ed.focus()}
+function caretEnd(ed){try{ed.focus();const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}catch(e){}}
+const spCfg=()=>{const c=S.sprintCfg&&typeof S.sprintCfg==='object'?S.sprintCfg:(S.sprintCfg={mins:5,danger:false,grace:5});if(!c.mins)c.mins=5;if(!c.grace)c.grace=5;return c};
+// open the sprint setup: pick any time, and optionally "Don't stop" mode
+function sprintSetup(edId){
+  if(edId==='w_body'&&location.hash.replace(/\/$/,'')!=='#/write'){go('#/write');setTimeout(()=>sprintSetup(edId),150);return}
+  document.querySelectorAll('.spsetup').forEach(x=>x.remove());
+  const c=spCfg(),d=document.createElement('div');d.className='spsetup';
+  const presets=[3,5,6,10,15,20];
+  d.innerHTML=`<div class="spbox" role="dialog" aria-label="Writing sprint">
+    <h2 style="margin:0 0 4px">⏱ Writing sprint</h2>
+    <p class="small" style="margin:0 0 12px">Write without stopping until the timer ends. Don't fix, don't go back, just keep going.</p>
+    <label class="f">How long?</label>
+    <div class="chips" id="sp_mins">${presets.map(m=>`<button type="button" class="chip ${c.mins===m?'on':''}" data-m="${m}">${m} min</button>`).join('')}</div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:10px"><span class="small">Custom:</span><input type="number" id="sp_custom" min="1" max="120" inputmode="numeric" value="${presets.includes(c.mins)?'':c.mins}" placeholder="minutes" style="width:110px"><span class="small">min</span></div>
+    <label class="spdanger"><input type="checkbox" id="sp_danger" ${c.danger?'checked':''}> <span><b>🔥 Don't stop mode</b> (optional)<br><small>If you stop typing for <select id="sp_grace">${[3,5,8,10,15].map(g=>`<option value="${g}" ${c.grace===g?'selected':''}>${g} seconds</option>`).join('')}</select>, or you quit early, everything you wrote in this sprint vanishes. Text you wrote before the sprint stays safe.</small></span></label>
+    <div class="row" style="margin-top:14px"><button type="button" class="btn hl" id="sp_go">▶ Start</button><button type="button" class="btn" id="sp_x">Cancel</button></div></div>`;
+  document.body.appendChild(d);
+  let mins=c.mins;
+  d.querySelectorAll('#sp_mins .chip').forEach(b=>b.addEventListener('click',()=>{mins=Number(b.dataset.m);d.querySelectorAll('#sp_mins .chip').forEach(x=>x.classList.toggle('on',x===b));d.querySelector('#sp_custom').value=''}));
+  d.querySelector('#sp_custom').addEventListener('input',ev=>{const v=Number(ev.target.value);if(v>0){mins=Math.min(120,v);d.querySelectorAll('#sp_mins .chip').forEach(x=>x.classList.remove('on'))}});
+  d.querySelector('#sp_x').addEventListener('click',()=>d.remove());
+  d.addEventListener('click',ev=>{if(ev.target===d)d.remove()});
+  d.querySelector('#sp_go').addEventListener('click',()=>{const danger=d.querySelector('#sp_danger').checked,grace=Number(d.querySelector('#sp_grace').value)||5;
+    Object.assign(spCfg(),{mins,danger,grace});save();d.remove();sprintStart(edId,Math.round(mins*60),danger,grace)});
 }
-function wSprintShow(){const b=$('#wspbar');if(!b||!wsp)return;const w=(S.write||{})[today()],n=Math.max(0,wordsOf(w&&w.body)-wsp.start);
-  b.innerHTML=`⏱ <b>${Math.floor(wsp.left/60)}:${pad2(wsp.left%60)}</b> · ${n} new words <button type="button" data-act="wSprintStop">Stop</button>`}
-function wSprintTick(){if(!wsp)return;wsp.left--;if(wsp.left<=0)return wSprintEnd();wSprintShow()}
-function wSprintEnd(stopped){
-  if(!wsp)return;clearInterval(wsp.timer);const w=writeDay(today()),n=Math.max(0,wordsOf(w.body)-wsp.start),used=wsp.secs-Math.max(0,wsp.left);
-  if(n>0&&used>=30){(w.sprints=w.sprints||[]).push({secs:used,words:n,at:Date.now()});save()}
-  const best=Math.max(0,...Object.values(writeLog()).flatMap(x=>(x.sprints||[]).map(s=>Math.round(s.words/(s.secs/60)))));
-  wsp=null;const b=$('#wspbar');if(b)b.remove();
-  if(!stopped){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
-  toast(n?`Sprint done: ${n} words in ${Math.round(used/60)||1} min${best?' · best '+best+' words/min':''}`:'Sprint stopped.');
-  const s=$('#w_sprints');if(s)s.innerHTML=sprintHtml();
+function sprintStart(edId,secs,danger,grace){
+  const ed=$('#'+edId); if(!ed){toast('Open the page first.');return}
+  if(wsp)sprintEnd('stop');
+  wsp={edId,secs,left:secs,danger:!!danger,grace:grace||5,startHTML:ed.innerHTML,startWords:wordsOf(rtText(ed)),last:Date.now()+4000,timer:setInterval(sprintTick,250),tick0:Date.now()};
+  wsp.onInput=()=>{if(wsp)wsp.last=Date.now();const w=ed.closest('.rte-wrap');if(w)w.classList.remove('spfade');ed.style.opacity='';sprintShow()};
+  ed.addEventListener('input',wsp.onInput);
+  let b=$('#wspbar'); if(!b){b=document.createElement('div');b.id='wspbar';b.className='wspbar';document.body.appendChild(b)}
+  sprintShow(); const ws=ed.closest('.rte-wrap'); if(!ws.classList.contains('full'))rtFull(ed,true);caretEnd(ed);
+  if(danger)toast('🔥 Don\'t stop! Keep typing until the timer ends.');
+}
+function sprintNew(){if(!wsp)return 0;const ed=$('#'+wsp.edId);return ed?Math.max(0,wordsOf(rtText(ed))-wsp.startWords):0}
+function sprintShow(){const b=$('#wspbar');if(!b||!wsp)return;const idle=(Date.now()-wsp.last)/1000,warn=wsp.danger&&idle>wsp.grace*0.4;
+  b.classList.toggle('danger',!!warn);
+  b.innerHTML=`${wsp.danger?'🔥':'⏱'} <b>${Math.floor(wsp.left/60)}:${pad2(wsp.left%60)}</b> · ${sprintNew()} new words${warn?` · <b>keep typing! ${Math.max(0,Math.ceil(wsp.grace-idle))}</b>`:''} <button type="button" data-act="wSprintStop">Stop</button>`}
+function sprintTick(){
+  if(!wsp)return; const el=(Date.now()-wsp.tick0)/1000; wsp.left=Math.max(0,wsp.secs-Math.floor(el));
+  if(wsp.left<=0)return sprintEnd('done');
+  if(wsp.danger){const idle=(Date.now()-wsp.last)/1000,ed=$('#'+wsp.edId);
+    if(ed)ed.style.opacity=idle>wsp.grace*0.4?String(Math.max(0.15,1-(idle-wsp.grace*0.4)/(wsp.grace*0.6))):'';
+    if(idle>=wsp.grace)return sprintEnd('vanish')}
+  sprintShow();
+}
+function sprintEnd(why){
+  if(!wsp)return; const s=wsp; wsp=null; clearInterval(s.timer);
+  const ed=$('#'+s.edId); if(ed){ed.removeEventListener('input',s.onInput);ed.style.opacity=''}
+  const n=ed?Math.max(0,wordsOf(rtText(ed))-s.startWords):0, used=s.secs-s.left;
+  const b=$('#wspbar'); if(b)b.remove();
+  if(why==='vanish'||(why==='stop'&&s.danger)){
+    if(ed){ed.innerHTML=s.startHTML;ed.dispatchEvent(new Event('input'));if(ed.closest('.rte-wrap.full'))caretEnd(ed)}
+    try{navigator.vibrate&&navigator.vibrate([400])}catch(e){}
+    toast(why==='vanish'?`💨 You stopped for ${s.grace} seconds, so this sprint's words vanished. Try again!`:'💨 Sprint stopped early, so its words vanished.');
+    return;
+  }
+  if(why==='done'){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+    try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator();const g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(a.currentTime+.35)}catch(e){}}
+  if(s.edId==='w_body'&&n>0&&used>=30){const w=writeDay(today());(w.sprints=w.sprints||[]).push({secs:used,words:n,at:Date.now(),danger:s.danger||undefined});save()}
+  const best=Math.max(0,...Object.values(writeLog()).flatMap(x=>(x.sprints||[]).map(q=>Math.round(q.words/(q.secs/60)))));
+  toast(why==='done'?`${s.danger?'🔥 You did it! ':''}Sprint done: ${n} words in ${Math.round(used/60)||1} min${s.edId==='w_body'&&best?' · best '+best+' words/min':''}`:'Sprint stopped.');
+  const sp=$('#w_sprints');if(sp)sp.innerHTML=sprintHtml();
 }
 function sprintHtml(){const all=Object.values(writeLog()).flatMap(x=>(x.sprints||[]));if(!all.length)return '<p class="small">No sprints yet. A sprint is a few minutes of non-stop writing: don\'t fix, don\'t stop, just keep going.</p>';
   const rate=s=>Math.round(s.words/(s.secs/60)),best=Math.max(...all.map(rate)),last=all[all.length-1];
@@ -1833,7 +1888,7 @@ function rtFull(ed,on){
   if(fsFit){if(vv){vv.removeEventListener('resize',fsFit);vv.removeEventListener('scroll',fsFit)}window.removeEventListener('resize',fsFit);fsFit=null}
   if(on){
     if(!w.querySelector('.fsbar')){const b=document.createElement('div');b.className='fsbar';b.innerHTML='<b class="fstitle"></b><small class="fscount"></small><button type="button" class="btn hl fsdone">✓ Done</button>';w.prepend(b);
-      b.querySelector('.fsdone').addEventListener('click',ev=>{ev.preventDefault();rtFull(ed,false)})}
+      b.querySelector('.fsdone').addEventListener('click',ev=>{ev.preventDefault();if(wsp&&wsp.edId===ed.id){if(wsp.danger&&!confirm('Stop now? In Don\'t stop mode the words from this sprint will vanish.'))return;sprintEnd('stop')}rtFull(ed,false)})}
     const tt=w.querySelector('.fstitle');if(tt){let lab='✍️ Writing',top='';
       if(ed.id==='w_body'){const x=(S.write||{})[today()];top=x?(x.title||x.topic||''):''}
       else if(ed.id==='p_script'||ed.id==='p_brain'){lab=ed.id==='p_script'?'📝 Script':'💡 Brainstorm';const ti=$('#p_topic');top=ti?ti.value.trim():''}
@@ -1850,6 +1905,7 @@ function rtFull(ed,on){
 /* ---------- router & events ---------- */
 function go(h){if(location.hash===h)route();else location.hash=h}
 function route(){
+  if(wsp)sprintEnd('stop');
   if(fsFit||document.querySelector('.rte-wrap.full')){document.body.style.overflow='';fsFit=null;document.querySelectorAll('body>.rte-wrap.full').forEach(x=>x.remove());const pp=document.querySelector('.paper');if(pp)pp.style.display=''}
   if(!S) return viewWelcome();
   if(S.pin&&!unlocked) return viewLock();
@@ -1923,8 +1979,8 @@ const ACTS={
   writeUseTopic(){const w=writeDay(today());const el=$('#w_title');if(!el)return;if(el.value.trim()&&!confirm('Replace your title with the topic?'))return;el.value=w.topic;el.dispatchEvent(new Event('input'))},
   themeToggle(){setTheme(isDark()?'light':'dark');route()},
   themeSet(el){setTheme(el.dataset.t);route()},
-  wSprintGo(el){wSprintStart(Number(el.dataset.n)||300)},
-  wSprintStop(){wSprintEnd(true)},
+  wSprintGo(el){sprintSetup(el.dataset.ed||'w_body')},
+  wSprintStop(){if(wsp&&wsp.danger&&!confirm('Stop now? In Don\'t stop mode the words from this sprint will vanish.'))return;sprintEnd('stop')},
   wPhrNew(){const w=writeDay(today());w.phr=null;writePhrases(w);save();const y=window.scrollY;viewWrite();window.scrollTo(0,y)},
   wToScript(el){const w=writeLog()[el.dataset.k];if(!w||!wordsOf(w.body)){toast('Write something first.');return}
     const topic=(w.title||w.topic||'').trim(),ex=plans().find(x=>x.fromWrite===w.id);
