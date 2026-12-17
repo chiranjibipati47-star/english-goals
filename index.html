@@ -428,6 +428,10 @@ html.dark .themebtn{background:var(--chip)}
 .wcard{display:block;background:var(--surface);border-radius:18px;padding:16px 16px 14px;margin:14px 0 18px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 22px rgba(0,0,0,.07);border-left:6px solid var(--primary);cursor:pointer}
 .wcard .wtop{display:flex;align-items:center;gap:10px}
 .wcard .wlab{font-family:'Head',Arial,sans-serif;font-weight:700;font-size:18px;flex:1}
+.tbadge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--chip);color:var(--muted)}
+.tbadge.own{background:#fde3d8;color:#b23d17}
+html.dark .tbadge.own{background:#4a2417;color:#ffb39a}
+.fixcard.own{border-left-color:#1565c0}
 .wpill{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:600;white-space:nowrap}
 .wcard .wtopic{font-family:'Head',Arial,sans-serif;font-size:24px;font-weight:700;line-height:1.3;margin:8px 0 10px}
 .wheat{max-width:640px}
@@ -1670,7 +1674,7 @@ const inspOwner=id=>plans().find(x=>x.id===id)||writeById(id);
 function writeTopicOfDay(k){if(!S.writeStart){S.writeStart=today();save()}const n=dayNum(k)-dayNum(S.writeStart),m=WRITE_TOPICS.length;return WRITE_TOPICS[((n%m)+m)%m]}
 const hasWriting=w=>!!(w&&(wordsOf(w.body)||(w.title||'').trim()||(w.insp&&w.insp.length)));
 function writeStreak(){const L=writeLog();let d=new Date();if(!hasWriting(L[dkey(d)]))d=addDays(d,-1);let n=0;while(hasWriting(L[dkey(d)])){n++;d=addDays(d,-1)}return n}
-function writeDay(k){const L=writeLog();if(L[k]&&!hasWriting(L[k])&&!WRITE_TOPICS.includes(L[k].topic))L[k].topic=writeTopicOfDay(k);if(!L[k])L[k]={id:'w'+k.replace(/-/g,''),title:'',topic:writeTopicOfDay(k),bodyH:'',body:'',insp:[],created:Date.now(),updated:Date.now()};return L[k]}
+function writeDay(k){const L=writeLog();if(L[k]&&!L[k].own&&!hasWriting(L[k])&&!WRITE_TOPICS.includes(L[k].topic))L[k].topic=writeTopicOfDay(k);if(!L[k])L[k]={id:'w'+k.replace(/-/g,''),title:'',topic:writeTopicOfDay(k),bodyH:'',body:'',insp:[],created:Date.now(),updated:Date.now()};return L[k]}
 function viewWrite(k){
   const t=today(); if(!k||!/^\d{4}-\d{2}-\d{2}$/.test(k)||k>t) k=t;
   const L=writeLog(), live=k===t;
@@ -1679,7 +1683,9 @@ function viewWrite(k){
   const days=Object.keys(L).filter(x=>hasWriting(L[x])).sort().reverse();
   const totalW=days.reduce((a,x)=>a+wordsOf(L[x].body),0), streak=writeStreak(), n=wordsOf(w.body);
   const goalW=Number(S.writeGoal)||150;
-  const past=days.filter(x=>x!==k).slice(0,30);
+  const isOwn=x=>!!(L[x]&&L[x].own);
+  const pastAll=days.filter(x=>x!==k), past=pastAll.filter(x=>wFilter==='mine'?isOwn(x):wFilter==='app'?!isOwn(x):true);
+  const nOwn=pastAll.filter(isOwn).length;
   const body=w.bodyH?rtClean(w.bodyH):(w.body?txt2html(w.body):'');
   render(`<button class="back" data-go="#/">← All goals</button>
    <h1>Daily writing</h1>
@@ -1688,8 +1694,9 @@ function viewWrite(k){
    <div class="pbar" style="margin-top:12px"><i id="w_bar" style="width:${Math.min(100,n/goalW*100)}%"></i></div>
    <p class="small" id="w_goal">${n>=goalW?'✓ Daily goal reached ('+goalW+' words). Great!':(goalW-n)+' more words to reach today\'s goal of '+goalW+'.'}</p>`:''}
    <h3>${live?'Today\'s topic':'Topic'}</h3>
-   <div class="fixcard"><small>${live?'Write about this, or anything you like':'Topic of that day'}</small><div class="big" id="w_topic">${esc(w.topic||writeTopicOfDay(k))}</div></div>
-   ${live?`<div class="row"><button class="btn" data-act="writeTopic">🔀 Another topic</button><button class="btn" data-act="writeUseTopic">⬇ Use it as my title</button></div>`:''}
+   <div class="fixcard ${w.own?'own':''}"><small>${w.own?'✏️ My own topic':live?'💡 App topic · write about this, or use your own':'💡 App topic'}</small><div class="big" id="w_topic">${esc(w.topic||writeTopicOfDay(k))}</div></div>
+   ${live?`<div class="row" id="w_trow">${w.own?`<button class="btn" data-act="writeOwn">✏️ Change my topic</button><button class="btn" data-act="writeAppTopic">💡 Use the app's topic</button>`:`<button class="btn hl" data-act="writeOwn">✏️ Write my own topic</button><button class="btn" data-act="writeTopic">🔀 Another app topic</button>`}<button class="btn" data-act="writeUseTopic">⬇ Use it as my title</button></div>
+   <div id="w_ownbox" style="display:none;margin-top:8px"><input type="text" id="w_owntopic" value="${w.own?esc(w.topic):''}" placeholder="What do you want to write about today?" style="width:100%"><div class="row"><button class="btn hl" data-act="writeOwnSave">✓ Save my topic</button><button class="btn" data-act="writeOwnCancel">Cancel</button></div></div>`:''}
    ${live?`<h3>Phrase challenge</h3><p class="small">Try to use these 3 phrases from your phrase book today. They light up when you use them.</p>
    <div class="wchips" id="w_phr">${writePhrases(w).map(p=>`<span class="wchip ${phraseUsed(w.body,p)?'ok':''}">${phraseUsed(w.body,p)?'✓ ':''}${esc(p)}</span>`).join('')}</div>
    <div class="row"><button class="btn" data-act="wPhrNew">🔀 Other phrases</button></div>`:''}
@@ -1720,7 +1727,8 @@ function viewWrite(k){
    <select id="w_goalsel" style="max-width:200px">${[50,100,150,200,300,500].map(x=>`<option value="${x}" ${goalW===x?'selected':''}>${x} words a day</option>`).join('')}</select>`
     :`<div class="row"><button class="btn hl" data-go="#/write">✎ Go to today's page</button></div>`}
    <h3>${live?'Past days':'Other days'}</h3>
-   ${past.length?`<ul class="plist">${past.map(x=>`<li data-go="#/write/${x}"><span><b>${esc(L[x].title||L[x].topic||'(no title)')}</b><br><small>${fmtShort(x)} · ${wordsOf(L[x].body)} words</small></span><span class="chev">›</span></li>`).join('')}</ul>`:`<p class="empty">Your past pages will show up here.</p>`}
+   ${pastAll.length?`<div class="chips" style="margin-bottom:8px">${[['all','All ('+pastAll.length+')'],['mine','✏️ My topics ('+nOwn+')'],['app','💡 App topics ('+(pastAll.length-nOwn)+')']].map(([v,l])=>`<button class="chip ${wFilter===v?'on':''}" data-act="wFilter" data-f="${v}">${l}</button>`).join('')}</div>`:''}
+   ${past.length?`<ul class="plist">${past.map(x=>`<li data-go="#/write/${x}"><span><span class="tbadge ${isOwn(x)?'own':''}">${isOwn(x)?'✏️ My topic':'💡 App topic'}</span><br><b>${esc(L[x].title||L[x].topic||'(no title)')}</b>${L[x].title&&L[x].topic&&L[x].title!==L[x].topic?`<br><small>Topic: ${esc(L[x].topic)}</small>`:''}<br><small>${fmtShort(x)} · ${wordsOf(L[x].body)} words</small></span><span class="chev">›</span></li>`).join('')}</ul>`:`<p class="empty">${pastAll.length?'No pages in this group yet.':'Your past pages will show up here.'}</p>`}
    ${days.length?`<p class="small">${totalW} words written in total.</p>`:''}`);
   if(!live) return;
   let tmr=null,chkT=null;
@@ -1762,7 +1770,7 @@ function writeLookBack(exclude){
 function writeHomeCard(){
   const t=today(),L=writeLog(),w=L[t],n=wWords(t),G=wGoal(),st=writeStreak(),topic=(w&&w.topic)||writeTopicOfDay(t),lb=writeLookBack(t);
   return `<section class="wcard" data-go="#/write">
-    <div class="wtop"><span class="wlab">✍️ Today's writing</span>${st?`<span class="wpill">🔥 ${st} ${st===1?'day':'days'} in a row</span>`:''}<span class="chev">›</span></div>
+    <div class="wtop"><span class="wlab">✍️ Today's writing</span>${w&&w.own?'<span class="tbadge own">✏️ My topic</span>':''}${st?`<span class="wpill">🔥 ${st} ${st===1?'day':'days'} in a row</span>`:''}<span class="chev">›</span></div>
     <div class="wtopic">${esc(topic)}</div>
     <div class="pbar"><i style="width:${Math.min(100,n/G*100)}%"></i></div>
     <p class="small" style="margin:2px 0 6px">${n>=G?'✓ Done for today: '+n+' words. Great!':n?n+' of '+G+' words. Keep going!':'Not started yet. Even 5 minutes counts.'}</p>
@@ -1817,6 +1825,7 @@ function writeChart(days){
 }
 // writing sprint: write without stopping for a few minutes
 let wsp=null;
+let wFilter='all';
 function caretEnd(ed){try{ed.focus();const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}catch(e){}}
 const spCfg=()=>{const c=S.sprintCfg&&typeof S.sprintCfg==='object'?S.sprintCfg:(S.sprintCfg={mins:5,danger:false,grace:5});if(!c.mins)c.mins=5;if(!c.grace)c.grace=5;return c};
 // open the sprint setup: pick any time, and optionally "Don't stop" mode
@@ -1994,7 +2003,12 @@ const ACTS={
   ytRemove(){if(!confirm('Remove the YouTube key?'))return;delete S.yt;save();route()},
   ytFill(){const id=ytId(($('#link')||{}).value);if(!id)return;ytFetchStats([id],true).then(()=>{const st=ytStat(id);if(!st||st.missing){toast('No numbers for this video.');return}
     const set=(i,v)=>{const el=$('#'+i);if(el&&v!=null)el.value=v};set('r_views',st.v);set('r_likes',st.l);set('r_comm',st.c);toast('Filled. Tap Save to keep them.')}).catch(e=>toast(e.message))},
-  writeTopic(){const w=writeDay(today());let n;do{n=WRITE_TOPICS[Math.floor(Math.random()*WRITE_TOPICS.length)]}while(n===w.topic);w.topic=n;save();const el=$('#w_topic');if(el)el.textContent=n},
+  writeOwn(){const b=$('#w_ownbox');if(!b)return;b.style.display='block';const i=$('#w_owntopic');i.focus();i.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();ACTS.writeOwnSave()}}},
+  writeOwnCancel(){const b=$('#w_ownbox');if(b)b.style.display='none'},
+  writeOwnSave(){const v=($('#w_owntopic').value||'').trim();if(!v){toast('Type your topic first.');return}const w=writeDay(today());w.topic=v.slice(0,200);w.own=true;save();toast('Your own topic is set ✓');const y=window.scrollY;viewWrite();window.scrollTo(0,y)},
+  writeAppTopic(){const w=writeDay(today());w.own=false;w.topic=writeTopicOfDay(today());save();const y=window.scrollY;viewWrite();window.scrollTo(0,y)},
+  wFilter(el){wFilter=el.dataset.f;const y=window.scrollY;viewWrite(location.hash.split('/')[2]);window.scrollTo(0,y)},
+  writeTopic(){const w=writeDay(today());let n;do{n=WRITE_TOPICS[Math.floor(Math.random()*WRITE_TOPICS.length)]}while(n===w.topic);w.topic=n;w.own=false;save();const el=$('#w_topic');if(el)el.textContent=n},
   writeUseTopic(){const w=writeDay(today());const el=$('#w_title');if(!el)return;if(el.value.trim()&&!confirm('Replace your title with the topic?'))return;el.value=w.topic;el.dispatchEvent(new Event('input'))},
   themeToggle(){setTheme(isDark()?'light':'dark');route()},
   themeSet(el){setTheme(el.dataset.t);route()},
@@ -2035,7 +2049,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Da
 window.addEventListener('hashchange',route);
 route();
 if(S&&S.gd&&S.gd.clientId&&navigator.onLine)loadGis().catch(()=>{});
-const APP_VERSION='23';
+const APP_VERSION='24';
 let swReg=null;
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
   const hadCtrl=!!navigator.serviceWorker.controller;
