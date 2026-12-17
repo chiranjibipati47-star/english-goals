@@ -1038,6 +1038,9 @@ function saveGoal(id){
 function viewSettings(){
   const lb=S.lastBackup?new Date(S.lastBackup):null;
   render(`<button class="back" data-go="#/">← All goals</button><h1>Settings</h1>
+   <h3>App version</h3>
+   <p class="small">Version ${APP_VERSION}. New features load by themselves when you open the app. If you don't see something new, tap the button.</p>
+   <div class="row"><button class="btn" data-act="checkUpdate">↻ Check for updates</button></div>
    <h3>Night mode</h3>
    <p class="small">Dark colours are easier on your eyes at night. "Auto" follows your iPad or phone setting.</p>
    <div class="chips">${[['auto','Auto'],['light','☀️ Day'],['dark','🌙 Night']].map(([v,l])=>`<button class="chip ${themePref()===v?'on':''}" data-act="themeSet" data-t="${v}">${l}</button>`).join('')}</div>
@@ -1986,6 +1989,7 @@ const ACTS={
     const topic=(w.title||w.topic||'').trim(),ex=plans().find(x=>x.fromWrite===w.id);
     if(ex&&!confirm('You already made a script from this page. Open it? (Cancel = make a new copy)')){}else if(ex){go('#/plan/'+ex.id);return}
     const p=newPlan();Object.assign(p,{topic,scriptH:w.bodyH||txt2html(w.body),script:w.body,fromWrite:w.id});save();toast('Copied to Plan next video ✓');go('#/plan/'+p.id)},
+  checkUpdate(){checkUpdate()},
   planNew(){const p=plans().find(x=>!x.done&&!x.topic&&!x.script&&!x.brain&&!x.hook&&!x.ending&&!(x.insp&&x.insp.length))||newPlan();go('#/plan/'+p.id)},
   planDone(el){const p=plans().find(x=>x.id===el.dataset.pid);if(!p)return;p.done=true;save();toast('Great! Now post it and review it.');go('#/plan/'+p.id)},
   planUndone(el){const p=plans().find(x=>x.id===el.dataset.pid);if(!p)return;p.done=false;save();go('#/plan/'+p.id)},
@@ -2015,7 +2019,19 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Da
 window.addEventListener('hashchange',route);
 route();
 if(S&&S.gd&&S.gd.clientId&&navigator.onLine)loadGis().catch(()=>{});
-if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+const APP_VERSION='22';
+let swReg=null;
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
+  const hadCtrl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
+  // a new version was installed: reload once so you see it (not while you are typing)
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtrl||window._swReloaded)return;window._swReloaded=true;
+    const busy=document.activeElement&&document.activeElement.matches('input,textarea,[contenteditable]');
+    if(busy||wsp){toast('New version ready. It will load next time you open the app.')}else location.reload()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&swReg)swReg.update().catch(()=>{})});
+}
+async function checkUpdate(){toast('Checking…');try{const r=await fetch('index.html?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_VERSION='(\d+)'/);
+  if(m&&m[1]!==APP_VERSION){toast('Updating to version '+m[1]+'…');if(swReg)await swReg.update().catch(()=>{});setTimeout(()=>location.reload(),800)}else toast('✓ You have the newest version ('+APP_VERSION+').')}catch(e){toast('Could not check. Are you online?')}}
 </script>
 </body>
 </html>
