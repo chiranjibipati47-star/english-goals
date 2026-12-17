@@ -335,6 +335,9 @@ hr.pencil{height:1px;background:var(--border)}
 .tbar button.press{background:var(--surface)}
 .rte{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .tbar .sep{width:1px;background:#cfc7b8;margin:4px 2px}
+.tbar .wcnt{margin-left:auto;align-self:center;padding:4px 12px;border-radius:999px;background:var(--surface);font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbar .wcnt.ok{background:#2f8f4e;color:#fff}
+.tbar .wcnt:empty{display:none}
 .plist{list-style:none;padding:0;margin:8px 0}
 .plist li{background:var(--surface);border-radius:12px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
 .plist li small{color:var(--muted)}
@@ -1801,7 +1804,12 @@ const RT_BTNS=[['H1','formatBlock','H1','Big heading'],['H2','formatBlock','H2',
   ['• List','insertUnorderedList','','Bullet list'],['1. List','insertOrderedList','','Numbered list'],['☑ To-do','todo','','To-do list'],['⇥','indent','','Indent'],['⇤','outdent','','Outdent'],'|',
   ['❝','formatBlock','BLOCKQUOTE','Quote'],['&lt;/&gt;','formatBlock','PRE','Code / note box'],['―','insertHorizontalRule','','Divider line'],['🔗','link','','Add link'],['⌫ Clear','clear','','Clear formatting'],'|',
   ['📋 Copy','copy','','Copy the selected text (or all of it)'],['↶','undo','','Undo'],['↷','redo','','Redo'],['⛶ Full page','full','','Full page']];
-function rtToolbar(target){return `<div class="tbar" data-for="${target}">${RT_BTNS.map(b=>b==='|'?'<span class="sep"></span>':`<button type="button" data-cmd="${b[1]}" data-val="${b[2]}" title="${b[3]}" aria-label="${b[3]}">${b[0]}</button>`).join('')}</div>`}
+function rtToolbar(target){return `<div class="tbar" data-for="${target}">${RT_BTNS.map(b=>b==='|'?'<span class="sep"></span>':`<button type="button" data-cmd="${b[1]}" data-val="${b[2]}" title="${b[3]}" aria-label="${b[3]}">${b[0]}</button>`).join('')}<span class="wcnt" aria-live="polite"></span></div>`}
+// live word counter in the editor toolbar (stays on screen while you write, also in full page)
+function wcShow(ed,bar){const c=bar&&bar.querySelector('.wcnt');if(!c)return;const n=wordsOf(rtText(ed));let t,ok=false;
+  if(ed.id==='w_body'){const g=Number(S.writeGoal)||150;ok=n>=g;t=ok?'✓ '+n+' words':n+' / '+g+' words'}else t=n===1?'1 word':n+' words';
+  try{const sl=getSelection();if(sl.rangeCount&&!sl.isCollapsed&&rtSelIn(ed)){const k=wordsOf(sl.toString());if(k)t=k+' of '+n+' selected'}}catch(e){}
+  c.textContent=t;c.classList.toggle('ok',ok)}
 let rtSaved=null;
 function rtKeep(){const s=getSelection();rtSaved=s.rangeCount?s.getRangeAt(0).cloneRange():null}
 function rtRestore(ed){ed.focus();if(rtSaved){const s=getSelection();s.removeAllRanges();s.addRange(rtSaved)}}
@@ -1868,7 +1876,8 @@ function rtInit(id,onChange){
   bar.addEventListener('touchend',ev=>{const b=ev.target.closest('button');bar.querySelectorAll('.press').forEach(x=>x.classList.remove('press'));if(!b)return;ev.preventDefault();
     const t=ev.changedTouches[0];if(Math.abs(t.clientX-(b._tx||0))>12||Math.abs(t.clientY-(b._ty||0))>12)return;touchAt=Date.now();rtExec(ed,b.dataset.cmd,b.dataset.val,b)},{passive:false});
   bar.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;ev.preventDefault();ev.stopPropagation();if(Date.now()-touchAt<700)return;rtExec(ed,b.dataset.cmd,b.dataset.val,b)});
-  ed.addEventListener('input',ev=>{if(ev.inputType==='insertText'&&ev.data===' ')rtMarkdown(ed);onChange(ed)});
+  ed.addEventListener('input',ev=>{if(ev.inputType==='insertText'&&ev.data===' ')rtMarkdown(ed);onChange(ed);wcShow(ed,bar)});
+  wcShow(ed,bar); new MutationObserver(()=>wcShow(ed,bar)).observe(ed,{childList:true,subtree:true,characterData:true});
   ed.addEventListener('click',ev=>{const li=ev.target.closest('ul.todo>li');if(!li)return;const r=li.getBoundingClientRect();if(ev.clientX-r.left<28){ev.preventDefault();li.classList.toggle('done');ed.dispatchEvent(new Event('input'))}
     const a=ev.target.closest('a[href]');if(a&&(ev.metaKey||ev.ctrlKey))window.open(a.href,'_blank','noopener')});
   ed.addEventListener('keydown',ev=>{if(ev.key==='Escape'){const w=ed.closest('.rte-wrap');if(w.classList.contains('full'))rtFull(ed,false)}
@@ -1876,7 +1885,7 @@ function rtInit(id,onChange){
     if((ev.metaKey||ev.ctrlKey)&&/^[biu]$/i.test(ev.key)){ev.preventDefault();rtExec(ed,{b:'bold',i:'italic',u:'underline'}[ev.key.toLowerCase()])}});
   ed.addEventListener('paste',ev=>{const h=ev.clipboardData&&ev.clipboardData.getData('text/html'),t=ev.clipboardData&&ev.clipboardData.getData('text/plain');ev.preventDefault();
     document.execCommand('insertHTML',false,h?rtClean(h):txt2html(t));});
-  document.addEventListener('selectionchange',()=>{if(rtSelIn(ed))ed._sel=getSelection().getRangeAt(0).cloneRange();if(!document.activeElement||document.activeElement!==ed)return;
+  document.addEventListener('selectionchange',()=>{if(rtSelIn(ed)){ed._sel=getSelection().getRangeAt(0).cloneRange();wcShow(ed,bar)}else if(bar.querySelector('.wcnt').textContent.includes('selected'))wcShow(ed,bar);if(!document.activeElement||document.activeElement!==ed)return;
     bar.querySelectorAll('button').forEach(b=>{const c=b.dataset.cmd;let on=false;try{if(['bold','italic','underline','strikeThrough','insertUnorderedList','insertOrderedList'].includes(c))on=document.queryCommandState(c);else if(c==='formatBlock')on=String(document.queryCommandValue('formatBlock')).toUpperCase()===b.dataset.val&&b.dataset.val!=='P'}catch(e){}b.classList.toggle('on',on)})});
 }
 
@@ -2415,7 +2424,7 @@ window.addEventListener('hashchange',route);
 let rzT,rzW=heroWeeks();window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const w=heroWeeks();if(w!==rzW&&/^#\/goal\/[^/]+$/.test(location.hash)){rzW=w;const y=window.scrollY;route();window.scrollTo(0,y)}rzW=w},250)});
 route();
 if(S&&S.gd&&S.gd.clientId&&navigator.onLine)loadGis().catch(()=>{});
-const APP_VERSION='25';
+const APP_VERSION='26';
 let swReg=null;
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
   const hadCtrl=!!navigator.serviceWorker.controller;
