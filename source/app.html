@@ -510,6 +510,8 @@ html.dark .tbadge.own{background:#4a1d12;color:#ffb39a}
 .wchk li small{display:block;color:var(--muted)}
 .wlook{background:var(--surface);border-radius:16px;padding:14px 16px;box-shadow:0 6px 18px rgba(0,0,0,.08);cursor:pointer}
 .wlook .q{margin:6px 0 0;color:var(--muted);font-style:italic;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.wpiece{background:var(--surface);border-radius:16px;padding:14px 16px;box-shadow:0 6px 18px rgba(0,0,0,.08);margin:12px 0}
+.wsaved li{cursor:default}
 .wchart{position:relative;display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:6px}
 .wbar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
 .wbar i{display:block;width:100%;max-width:26px;background:#f5a08a;border-radius:5px 5px 2px 2px;min-height:2px;max-height:calc(100% - 18px)}
@@ -1180,8 +1182,8 @@ function viewDash(){
   // phrase cards
   let cTot=0,cLearn=0,cMast=0,cDue=0; try{const C=cs();cTot=allCards().length;cLearn=Object.keys(C).length;cMast=Object.values(C).filter(c=>(c.ivl||0)>=21).length;cDue=dueCards().length+Math.max(0,Math.min(newCards().length,dayLimit()-newToday()))}catch(e){}
   // daily writing
-  const W=writeLog(); const wToday=W[t]?wordsOf(W[t].body):0; const wTot=Object.values(W).reduce((a,x)=>a+wordsOf(x&&x.body),0);
-  const w7=[]; for(let i=6;i>=0;i--){const x=W[dkey(addDays(now,-i))];w7.push(x?wordsOf(x.body):0)}
+  const W=writeLog(); const wToday=wDayWords(W[t]); const wTot=Object.values(W).reduce((a,x)=>a+wDayWords(x),0);
+  const w7=[]; for(let i=6;i>=0;i--){const x=W[dkey(addDays(now,-i))];w7.push(wDayWords(x))}
   const wDays=Object.keys(W).filter(k=>hasWriting(W[k])).length;
   // my videos + plans
   const V=S.videos||[]; let views=0,likes=0,haveStats=false; V.forEach(v=>{const st=(S.ytStats||{})[ytId(v.url)];if(st&&!st.missing){haveStats=true;views+=Number(st.v)||0;likes+=Number(st.l)||0}});
@@ -1816,7 +1818,7 @@ const RT_BTNS=[['H1','formatBlock','H1','Big heading'],['H2','formatBlock','H2',
 function rtToolbar(target){return `<div class="tbar" data-for="${target}">${RT_BTNS.map(b=>b==='|'?'<span class="sep"></span>':`<button type="button" data-cmd="${b[1]}" data-val="${b[2]}" title="${b[3]}" aria-label="${b[3]}">${b[0]}</button>`).join('')}<span class="wcnt" aria-live="polite"></span></div>`}
 // live word counter in the editor toolbar (stays on screen while you write, also in full page)
 function wcShow(ed,bar){const c=bar&&bar.querySelector('.wcnt');if(!c)return;const n=wordsOf(rtText(ed));let t,ok=false;
-  if(ed.id==='w_body'){const g=Number(S.writeGoal)||150;ok=n>=g;t=ok?'✓ '+n+' words':n+' / '+g+' words'}else t=n===1?'1 word':n+' words';
+  if(ed.id==='w_body'){const g=Number(S.writeGoal)||150;try{n+=wMoreWords(writeLog()[today()])||0}catch(e){}ok=n>=g;t=ok?'✓ '+n+' words':n+' / '+g+' words'}else t=n===1?'1 word':n+' words';
   try{const sl=getSelection();if(sl.rangeCount&&!sl.isCollapsed&&rtSelIn(ed)){const k=wordsOf(sl.toString());if(k)t=k+' of '+n+' selected'}}catch(e){}
   c.textContent=t;c.classList.toggle('ok',ok)}
 let rtSaved=null;
@@ -2186,11 +2188,18 @@ function viewPlan(pid){
 
 /* ---------- daily writing ---------- */
 const writeLog=()=>(S.write&&typeof S.write==='object'&&!Array.isArray(S.write)?S.write:(S.write={}));
-const writeById=id=>Object.values(writeLog()).find(x=>x&&x.id===id);
+// a day can hold several pieces: the open one (top-level fields) + saved ones in w.more
+const W_PF=['id','title','topic','own','bodyH','body','insp','created','updated'];
+const wPieces=w=>w?[w,...(Array.isArray(w.more)?w.more:[])]:[];
+const pieceHas=p=>!!(p&&(wordsOf(p.body)||(p.title||'').trim()||(p.insp&&p.insp.length)));
+const wDayWords=w=>wPieces(w).reduce((a,p)=>a+wordsOf(p.body),0);
+const wMoreWords=w=>wDayWords(w)-(w?wordsOf(w.body):0);
+const wPieceCopy=p=>{const o={};W_PF.forEach(f=>{if(p[f]!==undefined)o[f]=p[f]});return o};
+const writeById=id=>Object.values(writeLog()).flatMap(wPieces).find(x=>x&&x.id===id);
 const inspOwner=id=>plans().find(x=>x.id===id)||writeById(id);
 // topics go in order from the first day you open the page: day 1 = topic 1 ... day 180 = topic 180, then it starts again
 function writeTopicOfDay(k){if(!S.writeStart){S.writeStart=today();save()}const n=dayNum(k)-dayNum(S.writeStart),m=WRITE_TOPICS.length;return WRITE_TOPICS[((n%m)+m)%m]}
-const hasWriting=w=>!!(w&&(wordsOf(w.body)||(w.title||'').trim()||(w.insp&&w.insp.length)));
+const hasWriting=w=>wPieces(w).some(pieceHas);
 function writeStreak(){const L=writeLog();let d=new Date();if(!hasWriting(L[dkey(d)]))d=addDays(d,-1);let n=0;while(hasWriting(L[dkey(d)])){n++;d=addDays(d,-1)}return n}
 function writeDay(k){const L=writeLog();if(L[k]&&!L[k].own&&!hasWriting(L[k])&&!WRITE_TOPICS.includes(L[k].topic))L[k].topic=writeTopicOfDay(k);if(!L[k])L[k]={id:'w'+k.replace(/-/g,''),title:'',topic:writeTopicOfDay(k),bodyH:'',body:'',insp:[],created:Date.now(),updated:Date.now()};return L[k]}
 function viewWrite(k){
@@ -2199,7 +2208,8 @@ function viewWrite(k){
   if(!live&&!hasWriting(L[k])){toast('Nothing was written on that day.');return go('#/write')}
   const w=live?writeDay(t):L[k];
   const days=Object.keys(L).filter(x=>hasWriting(L[x])).sort().reverse();
-  const totalW=days.reduce((a,x)=>a+wordsOf(L[x].body),0), streak=writeStreak(), n=wordsOf(w.body);
+  const totalW=days.reduce((a,x)=>a+wDayWords(L[x]),0), streak=writeStreak(), pn=wordsOf(w.body), extra=wMoreWords(w), n=pn+extra;
+  const more=Array.isArray(w.more)?w.more:[];
   const goalW=Number(S.writeGoal)||150;
   const isOwn=x=>!!(L[x]&&L[x].own);
   const pastAll=days.filter(x=>x!==k), past=pastAll.filter(x=>wFilter==='mine'?isOwn(x):wFilter==='app'?!isOwn(x):true);
@@ -2223,18 +2233,22 @@ function viewWrite(k){
    <h3>My writing</h3>
    ${live?`<div class="rte-wrap">${rtToolbar('w_body')}<div id="w_body" class="rte" contenteditable="true" data-ph="Start writing… Tip: type # and a space for a heading, - and a space for a list, [] and a space for a to-do.">${body}</div></div>`
      :`<div class="rte-wrap"><div class="rte" style="min-height:0">${body||'<p class="empty">No text.</p>'}</div></div>`}
-   <p class="small" id="w_count">${n} words · about ${speakTime(n)} to say</p>
-   ${live?`<div class="row" style="margin-top:4px"><button class="btn" data-act="wSprintGo" data-ed="w_body">⏱ Writing sprint <small>(${spCfg().mins} min${spCfg().danger?' · 🔥':''})</small></button></div>`:''}
+   <p class="small" id="w_count">${pn} words · about ${speakTime(pn)} to say${more.length?' · today in total: '+n+' words':''}</p>
+   ${live?`<div class="row" style="margin-top:4px"><button class="btn" data-act="wSprintGo" data-ed="w_body">⏱ Writing sprint <small>(${spCfg().mins} min${spCfg().danger?' · 🔥':''})</small></button><button class="btn hl" data-act="writeNext">💾 Save &amp; write another topic</button></div>
+   <p class="small">Finished this topic? Save it and start a new one. Your saved topics stay below, and you can open any of them again until midnight.</p>
+   ${more.length?`<h3>Saved today (${more.length})</h3><ul class="plist wsaved">${more.map((p,i)=>`<li><span><span class="tbadge ${p.own?'own':''}">${p.own?'✏️ My topic':'💡 App topic'}</span><br><b>${esc(p.title||p.topic||'(no title)')}</b>${p.title&&p.topic&&p.title!==p.topic?`<br><small>Topic: ${esc(p.topic)}</small>`:''}<br><small>${wordsOf(p.body)} words</small>
+     <span class="row" style="margin-top:6px"><button class="btn hl" data-act="writeOpen" data-i="${i}">✎ Open</button><button class="btn" data-act="tpOpen" data-pid="${p.id}">🎬 Teleprompter</button><button class="btn" data-act="readAloud" data-pid="${p.id}">🔊 Listen</button><button class="btn" data-act="writeDel" data-i="${i}">🗑 Delete</button></span></span></li>`).join('')}</ul>`:''}`:''}
    <h3>Check my English</h3>
    <p class="small">A quick check for common slips (many from your own call notes). It's only a helper, so trust your ear too.</p>
    <div id="w_chk">${writeCheckHtml(w.body)}</div>
    <div class="row" style="margin-top:8px"><button class="btn hl" data-act="tpOpen" data-pid="${w.id}">🎬 Teleprompter</button><button class="btn" data-act="readAloud" data-pid="${w.id}">🔊 Read my writing aloud</button><button class="btn" data-act="wToScript" data-k="${k}">🎬 Turn into a video script</button></div>
+   ${!live&&more.length?`<h3>More topics this day (${more.length})</h3>${more.map(p=>{const pb=p.bodyH?rtClean(p.bodyH):(p.body?txt2html(p.body):'');return `<div class="wpiece"><span class="tbadge ${p.own?'own':''}">${p.own?'✏️ My topic':'💡 App topic'}</span><p style="font-size:18px;margin:6px 0"><b>${esc(p.title||p.topic||'(no title)')}</b></p>${p.title&&p.topic&&p.title!==p.topic?`<p class="small">Topic: ${esc(p.topic)}</p>`:''}<div class="rte-wrap"><div class="rte" style="min-height:0">${pb||'<p class="empty">No text.</p>'}</div></div><p class="small">${wordsOf(p.body)} words · about ${speakTime(wordsOf(p.body))} to say</p><div class="row"><button class="btn hl" data-act="tpOpen" data-pid="${p.id}">🎬 Teleprompter</button><button class="btn" data-act="readAloud" data-pid="${p.id}">🔊 Read aloud</button><button class="btn" data-act="wToScript" data-k="${k}" data-pid="${p.id}">🎬 Turn into a video script</button></div>${(p.insp||[]).length?`<div class="vgrid">${p.insp.map(it=>inspCard(p,it,true)).join('')}</div>`:''}</div>`}).join('')}`:''}
    <h3>Inspiration</h3>
    ${live?`<p class="small">Paste any link that gave you an idea: YouTube, Instagram reel, Pinterest, Substack, an article… Each one gets a preview.</p>
    <textarea id="p_insp" style="width:100%;min-height:70px" placeholder="https://www.instagram.com/reel/...&#10;https://pin.it/..."></textarea>
    <div class="row"><button class="btn hl" data-act="inspAdd" data-pid="${w.id}">+ Add inspiration</button></div>`:''}
    ${(w.insp||[]).length?`<div class="vgrid">${w.insp.map(it=>inspCard(w,it,!live)).join('')}</div>`:(live?'':'<p class="empty">No links on this day.</p>')}
-   ${(()=>{const lb=writeLookBack(k);if(!lb)return '';const x=L[lb.k],a=wordsOf(x.body);return `<h3>Look back</h3><div class="wlook" data-go="#/write/${lb.k}"><b>📖 ${lb.lab}</b> · ${fmtShort(lb.k)} · ${a} words${live&&n?` <small>(today: ${n})</small>`:''}<br><b>${esc(x.title||x.topic||'')}</b><p class="q">${esc((x.body||'').slice(0,240))}</p></div>`})()}
+   ${(()=>{const lb=writeLookBack(k);if(!lb)return '';const x=L[lb.k],a=wDayWords(x);return `<h3>Look back</h3><div class="wlook" data-go="#/write/${lb.k}"><b>📖 ${lb.lab}</b> · ${fmtShort(lb.k)} · ${a} words${live&&n?` <small>(today: ${n})</small>`:''}<br><b>${esc(x.title||x.topic||'')}</b><p class="q">${esc((x.body||'').slice(0,240))}</p></div>`})()}
    ${live?`<h3>Writing sprints</h3><div id="w_sprints">${sprintHtml()}</div>`:''}
    ${days.length?`<h3>My progress</h3><div class="tiles t3">${tile(totalW,'words in total')}${tile(writeBestStreak(),'best streak')}${tile(Math.max(...days.map(x=>wWords(x))),'most in one day')}</div>
    <p class="small" style="margin-top:12px">Last 14 days. The dashed line is your daily goal.</p>${writeChart(14)}
@@ -2246,7 +2260,7 @@ function viewWrite(k){
     :`<div class="row"><button class="btn hl" data-go="#/write">✎ Go to today's page</button></div>`}
    <h3>${live?'Past days':'Other days'}</h3>
    ${pastAll.length?`<div class="chips" style="margin-bottom:8px">${[['all','All ('+pastAll.length+')'],['mine','✏️ My topics ('+nOwn+')'],['app','💡 App topics ('+(pastAll.length-nOwn)+')']].map(([v,l])=>`<button class="chip ${wFilter===v?'on':''}" data-act="wFilter" data-f="${v}">${l}</button>`).join('')}</div>`:''}
-   ${past.length?`<ul class="plist">${past.map(x=>`<li data-go="#/write/${x}"><span><span class="tbadge ${isOwn(x)?'own':''}">${isOwn(x)?'✏️ My topic':'💡 App topic'}</span><br><b>${esc(L[x].title||L[x].topic||'(no title)')}</b>${L[x].title&&L[x].topic&&L[x].title!==L[x].topic?`<br><small>Topic: ${esc(L[x].topic)}</small>`:''}<br><small>${fmtShort(x)} · ${wordsOf(L[x].body)} words</small></span><span class="chev">›</span></li>`).join('')}</ul>`:`<p class="empty">${pastAll.length?'No pages in this group yet.':'Your past pages will show up here.'}</p>`}
+   ${past.length?`<ul class="plist">${past.map(x=>`<li data-go="#/write/${x}"><span><span class="tbadge ${isOwn(x)?'own':''}">${isOwn(x)?'✏️ My topic':'💡 App topic'}</span><br><b>${esc(L[x].title||L[x].topic||'(no title)')}</b>${L[x].title&&L[x].topic&&L[x].title!==L[x].topic?`<br><small>Topic: ${esc(L[x].topic)}</small>`:''}<br><small>${fmtShort(x)} · ${wDayWords(L[x])} words${(L[x].more||[]).length?' · '+(L[x].more.length+1)+' topics':''}</small></span><span class="chev">›</span></li>`).join('')}</ul>`:`<p class="empty">${pastAll.length?'No pages in this group yet.':'Your past pages will show up here.'}</p>`}
    ${days.length?`<p class="small">${totalW} words written in total.</p>`:''}`);
   if(!live) return;
   let tmr=null,chkT=null;
@@ -2255,8 +2269,8 @@ function viewWrite(k){
   $('#w_goalsel').addEventListener('change',ev=>{S.writeGoal=Number(ev.target.value);save();const y=window.scrollY;viewWrite();window.scrollTo(0,y)});
   rtInit('w_body',ed=>{if(!rtText(ed)&&!ed.querySelector('ul,ol,h1,h2,h3,blockquote'))ed.innerHTML='';
     if(today()!==k){toast('It is a new day. Yesterday\'s page is now locked.');return go('#/write')}
-    w.bodyH=ed.innerHTML;w.body=rtText(ed);const c=wordsOf(w.body);
-    $('#w_count').textContent=c+' words · about '+speakTime(c)+' to say';
+    w.bodyH=ed.innerHTML;w.body=rtText(ed);const pc=wordsOf(w.body),c=pc+extra;
+    $('#w_count').textContent=pc+' words · about '+speakTime(pc)+' to say'+(more.length?' · today in total: '+c+' words':'');
     $('#w_bar').style.width=Math.min(100,c/goalW*100)+'%';
     const tb=document.querySelector('.tiles .box b');if(tb)tb.textContent=c;
     $('#w_goal').textContent=c>=goalW?'✓ Daily goal reached ('+goalW+' words). Great!':(goalW-c)+' more words to reach today\'s goal of '+goalW+'.';
@@ -2268,7 +2282,7 @@ function viewWrite(k){
 
 /* ---------- daily writing extras ---------- */
 const wGoal=()=>Number(S.writeGoal)||150;
-const wWords=k=>{const w=writeLog()[k];return w?wordsOf(w.body):0};
+const wWords=k=>wDayWords(writeLog()[k]);
 function writeBestStreak(){const ks=Object.keys(writeLog()).filter(k=>hasWriting(writeLog()[k])).sort();let best=0,cur=0,prev=null;ks.forEach(k=>{cur=(prev&&dayNum(k)-dayNum(prev)===1)?cur+1:1;best=Math.max(best,cur);prev=k});return best}
 function writeHeat(weeks){
   const now=new Date(),tk=dkey(now),end=addDays(now,6-now.getDay()),start=addDays(end,-(weeks*7)+1),G=wGoal();
@@ -2524,6 +2538,16 @@ const ACTS={
   ytRemove(){if(!confirm('Remove the YouTube key?'))return;delete S.yt;save();route()},
   ytFill(){const id=ytId(($('#link')||{}).value);if(!id)return;ytFetchStats([id],true).then(()=>{const st=ytStat(id);if(!st||st.missing){toast('No numbers for this video.');return}
     const set=(i,v)=>{const el=$('#'+i);if(el&&v!=null)el.value=v};set('r_views',st.v);set('r_likes',st.l);set('r_comm',st.c);toast('Filled. Tap Save to keep them.')}).catch(e=>toast(e.message))},
+  writeNext(){const k=today(),w=writeDay(k);if(!pieceHas(w)){toast('Write something first, then save it.');return}
+    const used=wPieces(w).map(p=>p.topic);(w.more=w.more||[]).push(Object.assign(wPieceCopy(w),{updated:Date.now()}));
+    let nt=writeTopicOfDay(k);if(used.includes(nt)){const free=WRITE_TOPICS.filter(x=>!used.includes(x));nt=free.length?free[Math.floor(Math.random()*free.length)]:nt}
+    Object.assign(w,{id:'w'+k.replace(/-/g,'')+'_'+Date.now().toString(36),title:'',topic:nt,own:false,bodyH:'',body:'',insp:[],created:Date.now(),updated:Date.now()});
+    save();toast('Saved ✓ Now pick your next topic');viewWrite();const h=$('#w_topic');if(h)h.scrollIntoView({block:'center'})},
+  writeOpen(el){const w=writeDay(today()),i=Number(el.dataset.i),M=w.more||[],p=M[i];if(!p)return;
+    if(pieceHas(w))M[i]=Object.assign(wPieceCopy(w),{updated:Date.now()});else M.splice(i,1);
+    W_PF.forEach(f=>{w[f]=p[f]});if(!w.insp)w.insp=[];w.own=!!p.own;save();toast('Opened ✓ You can keep writing it');viewWrite();const h=$('#w_topic');if(h)h.scrollIntoView({block:'center'})},
+  writeDel(el){const w=writeDay(today()),i=Number(el.dataset.i),p=(w.more||[])[i];if(!p)return;
+    if(!confirm('Delete "'+(p.title||p.topic||'this piece')+'"? This cannot be undone.'))return;w.more.splice(i,1);save();const y=window.scrollY;viewWrite();window.scrollTo(0,y)},
   writeOwn(){const b=$('#w_ownbox');if(!b)return;b.style.display='block';const i=$('#w_owntopic');i.focus();i.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();ACTS.writeOwnSave()}}},
   writeOwnCancel(){const b=$('#w_ownbox');if(b)b.style.display='none'},
   writeOwnSave(){const v=($('#w_owntopic').value||'').trim();if(!v){toast('Type your topic first.');return}const w=writeDay(today());w.topic=v.slice(0,200);w.own=true;save();toast('Your own topic is set ✓');const y=window.scrollY;viewWrite();window.scrollTo(0,y)},
@@ -2537,7 +2561,7 @@ const ACTS={
   wSprintGo(el){sprintSetup(el.dataset.ed||'w_body')},
   wSprintStop(){if(wsp&&wsp.danger&&!confirm('Stop now? In Don\'t stop mode the words from this sprint will vanish.'))return;sprintEnd('stop')},
   wPhrNew(){const w=writeDay(today());w.phr=null;writePhrases(w);save();const y=window.scrollY;viewWrite();window.scrollTo(0,y)},
-  wToScript(el){const w=writeLog()[el.dataset.k];if(!w||!wordsOf(w.body)){toast('Write something first.');return}
+  wToScript(el){const w=el.dataset.pid?writeById(el.dataset.pid):writeLog()[el.dataset.k];if(!w||!wordsOf(w.body)){toast('Write something first.');return}
     const topic=(w.title||w.topic||'').trim(),ex=plans().find(x=>x.fromWrite===w.id);
     if(ex&&!confirm('You already made a script from this page. Open it? (Cancel = make a new copy)')){}else if(ex){go('#/plan/'+ex.id);return}
     const p=newPlan();Object.assign(p,{topic,scriptH:w.bodyH||txt2html(w.body),script:w.body,fromWrite:w.id});save();toast('Copied to Plan next video ✓');go('#/plan/'+p.id)},
@@ -2572,7 +2596,7 @@ window.addEventListener('hashchange',route);
 let rzT,rzW=heroWeeks();window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const w=heroWeeks();if(w!==rzW&&/^#\/goal\/[^/]+$/.test(location.hash)){rzW=w;const y=window.scrollY;route();window.scrollTo(0,y)}rzW=w},250)});
 route();
 if(S&&S.gd&&S.gd.clientId&&navigator.onLine)loadGis().catch(()=>{});
-const APP_VERSION='27';
+const APP_VERSION='28';
 let swReg=null;
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
   const hadCtrl=!!navigator.serviceWorker.controller;
