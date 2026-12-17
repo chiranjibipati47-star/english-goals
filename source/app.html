@@ -512,6 +512,10 @@ html.dark .tbadge.own{background:#4a1d12;color:#ffb39a}
 .wlook .q{margin:6px 0 0;color:var(--muted);font-style:italic;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .wpiece{background:var(--surface);border-radius:16px;padding:14px 16px;box-shadow:0 6px 18px rgba(0,0,0,.08);margin:12px 0}
 .wsaved li{cursor:default}
+.nlink{margin:6px 0 10px}
+.nlink small{color:var(--muted)}
+.ntitle{font-size:22px;font-weight:700;margin:6px 0 4px}
+.nsnip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .wchart{position:relative;display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:6px}
 .wbar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
 .wbar i{display:block;width:100%;max-width:26px;background:#f5a08a;border-radius:5px 5px 2px 2px;min-height:2px;max-height:calc(100% - 18px)}
@@ -923,7 +927,7 @@ function homeTools(doneN){
   const safe=f=>{try{return f()}catch(e){return ''}};
   const cardsN=safe(()=>dueCards().length+Math.max(0,Math.min(newCards().length,dayLimit()-newToday())))||0;
   const spoke=!!(S.speak&&(S.speak[t]||[]).length), wrote=!!safe(()=>hasWriting(writeLog()[t]));
-  const items=[['#/dash','🎯','My progress','',1],['#/stats','📈','All goals stats',''],['#/speak','🎤','Daily speaking',spoke?'✓':''],['#/cards','🧠','Phrase cards',cardsN?cardsN+' due':''],['#/write','✍️','Daily writing',wrote?'✓':''],['#/plan','📝','Plan next video',''],['#/myvideos','🎬','My videos',S.videos&&S.videos.length?String(S.videos.length):'']];
+  const items=[['#/dash','🎯','My progress','',1],['#/stats','📈','All goals stats',''],['#/speak','🎤','Daily speaking',spoke?'✓':''],['#/cards','🧠','Phrase cards',cardsN?cardsN+' due':''],['#/write','✍️','Daily writing',wrote?'✓':''],['#/notes','📒','My notes',S.notes&&S.notes.length?String(S.notes.length):''],['#/plan','📝','Plan next video',''],['#/myvideos','🎬','My videos',S.videos&&S.videos.length?String(S.videos.length):'']];
   if(S.goals.some(g=>g.kind==='review'))items.push(['#/videos','📊','Video scores','']);
   const pct=N?doneN/N:0, R=17, C=2*Math.PI*R;
   const peek=items.slice(0,5).map(x=>`<i>${x[1]}</i>`).join('');
@@ -1752,7 +1756,7 @@ async function inspFetch(planId,it){
   if(id&&m&&!m.img) m.img='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
   const pl=inspOwner(planId); if(!pl||!pl.insp) return; const cur=pl.insp.find(x=>x.id===it.id); if(!cur) return;
   cur.meta=m||{failed:true}; save();
-  if((location.hash.startsWith('#/plan')||location.hash.startsWith('#/write'))&&!document.activeElement.matches('textarea,input')){const y=window.scrollY;route();window.scrollTo(0,y)}
+  if((location.hash.startsWith('#/plan')||location.hash.startsWith('#/write')||location.hash.startsWith('#/notes'))&&!document.activeElement.matches('textarea,input')){const y=window.scrollY;route();window.scrollTo(0,y)}
 }
 function inspCard(pl,it,ro){
   const h=hostOf(it.url), m=it.meta||{}, id=ytId(it.url);
@@ -2043,7 +2047,7 @@ function ssDo(k){
 /* ---------- teleprompter ---------- */
 let tpState=null;
 function tpOpen(pid){
-  const wr=writeById(pid);
+  const wr=writeById(pid)||noteById(pid);
   const p=wr?{hook:'',ending:'',script:wr.body,scriptH:wr.bodyH||null}:plans().find(x=>x.id===pid); if(!p) return;
   const parts=[p.hook?'<p>'+esc(p.hook)+'</p>':'', p.scriptH!=null?rtClean(p.scriptH):txt2html(p.script||''), p.ending?'<p>'+esc(p.ending)+'</p>':''].join('');
   if(!(p.hook||p.script||p.ending)){toast('Write your script first.');return}
@@ -2072,7 +2076,7 @@ function tpOpen(pid){
   d.querySelector('.tpbody').addEventListener('wheel',e=>{tpState.y=Math.max(0,tpState.y+e.deltaY);tx.style.top=(-tpState.y)+'px'},{passive:true});
 }
 function readAloud(pid){
-  const wr=writeById(pid);
+  const wr=writeById(pid)||noteById(pid);
   const p=wr?{script:[wr.title,wr.body].filter(Boolean).join('\n')}:plans().find(x=>x.id===pid); if(!p) return;
   const t=[p.hook,p.script,p.ending].filter(Boolean).join('\n');
   if(!t){toast('Write your script first.');return}
@@ -2196,7 +2200,9 @@ const wDayWords=w=>wPieces(w).reduce((a,p)=>a+wordsOf(p.body),0);
 const wMoreWords=w=>wDayWords(w)-(w?wordsOf(w.body):0);
 const wPieceCopy=p=>{const o={};W_PF.forEach(f=>{if(p[f]!==undefined)o[f]=p[f]});return o};
 const writeById=id=>Object.values(writeLog()).flatMap(wPieces).find(x=>x&&x.id===id);
-const inspOwner=id=>plans().find(x=>x.id===id)||writeById(id);
+const notes=()=>Array.isArray(S.notes)?S.notes:(S.notes=[]);
+const noteById=id=>notes().find(x=>x&&x.id===id);
+const inspOwner=id=>plans().find(x=>x.id===id)||writeById(id)||noteById(id);
 // topics go in order from the first day you open the page: day 1 = topic 1 ... day 180 = topic 180, then it starts again
 function writeTopicOfDay(k){if(!S.writeStart){S.writeStart=today();save()}const n=dayNum(k)-dayNum(S.writeStart),m=WRITE_TOPICS.length;return WRITE_TOPICS[((n%m)+m)%m]}
 const hasWriting=w=>wPieces(w).some(pieceHas);
@@ -2217,6 +2223,7 @@ function viewWrite(k){
   const body=w.bodyH?rtClean(w.bodyH):(w.body?txt2html(w.body):'');
   render(`<button class="back" data-go="#/">← All goals</button>
    <h1>Daily writing</h1>
+   ${live?`<div class="wlook nlink" data-go="#/notes"><b>📒 My notes</b> · for long writing and research that takes days. Notes never lock, so you can come back and continue any time.<br><small>${notes().length?notes().length+(notes().length===1?' note':' notes')+' · last edited '+nWhen(Math.max(...notes().map(x=>x.updated||0))):'Tap to start your first note'} ›</small></div>`:''}
    <p class="sub">${live?'Write a little every day, the way you would say it. Everything saves by itself while you type. You can change today\'s page until midnight.':'<b>'+esc(fmtShort(k))+'</b> · This day is locked. You can read it, hear it and use the teleprompter.'}</p>
    ${live?`<div class="tiles t3">${tile(n,'words today')}${tile(streak,streak===1?'day streak':'days streak')}${tile(days.length,days.length===1?'day written':'days written')}</div>
    <div class="pbar" style="margin-top:12px"><i id="w_bar" style="width:${Math.min(100,n/goalW*100)}%"></i></div>
@@ -2277,6 +2284,56 @@ function viewWrite(k){
     const ph=$('#w_phr');if(ph)ph.innerHTML=writePhrases(w).map(p=>`<span class="wchip ${phraseUsed(w.body,p)?'ok':''}">${phraseUsed(w.body,p)?'✓ ':''}${esc(p)}</span>`).join('');
     clearTimeout(chkT);chkT=setTimeout(()=>{const el=$('#w_chk');if(el)el.innerHTML=writeCheckHtml(w.body)},700);
     if(wsp)sprintShow();
+    later()});
+}
+
+/* ---------- my notes: long writing that stays open for days (like Apple Notes) ---------- */
+let nQuery='';
+function nWhen(ts){if(!ts)return '';const d=new Date(ts),k=dkey(d),t=today(),hm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  return k===t?'today '+hm:k===dkey(addDays(new Date(),-1))?'yesterday '+hm:fmtShort(k)+' '+hm}
+function viewNotes(){
+  const q=nQuery.trim().toLowerCase(),all=notes().slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const L=q?all.filter(x=>((x.title||'')+' '+(x.body||'')).toLowerCase().includes(q)):all;
+  const tot=all.reduce((a,x)=>a+wordsOf(x.body),0);
+  render(`<button class="back" data-go="#/write">← Daily writing</button>
+   <h1>📒 My notes</h1>
+   <p class="sub">For long writing and research that takes days. A note never locks: come back any time, continue where you left off, and edit it even after you save. It stays until you delete it.</p>
+   <div class="row"><button class="btn hl" data-act="noteNew">+ New note</button></div>
+   ${all.length?`<div class="tiles t3" style="margin-top:12px">${tile(all.length,all.length===1?'note':'notes')}${tile(tot,'words in notes')}${tile(all.reduce((a,x)=>a+(x.insp||[]).length,0),'research links')}</div>
+   <input type="text" id="n_q" value="${esc(nQuery)}" placeholder="🔎 Search my notes" style="width:100%;margin-top:12px">`:''}
+   <div id="n_list">${nListHtml(L,all.length)}</div>`);
+  const qi=$('#n_q');if(qi)qi.addEventListener('input',()=>{nQuery=qi.value;const q2=nQuery.trim().toLowerCase();const l=notes().slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).filter(x=>!q2||((x.title||'')+' '+(x.body||'')).toLowerCase().includes(q2));$('#n_list').innerHTML=nListHtml(l,notes().length)});
+}
+function nListHtml(L,n){
+  if(!n)return '<p class="empty">No notes yet. Tap “+ New note” to start one.</p>';
+  if(!L.length)return '<p class="empty">No notes match your search.</p>';
+  return `<ul class="plist">${L.map(x=>`<li data-go="#/notes/${x.id}"><span><b>${esc(x.title||'(no title)')}</b><br><small class="nsnip">${esc((x.body||'').slice(0,140))||'Empty note'}</small><br><small>Edited ${nWhen(x.updated)} · ${wordsOf(x.body)} words${(x.insp||[]).length?' · 🔗 '+x.insp.length:''}</small></span><span class="chev">›</span></li>`).join('')}</ul>`;
+}
+function viewNote(id){
+  const x=noteById(id); if(!x){toast('That note was not found.');return go('#/notes')}
+  const n=wordsOf(x.body), body=x.bodyH?rtClean(x.bodyH):(x.body?txt2html(x.body):'');
+  render(`<button class="back" data-go="#/notes">← My notes</button>
+   <input type="text" id="n_title" class="ntitle" value="${esc(x.title)}" placeholder="Title" style="width:100%">
+   <p class="small">Started ${nWhen(x.created)} · <span id="n_saved">${x.saved?'Saved '+nWhen(x.saved):'Saves by itself while you type'}</span></p>
+   <div class="rte-wrap">${rtToolbar('n_body')}<div id="n_body" class="rte" contenteditable="true" data-ph="Start writing… Your note stays open, so you can come back tomorrow and continue.">${body}</div></div>
+   <p class="small" id="n_count">${n} words · about ${speakTime(n)} to say</p>
+   <div class="row"><button class="btn hl" data-act="noteSave">💾 Save</button><button class="btn" data-act="tpOpen" data-pid="${x.id}">🎬 Teleprompter</button><button class="btn" data-act="readAloud" data-pid="${x.id}">🔊 Read aloud</button><button class="btn" data-act="wToScript" data-pid="${x.id}">🎬 Turn into a video script</button></div>
+   <p class="small">You can keep editing after you save. Nothing here locks at midnight.</p>
+   <h3>Research links</h3>
+   <p class="small">Paste the links you are reading or watching for this note: articles, YouTube, Instagram, Pinterest… Each one gets a preview.</p>
+   <textarea id="p_insp" style="width:100%;min-height:70px" placeholder="https://..."></textarea>
+   <div class="row"><button class="btn hl" data-act="inspAdd" data-pid="${x.id}">+ Add link</button></div>
+   ${(x.insp||[]).length?`<div class="vgrid">${x.insp.map(it=>inspCard(x,it,false)).join('')}</div>`:''}
+   <h3>Check my English</h3>
+   <div id="n_chk">${writeCheckHtml(x.body)}</div>
+   <div class="row" style="margin-top:18px"><button class="btn" data-act="noteDel" data-id="${x.id}">🗑 Delete this note</button></div>`);
+  let tmr=null,chkT=null;
+  const later=()=>{x.updated=Date.now();const s=$('#n_saved');if(s)s.textContent='Saving…';clearTimeout(tmr);tmr=setTimeout(()=>{save();const s2=$('#n_saved');if(s2)s2.textContent='✓ Saved '+nWhen(Date.now())},500)};
+  const ti=$('#n_title');ti.addEventListener('input',()=>{x.title=ti.value;later()});
+  rtInit('n_body',ed=>{if(!rtText(ed)&&!ed.querySelector('ul,ol,h1,h2,h3,blockquote'))ed.innerHTML='';
+    x.bodyH=ed.innerHTML;x.body=rtText(ed);const c=wordsOf(x.body);
+    $('#n_count').textContent=c+' words · about '+speakTime(c)+' to say';
+    clearTimeout(chkT);chkT=setTimeout(()=>{const el=$('#n_chk');if(el)el.innerHTML=writeCheckHtml(x.body)},700);
     later()});
 }
 
@@ -2451,6 +2508,7 @@ function rtFull(ed,on){
       b.querySelector('.fsdone').addEventListener('click',ev=>{ev.preventDefault();if(wsp&&wsp.edId===ed.id){if(wsp.danger&&!confirm('Stop now? In Don\'t stop mode the words from this sprint will vanish.'))return;sprintEnd('stop')}rtFull(ed,false)})}
     const tt=w.querySelector('.fstitle');if(tt){let lab='✍️ Writing',top='';
       if(ed.id==='w_body'){const x=(S.write||{})[today()];top=x?(x.title||x.topic||''):''}
+      else if(ed.id==='n_body'){lab='📒 Note';const ti=$('#n_title');top=ti?ti.value.trim():''}
       else if(ed.id==='p_script'||ed.id==='p_brain'){lab=ed.id==='p_script'?'📝 Script':'💡 Brainstorm';const ti=$('#p_topic');top=ti?ti.value.trim():''}
       tt.innerHTML=esc(lab)+(top?' <span class="fstopic">· '+esc(top)+'</span>':'')}
     const cnt=()=>{const c=w.querySelector('.fscount');if(c){const n=wordsOf(rtText(ed));c.textContent=n+' words'}};cnt();
@@ -2481,6 +2539,7 @@ function route(){
     case 'speak': return viewSpeak();
     case 'plan': return viewPlan(h[1]);
     case 'write': return viewWrite(h[1]);
+    case 'notes': return h[1]?viewNote(h[1]):viewNotes();
     case 'myvideos': vidPlaying=null; return viewMyVideos();
     case 'stats': return viewStats();
     case 'dash': return viewDash();
@@ -2548,6 +2607,10 @@ const ACTS={
     W_PF.forEach(f=>{w[f]=p[f]});if(!w.insp)w.insp=[];w.own=!!p.own;save();toast('Opened ✓ You can keep writing it');viewWrite();const h=$('#w_topic');if(h)h.scrollIntoView({block:'center'})},
   writeDel(el){const w=writeDay(today()),i=Number(el.dataset.i),p=(w.more||[])[i];if(!p)return;
     if(!confirm('Delete "'+(p.title||p.topic||'this piece')+'"? This cannot be undone.'))return;w.more.splice(i,1);save();const y=window.scrollY;viewWrite();window.scrollTo(0,y)},
+  noteNew(){const x={id:'n'+Date.now().toString(36),title:'',bodyH:'',body:'',insp:[],created:Date.now(),updated:Date.now()};notes().unshift(x);save();go('#/notes/'+x.id);setTimeout(()=>{const t=$('#n_title');if(t)t.focus()},120)},
+  noteSave(){const id=location.hash.split('/')[2],x=noteById(id);if(!x)return;const ed=$('#n_body'),ti=$('#n_title');if(ed){x.bodyH=ed.innerHTML;x.body=rtText(ed)}if(ti)x.title=ti.value;
+    if(!x.title.trim()&&!wordsOf(x.body)){toast('Write something first.');return}x.saved=x.updated=Date.now();save();const s=$('#n_saved');if(s)s.textContent='✓ Saved '+nWhen(x.saved);toast('Saved ✓ You can keep editing any time')},
+  noteDel(el){const x=noteById(el.dataset.id);if(!x)return;if(!confirm('Delete "'+(x.title||'this note')+'"? This cannot be undone.'))return;S.notes=notes().filter(n=>n!==x);save();toast('Note deleted');go('#/notes')},
   writeOwn(){const b=$('#w_ownbox');if(!b)return;b.style.display='block';const i=$('#w_owntopic');i.focus();i.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();ACTS.writeOwnSave()}}},
   writeOwnCancel(){const b=$('#w_ownbox');if(b)b.style.display='none'},
   writeOwnSave(){const v=($('#w_owntopic').value||'').trim();if(!v){toast('Type your topic first.');return}const w=writeDay(today());w.topic=v.slice(0,200);w.own=true;save();toast('Your own topic is set ✓');const y=window.scrollY;viewWrite();window.scrollTo(0,y)},
@@ -2561,7 +2624,7 @@ const ACTS={
   wSprintGo(el){sprintSetup(el.dataset.ed||'w_body')},
   wSprintStop(){if(wsp&&wsp.danger&&!confirm('Stop now? In Don\'t stop mode the words from this sprint will vanish.'))return;sprintEnd('stop')},
   wPhrNew(){const w=writeDay(today());w.phr=null;writePhrases(w);save();const y=window.scrollY;viewWrite();window.scrollTo(0,y)},
-  wToScript(el){const w=el.dataset.pid?writeById(el.dataset.pid):writeLog()[el.dataset.k];if(!w||!wordsOf(w.body)){toast('Write something first.');return}
+  wToScript(el){const w=el.dataset.pid?(writeById(el.dataset.pid)||noteById(el.dataset.pid)):writeLog()[el.dataset.k];if(!w||!wordsOf(w.body)){toast('Write something first.');return}
     const topic=(w.title||w.topic||'').trim(),ex=plans().find(x=>x.fromWrite===w.id);
     if(ex&&!confirm('You already made a script from this page. Open it? (Cancel = make a new copy)')){}else if(ex){go('#/plan/'+ex.id);return}
     const p=newPlan();Object.assign(p,{topic,scriptH:w.bodyH||txt2html(w.body),script:w.body,fromWrite:w.id});save();toast('Copied to Plan next video ✓');go('#/plan/'+p.id)},
@@ -2596,7 +2659,7 @@ window.addEventListener('hashchange',route);
 let rzT,rzW=heroWeeks();window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const w=heroWeeks();if(w!==rzW&&/^#\/goal\/[^/]+$/.test(location.hash)){rzW=w;const y=window.scrollY;route();window.scrollTo(0,y)}rzW=w},250)});
 route();
 if(S&&S.gd&&S.gd.clientId&&navigator.onLine)loadGis().catch(()=>{});
-const APP_VERSION='28';
+const APP_VERSION='29';
 let swReg=null;
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
   const hadCtrl=!!navigator.serviceWorker.controller;
