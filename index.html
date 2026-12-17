@@ -665,6 +665,21 @@ html.dark .ghero{background:linear-gradient(180deg,rgba(240,83,46,.30),rgba(240,
 html.dark .gs,html.dark .gr{background:#1a1a1a;box-shadow:0 1px 0 rgba(255,255,255,.04),0 6px 18px rgba(0,0,0,.4)}
 html.dark .gci{background:#f0e9dc;color:#111}html.dark .gci.on{background:var(--primary);color:#fff}
 html.dark .grd{background:#2a2a2a}
+/* ---------- Home: glowing dark heatmaps, same look as the goal page ---------- */
+.goal>.heat,.wheat .heat{background:linear-gradient(180deg,rgba(235,63,30,.34),rgba(235,63,30,.10) 70%),#111;border-radius:16px;padding:12px 12px 12px 10px;gap:3px;box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.goal>.heat .lab,.wheat .heat .lab{background:transparent!important;color:rgba(240,233,220,.55);font-size:10px;font-weight:700}
+.goal>.heat .c,.wheat .heat .c{background:rgba(240,233,220,.09);border:none;border-radius:3px}
+.goal>.heat .c.full,.wheat .heat .c.full{background:var(--primary);box-shadow:0 0 6px rgba(235,63,30,.55)}
+.goal>.heat .c.half,.wheat .heat .c.half{background:#f5a08a}
+.goal>.heat .c.l1,.wheat .heat .c.l1{background:#7a2a18}
+.goal>.heat .c.fut,.wheat .heat .c.fut{background:transparent;border:none;box-shadow:inset 0 0 0 1px rgba(240,233,220,.10)}
+.goal>.heat .c.now,.wheat .heat .c.now{outline:2px solid #f0e9dc;outline-offset:1px}
+html.dark .goal>.heat,html.dark .wheat .heat{background:linear-gradient(180deg,rgba(240,83,46,.30),rgba(240,83,46,.06) 70%),#141414;box-shadow:0 1px 0 rgba(255,255,255,.04),0 8px 22px rgba(0,0,0,.45)}
+html.dark .goal>.heat .c,html.dark .wheat .heat .c{background:rgba(240,233,220,.09)}
+html.dark .goal>.heat .c.full,html.dark .wheat .heat .c.full{background:var(--primary)}
+html.dark .goal>.heat .c.half,html.dark .wheat .heat .c.half{background:#f5a08a}
+html.dark .goal>.heat .c.l1,html.dark .wheat .heat .c.l1{background:#7a2a18}
+html.dark .goal>.heat .c.fut,html.dark .wheat .heat .c.fut{background:transparent}
 html.dark .dheat i,html.dark .dleg i{background:#2e2e2e}html.dark .dheat i.l1,html.dark .dleg i.l1{background:#5a2618}html.dark .dheat i.half,html.dark .dleg i.half{background:#a8442c}html.dark .dheat i.full,html.dark .dleg i.full{background:var(--primary)}
 html.dark .dheat i.fut{background:transparent;box-shadow:inset 0 0 0 1px #333}
 html.dark .db i{background:#a8442c}html.dark .db.hi i{background:var(--primary)}
