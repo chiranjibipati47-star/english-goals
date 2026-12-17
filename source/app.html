@@ -360,7 +360,7 @@ hr.pencil{height:1px;background:var(--border)}
 .icard .site img{width:16px;height:16px;border-radius:3px}
 .icard .ititle{font-weight:700;font-size:17px;line-height:1.3;margin:4px 0 2px;word-break:break-word}
 .icard .idesc{color:var(--muted);font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.saved-note{color:var(--muted);font-size:14px;min-height:18px}
+.saved-note{color:var(--muted);font-size:14px;line-height:20px;height:20px;min-height:20px;overflow:hidden;margin:6px 0}
 .lbox{margin-bottom:14px}
 .lrow{display:flex;gap:8px;align-items:center}
 .lrow .lnk{flex:1;min-width:0}
@@ -1533,7 +1533,8 @@ function viewPlan(pid){
   let tmr=null;
   const later=()=>{p.updated=Date.now();$('#p_saved').textContent='Saving…';clearTimeout(tmr);tmr=setTimeout(()=>{save();const n=$('#p_saved');if(n)n.textContent='✓ Saved'},500)};
   const map={p_topic:'topic',p_hook:'hook',p_end:'ending'};
-  Object.keys(map).forEach(idd=>{const el=$('#'+idd);el.addEventListener('input',()=>{p[map[idd]]=el.value;later()})});
+  // keep the page still while typing in a one-line box (iPad/phone browsers can jump the page when anything on it changes)
+  Object.keys(map).forEach(idd=>{const el=$('#'+idd);el.addEventListener('input',()=>{const y=window.scrollY;p[map[idd]]=el.value;later();requestAnimationFrame(()=>{if(document.activeElement===el&&Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)})})});
   const clearEmpty=ed=>{if(!rtText(ed)&&!ed.querySelector('ul,ol,h1,h2,h3,blockquote'))ed.innerHTML=''};
   rtInit('p_brain',ed=>{clearEmpty(ed);p.brainH=ed.innerHTML;p.brain=rtText(ed);later()});
   rtInit('p_script',ed=>{clearEmpty(ed);p.scriptH=ed.innerHTML;p.script=rtText(ed);const n=wordsOf(p.script);$('#p_count').textContent=n+' words · about '+speakTime(n)+' to say';later()});
