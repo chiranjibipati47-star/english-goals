@@ -336,6 +336,15 @@ hr.pencil{height:1px;background:var(--border)}
 .rte{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .tbar .sep{width:1px;background:#cfc7b8;margin:4px 2px}
 .tbar .wcnt{margin-left:auto;align-self:center;padding:4px 12px;border-radius:999px;background:var(--surface);font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sstrip{position:fixed;z-index:60;display:none;flex-wrap:wrap;gap:4px;align-items:center;max-width:min(900px,calc(100vw - 16px));background:var(--surface);border:1px solid #cfc7b8;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.sstrip.open{display:flex}
+.sstrip button{min-width:40px;height:40px;border:none;border-radius:10px;background:var(--chip);font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;padding:0 10px;white-space:nowrap}
+.sstrip button.press{background:var(--hl)}
+.sstrip .sshint{flex-basis:100%;font-size:14px;color:var(--muted);padding:2px 6px 4px}
+.sstrip .sssep{width:1px;align-self:stretch;background:#cfc7b8;margin:2px}
+.tbar button[data-cmd=selmode].on{background:var(--primary);color:#fff}
+.rte.selmode{caret-color:transparent;cursor:pointer;padding-bottom:160px;box-shadow:inset 0 0 0 3px var(--primary)}
+html.dark .sstrip{border-color:#444}html.dark .sstrip button{background:#3a3a3a}html.dark .sstrip .sssep{background:#444}
 .tbar .wcnt.ok{background:#2f8f4e;color:#fff}
 .tbar .wcnt:empty{display:none}
 .plist{list-style:none;padding:0;margin:8px 0}
@@ -1803,7 +1812,7 @@ const RT_BTNS=[['H1','formatBlock','H1','Big heading'],['H2','formatBlock','H2',
   ['<b>B</b>','bold','','Bold'],['<i>I</i>','italic','','Italic'],['<u>U</u>','underline','','Underline'],['<s>S</s>','strikeThrough','','Strike'],['🖍','hlpick','','Highlight colour'],['<span style="color:#d32f2f">A</span>','colorpick','','Text colour'],'|',
   ['• List','insertUnorderedList','','Bullet list'],['1. List','insertOrderedList','','Numbered list'],['☑ To-do','todo','','To-do list'],['⇥','indent','','Indent'],['⇤','outdent','','Outdent'],'|',
   ['❝','formatBlock','BLOCKQUOTE','Quote'],['&lt;/&gt;','formatBlock','PRE','Code / note box'],['―','insertHorizontalRule','','Divider line'],['🔗','link','','Add link'],['⌫ Clear','clear','','Clear formatting'],'|',
-  ['📋 Copy','copy','','Copy the selected text (or all of it)'],['↶','undo','','Undo'],['↷','redo','','Redo'],['⛶ Full page','full','','Full page']];
+  ['👆 Select','selmode','','Finger select: tap a word, then tap another word'],['📋 Copy','copy','','Copy the selected text (or all of it)'],['↶','undo','','Undo'],['↷','redo','','Redo'],['⛶ Full page','full','','Full page']];
 function rtToolbar(target){return `<div class="tbar" data-for="${target}">${RT_BTNS.map(b=>b==='|'?'<span class="sep"></span>':`<button type="button" data-cmd="${b[1]}" data-val="${b[2]}" title="${b[3]}" aria-label="${b[3]}">${b[0]}</button>`).join('')}<span class="wcnt" aria-live="polite"></span></div>`}
 // live word counter in the editor toolbar (stays on screen while you write, also in full page)
 function wcShow(ed,bar){const c=bar&&bar.querySelector('.wcnt');if(!c)return;const n=wordsOf(rtText(ed));let t,ok=false;
@@ -1843,6 +1852,7 @@ function rtBack(ed){ // iPad: tapping a toolbar button can drop your selection, 
 function rtExec(ed,cmd,val,btn){
   if(cmd!=='full'&&cmd!=='hlpick'&&cmd!=='colorpick'&&cmd!=='undo'&&cmd!=='redo') rtBack(ed);
   if(cmd==='full'){rtFull(ed);return}
+  if(cmd==='selmode'){ssMode(ed,!ed._selMode);return}
   if(cmd==='copy'){const sl=getSelection();const sel=rtSelIn(ed)&&!sl.isCollapsed;const t=sel?sl.toString():rtText(ed);if(!t){toast('Nothing to copy yet.');return}
     const done=()=>toast(sel?'Copied ✓':'Copied all your text ✓');
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(()=>{try{document.execCommand('copy');done()}catch(e){toast('Hold the text and choose Copy.')}});else{try{document.execCommand('copy');done()}catch(e){}}return}
@@ -1883,10 +1893,148 @@ function rtInit(id,onChange){
   ed.addEventListener('keydown',ev=>{if(ev.key==='Escape'){const w=ed.closest('.rte-wrap');if(w.classList.contains('full'))rtFull(ed,false)}
     if(ev.key==='Tab'){ev.preventDefault();document.execCommand(ev.shiftKey?'outdent':'indent');return}
     if((ev.metaKey||ev.ctrlKey)&&/^[biu]$/i.test(ev.key)){ev.preventDefault();rtExec(ed,{b:'bold',i:'italic',u:'underline'}[ev.key.toLowerCase()])}});
+  ssTaps(ed);
   ed.addEventListener('paste',ev=>{const h=ev.clipboardData&&ev.clipboardData.getData('text/html'),t=ev.clipboardData&&ev.clipboardData.getData('text/plain');ev.preventDefault();
     document.execCommand('insertHTML',false,h?rtClean(h):txt2html(t));});
-  document.addEventListener('selectionchange',()=>{if(rtSelIn(ed)){ed._sel=getSelection().getRangeAt(0).cloneRange();wcShow(ed,bar)}else if(bar.querySelector('.wcnt').textContent.includes('selected'))wcShow(ed,bar);if(!document.activeElement||document.activeElement!==ed)return;
-    bar.querySelectorAll('button').forEach(b=>{const c=b.dataset.cmd;let on=false;try{if(['bold','italic','underline','strikeThrough','insertUnorderedList','insertOrderedList'].includes(c))on=document.queryCommandState(c);else if(c==='formatBlock')on=String(document.queryCommandValue('formatBlock')).toUpperCase()===b.dataset.val&&b.dataset.val!=='P'}catch(e){}b.classList.toggle('on',on)})});
+  document.addEventListener('selectionchange',()=>{ssShow(ed);if(rtSelIn(ed)){ed._sel=getSelection().getRangeAt(0).cloneRange();wcShow(ed,bar)}else if(bar.querySelector('.wcnt').textContent.includes('selected'))wcShow(ed,bar);if(!document.activeElement||document.activeElement!==ed)return;
+    bar.querySelectorAll('button').forEach(b=>{const c=b.dataset.cmd;if(c==='selmode')return;let on=false;try{if(['bold','italic','underline','strikeThrough','insertUnorderedList','insertOrderedList'].includes(c))on=document.queryCommandState(c);else if(c==='formatBlock')on=String(document.queryCommandValue('formatBlock')).toUpperCase()===b.dataset.val&&b.dataset.val!=='P'}catch(e){}b.classList.toggle('on',on)})});
+}
+
+/* ---------- finger select: tap words to select, a floating bar to copy / cut / paste / format / listen ---------- */
+let ssEl=null,ssEd=null;
+const SS_BTNS=[['✕','ssclear','Clear the selection'],['Sentence','sssent','Grow to the whole sentence'],['Paragraph','sspara','Grow to the whole paragraph'],['All','ssall','Select everything'],'|',
+  ['📋 Copy','sscopy','Copy'],['✂️ Cut','sscut','Cut'],['📥 Paste','sspaste','Paste'],['🗑 Delete','ssdel','Delete'],'|',['<b>B</b>','ssbold','Bold'],['🖍','sshl','Highlight'],['🔊 Listen','sssay','Listen to it'],['✓ Done','ssdone','Stop selecting']];
+function ssBar(){
+  if(ssEl) return ssEl;
+  ssEl=document.createElement('div'); ssEl.className='sstrip'; ssEl.setAttribute('role','toolbar'); ssEl.setAttribute('aria-label','Selected text');
+  ssEl.innerHTML='<div class="sshint"></div>'+SS_BTNS.map(b=>b==='|'?'<span class="sssep"></span>':`<button type="button" data-ss="${b[1]}" title="${b[2]}" aria-label="${b[2]}">${b[0]}</button>`).join('');
+  document.body.appendChild(ssEl);
+  // same trick as the toolbar: never let a tap on this bar take the selection away (iPad)
+  ssEl.addEventListener('pointerdown',ev=>ev.preventDefault()); ssEl.addEventListener('mousedown',ev=>ev.preventDefault());
+  let tAt=0;
+  ssEl.addEventListener('touchstart',ev=>{const b=ev.target.closest('button');ev.preventDefault();if(!b)return;b._tx=ev.touches[0].clientX;b._ty=ev.touches[0].clientY;b.classList.add('press')},{passive:false});
+  ssEl.addEventListener('touchend',ev=>{ssEl.querySelectorAll('.press').forEach(x=>x.classList.remove('press'));const b=ev.target.closest('button');ev.preventDefault();if(!b)return;
+    const t=ev.changedTouches[0];if(Math.abs(t.clientX-(b._tx||0))>12||Math.abs(t.clientY-(b._ty||0))>12)return;tAt=Date.now();ssDo(b.dataset.ss)},{passive:false});
+  ssEl.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;ev.preventDefault();ev.stopPropagation();if(Date.now()-tAt<700)return;ssDo(b.dataset.ss)});
+  const re=()=>{if(ssEd)ssShow(ssEd)};
+  window.addEventListener('scroll',re,true); window.addEventListener('resize',re);
+  if(window.visualViewport){visualViewport.addEventListener('resize',re);visualViewport.addEventListener('scroll',re)}
+  window.addEventListener('hashchange',()=>{ssEl.classList.remove('open');ssEd=null});
+  return ssEl;
+}
+function ssHas(ed){const s=getSelection();return rtSelIn(ed)&&!s.isCollapsed}
+function ssShow(ed){
+  const bar=ssBar();
+  if(!document.body.contains(ed)){if(ssEd===ed){bar.classList.remove('open');ssEd=null}return}
+  const has=ssHas(ed);
+  if(!has&&!ed._selMode){if(ssEd===ed){bar.classList.remove('open');ssEd=null}return}
+  ssEd=ed; bar.classList.add('open');
+  bar.querySelector('.sshint').textContent=has?(ed._selMode?'Tap another word to stretch the selection. Drag the blue handles to fine-tune.':''):'👆 Tap a word to select it. Then tap another word to select everything in between.';
+  bar.querySelector('.sshint').style.display=bar.querySelector('.sshint').textContent?'':'none';
+  ['sscopy','sscut','ssdel','ssbold','sshl','sssay','ssclear','sssent','sspara'].forEach(k=>bar.querySelector(`[data-ss="${k}"]`).style.display=has?'':'none');
+  bar.querySelector('[data-ss="ssdone"]').style.display=ed._selMode?'':'none';
+  // docked at the bottom of the visible screen (above the keyboard), so it never covers the words you want to tap
+  const vv=window.visualViewport, vTop=vv?vv.offsetTop:0, vH=vv?vv.height:innerHeight, vL=vv?vv.offsetLeft:0, vW=vv?vv.width:innerWidth;
+  const bw=bar.offsetWidth, bh=bar.offsetHeight, x=vL+Math.max(8,(vW-bw)/2), y=vTop+vH-bh-Math.max(12,0);
+  bar.style.left=x+'px'; bar.style.top=Math.round(y)+'px';
+}
+function ssMode(ed,on){
+  ed._selMode=on; ed.classList.toggle('selmode',on);
+  const tb=document.querySelector(`.tbar[data-for="${ed.id}"] [data-cmd=selmode]`); if(tb)tb.classList.toggle('on',on);
+  if(on){ed.setAttribute('inputmode','none');ed.blur();toast('Select mode: tap a word 👆')} // no keyboard while you pick words
+  else{ed.removeAttribute('inputmode');const s=getSelection();if(rtSelIn(ed)&&!s.isCollapsed)s.collapseToEnd()}
+  ssShow(ed);
+}
+const SS_W=/[\p{L}\p{N}'’_\-]/u;
+function ssPoint(x,y){
+  if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);return r&&{node:r.startContainer,off:r.startOffset}}
+  if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);return p&&{node:p.offsetNode,off:p.offset}}
+  return null;
+}
+function ssWordAt(ed,x,y){ // the word under the finger, as a Range
+  const p=ssPoint(x,y); if(!p||!p.node||p.node.nodeType!==3||!ed.contains(p.node)) return null;
+  const t=p.node.textContent; let i=p.off;
+  if(!(i<t.length&&SS_W.test(t[i]))){if(i>0&&SS_W.test(t[i-1]))i--;else return null}
+  let a=i,b=i+1; while(a>0&&SS_W.test(t[a-1]))a--; while(b<t.length&&SS_W.test(t[b]))b++;
+  while(b>a&&/['’\-]/.test(t[b-1]))b--; while(a<b&&/['’\-]/.test(t[a]))a++; if(a>=b) return null;
+  const r=document.createRange(); r.setStart(p.node,a); r.setEnd(p.node,b); return r;
+}
+function ssSet(ed,r){try{ed.focus({preventScroll:true})}catch(e){ed.focus()}const s=getSelection();s.removeAllRanges();s.addRange(r);ed._sel=r.cloneRange()}
+function ssTap(ed,x,y){
+  const w=ssWordAt(ed,x,y); if(!w) return;
+  const s=getSelection(), cur=ssHas(ed)?s.getRangeAt(0):null;
+  if(!cur||!ed._ssAnchor||!ed.contains(ed._ssAnchor.startContainer)){ed._ssAnchor=w;ssSet(ed,w);return}
+  const a=ed._ssAnchor;
+  if(w.compareBoundaryPoints(Range.START_TO_START,a)===0&&w.compareBoundaryPoints(Range.END_TO_END,a)===0&&cur.toString()===a.toString()){s.removeAllRanges();ed._ssAnchor=null;return} // tap the same word again = unselect
+  const r=document.createRange();
+  if(w.compareBoundaryPoints(Range.START_TO_START,a)<0){r.setStart(w.startContainer,w.startOffset);r.setEnd(a.endContainer,a.endOffset)}
+  else{r.setStart(a.startContainer,a.startOffset);r.setEnd(w.endContainer,w.endOffset)}
+  ssSet(ed,r);
+}
+function ssTaps(ed){
+  let st=null,tAt=0;
+  ed.addEventListener('touchstart',ev=>{st=ed._selMode&&ev.touches.length===1?{x:ev.touches[0].clientX,y:ev.touches[0].clientY,t:Date.now()}:null},{passive:true});
+  ed.addEventListener('touchend',ev=>{if(!ed._selMode||!st)return;const t=ev.changedTouches[0];
+    if(Math.abs(t.clientX-st.x)>10||Math.abs(t.clientY-st.y)>10||Date.now()-st.t>450)return; // a scroll or a long-press: leave it to the iPad
+    ev.preventDefault();tAt=Date.now();ssTap(ed,t.clientX,t.clientY)},{passive:false});
+  ed.addEventListener('click',ev=>{if(!ed._selMode||Date.now()-tAt<700)return;if(ev.detail>1)return;ev.preventDefault();ssTap(ed,ev.clientX,ev.clientY)});
+}
+const SS_BLK=/^(DIV|P|H1|H2|H3|LI|BLOCKQUOTE|PRE|TD)$/;
+function ssBlock(ed,n){ // the paragraph around a point, as a Range (also for loose text that sits right inside the editor)
+  let b=n;while(b&&b!==ed&&!(b.nodeType===1&&SS_BLK.test(b.nodeName)&&!b.querySelector('div,p,li,h1,h2,h3,blockquote,pre')))b=b.parentNode;
+  const r=document.createRange();
+  if(b&&b!==ed&&ed.contains(b)){r.selectNodeContents(b);return r}
+  let top=n;while(top&&top.parentNode!==ed)top=top.parentNode; if(!top){r.selectNodeContents(ed);return r}
+  const isB=x=>x.nodeType===1&&(SS_BLK.test(x.nodeName)||/^(BR|UL|OL|HR)$/.test(x.nodeName));
+  if(isB(top)){r.selectNodeContents(top);return r}
+  let a=top,z=top;while(a.previousSibling&&!isB(a.previousSibling))a=a.previousSibling;while(z.nextSibling&&!isB(z.nextSibling))z=z.nextSibling;
+  r.setStartBefore(a);r.setEndAfter(z);return r;
+}
+function ssTexts(rg){const out=[];const w=document.createTreeWalker(rg.commonAncestorContainer.nodeType===3?rg.commonAncestorContainer.parentNode:rg.commonAncestorContainer,NodeFilter.SHOW_TEXT);let n,o=0;
+  while((n=w.nextNode())){if(!rg.intersectsNode(n))continue;out.push({n,o});o+=n.textContent.length}return {out,txt:out.map(x=>x.n.textContent).join('')}}
+function ssIdx(T,node,off){for(const x of T.out)if(x.n===node)return x.o+off;
+  // the point is on an element: count the text before it
+  const r=document.createRange();r.setStart(T.out.length?T.out[0].n:node,0);try{r.setEnd(node,off)}catch(e){return 0}return r.toString().length}
+function ssPos(T,i){for(const x of T.out){const L=x.n.textContent.length;if(i<=x.o+L)return [x.n,i-x.o]}const l=T.out[T.out.length-1];return l?[l.n,l.n.textContent.length]:null}
+function ssGrow(ed,kind){
+  const s=getSelection(); let r=rtSelIn(ed)&&s.rangeCount?s.getRangeAt(0):ed._sel; if(!r||!ed.contains(r.commonAncestorContainer)) return;
+  if(kind==='all'){const a=document.createRange();a.selectNodeContents(ed);ssSet(ed,a);ed._ssAnchor=null;return}
+  const b1=ssBlock(ed,r.startContainer), b2=ssBlock(ed,r.endContainer), same=b1.compareBoundaryPoints(Range.START_TO_START,b2)===0, T1=ssTexts(b1), T2=same?T1:ssTexts(b2);
+  let i=ssIdx(T1,r.startContainer,r.startOffset), j=ssIdx(T2,r.endContainer,r.endOffset);
+  if(kind==='sent'){const t1=T1.txt,t2=T2.txt;
+    while(i>0&&!(/\s/.test(t1[i-1])&&/[.!?…]["'”’)]*$/.test(t1.slice(0,i).trimEnd())))i--;
+    while(i<t1.length&&/\s/.test(t1[i]))i++;
+    let k=Math.max(j-1,0); if(same)k=Math.max(k,i);
+    while(k<t2.length&&!/[.!?…]/.test(t2[k]))k++; if(k<t2.length){k++;while(k<t2.length&&/[.!?…"'”’)]/.test(t2[k]))k++} j=k;
+    while(j>0&&/\s/.test(t2[j-1]))j--;
+  }else{i=0;j=T2.txt.replace(/\s+$/,'').length}
+  const a=ssPos(T1,i), z=ssPos(T2,j); if(!a||!z) return;
+  const nr=document.createRange(); nr.setStart(a[0],a[1]); nr.setEnd(z[0],z[1]); ed._ssAnchor=null; ssSet(ed,nr);
+}
+function ssCopyText(t,msg){
+  const ok=()=>toast(msg);
+  if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(ok).catch(()=>{try{document.execCommand('copy');ok()}catch(e){toast('Hold the text and choose Copy.')}});
+  try{document.execCommand('copy');ok()}catch(e){toast('Hold the text and choose Copy.')} return Promise.resolve();
+}
+function ssDelete(ed){const s=getSelection();document.execCommand('delete');
+  try{const n=s.anchorNode,o=s.anchorOffset;if(n&&n.nodeType===3){const t=n.textContent;const sp=c=>c===' '||c==='\u00a0';if(sp(t[o])&&(o===0||sp(t[o-1])||/[.,!?;:]/.test(t[o+1]||'')))document.execCommand('forwardDelete')}}catch(e){}
+  ed._ssAnchor=null;ed.dispatchEvent(new Event('input'))}
+function ssDo(k){
+  const ed=ssEd; if(!ed||!document.body.contains(ed)) return;
+  if(k==='ssdone'){ssMode(ed,false);return}
+  if(k==='ssclear'){getSelection().removeAllRanges();ed._ssAnchor=null;ssShow(ed);return}
+  rtBack(ed);
+  if(k==='sssent')return ssGrow(ed,'sent'); if(k==='sspara')return ssGrow(ed,'para'); if(k==='ssall')return ssGrow(ed,'all');
+  const s=getSelection(), t=ssHas(ed)?s.toString():'';
+  if(k==='sscopy'){if(t)ssCopyText(t,'Copied ✓');return}
+  if(k==='sssay'){if(t)speak(t);return}
+  if(k==='sscut'){if(!t)return;try{document.execCommand('copy')}catch(e){} if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(()=>{});
+    ssDelete(ed);toast('Cut ✓ Tap 📥 Paste to put it somewhere else.');return}
+  if(k==='ssdel'){if(!t)return;ssDelete(ed);return}
+  if(k==='sspaste'){if(!(navigator.clipboard&&navigator.clipboard.readText)){toast('Hold in the text and choose Paste.');return}
+    navigator.clipboard.readText().then(x=>{if(!x){toast('Nothing to paste yet.');return}rtBack(ed);if(!rtSelIn(ed)){caretEnd(ed)}document.execCommand('insertText',false,x);ed._ssAnchor=null;ed.dispatchEvent(new Event('input'))}).catch(()=>toast('Hold in the text and choose Paste.'));return}
+  if(k==='ssbold'){rtExec(ed,'bold');return}
+  if(k==='sshl'){rtExec(ed,'hl');return}
 }
 
 
@@ -2424,7 +2572,7 @@ window.addEventListener('hashchange',route);
 let rzT,rzW=heroWeeks();window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const w=heroWeeks();if(w!==rzW&&/^#\/goal\/[^/]+$/.test(location.hash)){rzW=w;const y=window.scrollY;route();window.scrollTo(0,y)}rzW=w},250)});
 route();
 if(S&&S.gd&&S.gd.clientId&&navigator.onLine)loadGis().catch(()=>{});
-const APP_VERSION='26';
+const APP_VERSION='27';
 let swReg=null;
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
   const hadCtrl=!!navigator.serviceWorker.controller;
