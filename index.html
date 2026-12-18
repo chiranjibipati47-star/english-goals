@@ -854,6 +854,7 @@ html.dark .ex-chip{background:#2a2a2a;color:#f0e9dc}html.dark .ex-chip.on{backgr
 html.dark .ex-dots i{background:#333}html.dark .ex-dots i.k{background:#f0e9dc}html.dark .ex-dots i.on{background:var(--primary)}
 html.dark .ex-split .bar{background:#2a2a2a}html.dark .ex-split .bar i.k{background:#f0e9dc}
 html.dark .ex-t,html.dark .ex-rev,html.dark .ex-mrow{border-color:#2c2c2c}
+@media(max-width:699px){.gs-chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:none}.gs-chips .ex-chip{flex:none}}
 button.ex-t{width:100%;background:none;border:none;border-top:1px solid var(--border);font:inherit;font-size:15px;color:inherit;text-align:left;cursor:pointer;padding:7px 0}
 textarea.ex-in{resize:vertical;display:block}
 .ex-rev .tx b{font-weight:600}
@@ -2855,7 +2856,7 @@ function route(){
     case 'myvideos': vidPlaying=null; return viewMyVideos();
     case 'stats': return viewStats();
     case 'dash': return viewDash();
-    case 'exam': return h[1]==='day'?viewExamDay(h[2]):h[1]==='set'?viewExamSet():viewExam();
+    case 'exam': return h[1]==='day'?viewExamDay(h[2]):h[1]==='set'?viewExamSet():h[1]==='cards'?(h[2]==='list'?viewGsList():viewGsCards()):viewExam();
     case 'pin': return startPinSetup();
     default: return viewHome();
   }
@@ -3467,6 +3468,7 @@ function viewExam(){
    <section class="ghero"><div class="ex-cd"><div><div class="lbl">Days to Mains</div><div class="big">${dt>=0?dt:0}<small>${dt>0?(dt===1?'day':'days')+' · '+MONL[parse(x.mains).getMonth()]+' '+parse(x.mains).getFullYear():dt===0?'Mains is today. Good luck!':'Mains date has passed · change it in ⚙'}</small></div></div>
      <div class="ex-stage"><span>Prelims</span><span class="on">Mains ★</span><span>Skill test</span></div></div>${exHeat()}</section>
    <div class="gstats">${tiles}</div>
+   ${gsHomeCard()}
    ${form}
    <h3>Revise today</h3>${revH}
    <h3>Where my time goes · last 30 days</h3>${splitH}
@@ -3528,6 +3530,131 @@ const EXACTS={
     save();toast('Saved ✓');go('#/exam')}
 };
 Object.assign(ACTS,EXACTS);
+/* ===== OSSC GS flashcards (#/exam/cards) ===== */
+const GS_TOPICS=EX_PAPERS.find(p=>p.k==='m2').t;
+let GSD=null,gsLoading=null,gsErr='',gsSess=null,gsTopic='',gsQ='',gsAddOpen=false;
+function gsLoad(){
+  if(GSD||gsLoading)return gsLoading;
+  gsLoading=fetch('gs-cards.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(d=>{GSD=Array.isArray(d.cards)?d.cards:[];gsErr=''}).catch(()=>{GSD=null;gsErr='The card file did not load. Open the app online once, then it works offline too.'})
+    .finally(()=>{gsLoading=null;if(/^#\/exam\/cards/.test(location.hash)||location.hash==='#/exam'){const y=window.scrollY;route();window.scrollTo(0,y)}});
+  return gsLoading}
+const gsC=()=>{const x=exD();if(!x.cards||typeof x.cards!=='object')x.cards={};return x.cards};
+const gsSet=()=>{const x=exD();x.cardSet=Object.assign({perDay:20},x.cardSet||{});return x.cardSet};
+const gsMine=()=>{const x=exD();if(!Array.isArray(x.myCards))x.myCards=[];return x.myCards};
+function gsAll(){return [...(GSD||[]),...gsMine().map(c=>Object.assign({s:'My cards',mine:1},c))].filter(c=>c&&c.id&&c.q)}
+const gsIn=c=>!gsTopic||c.t===gsTopic;
+const gsLimit=()=>{const s=gsSet();return s.perDay+(s.extra&&s.extra.d===today()?s.extra.n:0)};
+const gsNewToday=()=>{const t=today();return Object.values(gsC()).filter(c=>c.first===t).length};
+function gsDue(){const t=dayNum(today()),C=gsC();return gsAll().filter(c=>{const st=C[c.id];return st&&st.due<=t&&gsIn(c)})}
+function gsNew(){const C=gsC();return gsAll().filter(c=>!C[c.id]&&gsIn(c))}
+function gsStart(){const left=Math.max(0,gsLimit()-gsNewToday());gsSess={queue:[...gsDue().map(c=>c.id),...gsNew().slice(0,left).map(c=>c.id)],flip:false,done:0,cnt:0,t0:0,secs:0,topics:{}}}
+function gsTopicStats(){const C=gsC(),t=dayNum(today()),o={};GS_TOPICS.forEach(n=>o[n]={n:0,seen:0,strong:0,due:0});
+  gsAll().forEach(c=>{const s=o[c.t]||(o[c.t]={n:0,seen:0,strong:0,due:0}),st=C[c.id];s.n++;if(st){s.seen++;if(st.ivl>=21)s.strong++;if(st.due<=t)s.due++}});return o}
+function gsLogBox(){
+  const mins=Math.max(1,Math.round(gsSess.secs/60)),top=Object.entries(gsSess.topics).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  if(!gsSess.cnt)return gsSess.logged?`<p class="small">✓ Added to today's study log.</p>`:'';
+  return `<div class="row"><button class="btn hl" data-act="gsLog">Add ${exH(mins)} to today's study log</button></div><p class="small">${gsSess.cnt} cards · ${esc(top.slice(0,3).join(', '))}</p>`}
+function viewGsCards(){
+  if(!GSD&&!gsErr){gsLoad();return render(`<button class="back" data-go="#/exam">← ${esc(exD().name)}</button><h1>GS flashcards</h1><p class="sub">Loading cards…</p>`)}
+  if(!gsSess)gsStart();
+  const all=gsAll(),C=gsC(),ts=gsTopicStats(),due=gsDue().length,newLeft=Math.max(0,Math.min(gsNew().length,gsLimit()-gsNewToday()));
+  const pool=all.filter(gsIn),seen=pool.filter(c=>C[c.id]).length,strong=pool.filter(c=>C[c.id]&&C[c.id].ivl>=21).length;
+  const chips=`<div class="ex-chips gs-chips" style="margin:6px 0 4px"><button class="ex-chip${gsTopic?'':' on'}" data-act="gsTopic" data-v="">All topics</button>${Object.keys(ts).filter(n=>ts[n].n).map(n=>`<button class="ex-chip${gsTopic===n?' pri on':''}" data-act="gsTopic" data-v="${esc(n)}">${esc(n)} <b>${ts[n].due?'· '+ts[n].due:''}</b></button>`).join('')}</div>`;
+  let card='';
+  if(!all.length){card=`<div class="fc" style="align-items:center;justify-content:center;text-align:center"><div class="q">No cards yet.</div><p class="small">Send your GS notes as PDFs and they will turn into cards here.</p></div>`}
+  else if(gsSess.queue.length){
+    const id=gsSess.queue[0],c=all.find(x=>x.id===id);
+    if(!c){gsSess.queue.shift();return viewGsCards()}
+    const st=C[id],pv=[0,1,2,3].map(g=>ivlText(nextIvl(st,g).ivl));
+    card=`<div class="fc">
+      <span class="sec">${esc(c.t)}${c.s?' · '+esc(c.s):''}</span>
+      <span class="tag">${st?'Review':'New card'}</span>
+      <div class="q">${esc(c.q)}</div>
+      ${gsSess.flip?`<hr class="pencil" style="width:100%"><div class="ans" style="font-size:24px">${esc(c.a)}</div>${c.n?`<div class="ex" style="font-size:17px">${esc(c.n)}</div>`:''}
+        <div class="row" style="margin-top:0"><button class="btn" data-act="gsSpeak" data-t="${esc(c.q+'. '+c.a)}">🔊 Read aloud</button></div>`
+       :`<p class="small" style="margin:0">Say the answer out loud or in your head, then tap Show.</p>`}
+    </div>
+    ${gsSess.flip?`<p class="small" style="margin-top:12px">Did you know it?</p><div class="grade">
+      <button class="btn again" data-act="gsGrade" data-g="0">Forgot<small>${pv[0]}</small></button>
+      <button class="btn" data-act="gsGrade" data-g="1">Hard<small>${pv[1]}</small></button>
+      <button class="btn good" data-act="gsGrade" data-g="2">Good<small>${pv[2]}</small></button>
+      <button class="btn" data-act="gsGrade" data-g="3">Easy<small>${pv[3]}</small></button></div>`
+    :`<div class="row"><button class="btn big hl wide" data-act="gsFlip">Show the answer</button></div>`}
+    <p class="small">${gsSess.queue.length} left in this session.</p>${gsLogBox()}`;
+  } else {
+    const more=gsNew().length;
+    card=`<div class="fc" style="align-items:center;justify-content:center;text-align:center"><div class="q">${gsSess.done?'All done for today! 🎉':'Nothing to revise right now.'}</div>
+      <p class="small">${more?'New cards come back tomorrow. A few minutes every day beats a long session once a week.':'You have started every card'+(gsTopic?' in this topic':'')+'. Keep revising the ones that come back.'}</p>
+      ${more?`<div class="row"><button class="btn" data-act="gsMore">+ Learn 10 more new cards today</button></div>`:''}${gsLogBox()}</div>`;
+  }
+  const prog=Object.keys(ts).filter(n=>ts[n].n).map(n=>{const s=ts[n];return `<div class="r"><span>${esc(n)}</span><div class="bar"><i style="width:${Math.round(s.seen/s.n*100)}%"></i></div><span class="v">${s.seen}/${s.n}</span></div>`}).join('');
+  const topicOpts=GS_TOPICS.map(n=>`<option ${n===(gsTopic||GS_TOPICS[0])?'selected':''}>${esc(n)}</option>`).join('');
+  render(`<div class="gtop"><button class="gico" data-go="#/exam" aria-label="Back to exam diary" title="Back">←</button>
+    <div class="gttl"><h1>GS flashcards</h1><p class="sub">Mains II · General Studies · daily revision</p></div>
+    <button class="gico" data-go="#/exam/cards/list" aria-label="See all cards" title="All cards">☰</button></div>
+   <div class="tiles t3">${tile(due,'to revise today')}${tile(newLeft,'new today')}${tile(seen+'/'+pool.length,'cards started')}</div>
+   ${chips}
+   ${card}
+   <h3>My progress</h3>
+   <div class="pbar"><i style="width:${pool.length?seen/pool.length*100:0}%"></i></div>
+   <p class="small">${seen} of ${pool.length} started${gsTopic?' in '+esc(gsTopic):''} · ${strong} strong (remembered for 3+ weeks)</p>
+   ${prog?`<div class="ex-card ex-split">${prog}</div>`:''}
+   <label class="f" for="gsPerDay">New cards each day</label>
+   <select id="gsPerDay" style="max-width:200px">${[10,20,30,50].map(n=>`<option value="${n}" ${gsSet().perDay===n?'selected':''}>${n} a day</option>`).join('')}</select>
+   <details class="ex-card" ${gsAddOpen?'open':''} id="gsAdd"><summary style="cursor:pointer;font-weight:700">+ Add my own card</summary>
+    <label class="f" for="gs_t">Topic</label><select id="gs_t">${topicOpts}</select>
+    <label class="f" for="gs_q">Question</label><textarea class="ex-in" id="gs_q" rows="2" placeholder="e.g. Who wrote the Odia novel 'Chha Mana Atha Guntha'?"></textarea>
+    <label class="f" for="gs_a">Answer</label><textarea class="ex-in" id="gs_a" rows="2" placeholder="e.g. Fakir Mohan Senapati"></textarea>
+    <div class="row"><button class="btn hl" data-act="gsAddSave">Save card</button></div></details>
+   <p class="small" style="margin-top:14px">Forgot = comes back today · Hard, Good, Easy = comes back after longer and longer gaps. ${all.length} cards in total.</p>`);
+  $('#gsPerDay').addEventListener('change',ev=>{gsSet().perDay=Number(ev.target.value);save();gsSess=null;viewGsCards()});
+  const ad=$('#gsAdd');if(ad)ad.addEventListener('toggle',()=>{gsAddOpen=ad.open});
+}
+function viewGsList(){
+  if(!GSD&&!gsErr){gsLoad();return render(`<button class="back" data-go="#/exam/cards">← GS flashcards</button><h1>All cards</h1><p class="sub">Loading cards…</p>`)}
+  const C=gsC(),q=gsQ.trim().toLowerCase();
+  const list=gsAll().filter(c=>gsIn(c)&&(!q||(c.q+' '+c.a+' '+(c.n||'')+' '+(c.s||'')).toLowerCase().includes(q)));
+  const shown=list.slice(0,200);
+  const chips=`<div class="ex-chips gs-chips" style="margin:10px 0"><button class="ex-chip${gsTopic?'':' on'}" data-act="gsTopicL" data-v="">All topics</button>${GS_TOPICS.filter(n=>gsAll().some(c=>c.t===n)).map(n=>`<button class="ex-chip${gsTopic===n?' pri on':''}" data-act="gsTopicL" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
+  render(`<button class="back" data-go="#/exam/cards">← GS flashcards</button><h1>All cards</h1>
+   <p class="sub">${list.length} card${list.length===1?'':'s'}${gsTopic?' in '+esc(gsTopic):''}. ○ not started · ◐ learning · ★ strong</p>
+   <input type="text" id="gsSearch" enterkeyhint="search" style="width:100%" placeholder="Search questions and answers" value="${esc(gsQ)}">
+   ${chips}
+   <ul class="phl">${shown.map(c=>{const st=C[c.id];return `<li><span class="st">${!st?'○':st.ivl>=21?'★':'◐'}</span><span style="flex:1"><b>${esc(c.q)}</b><small>${esc(c.a)}${c.n?' · '+esc(c.n):''}</small><small>${esc(c.t)}${c.s?' · '+esc(c.s):''}${st?' · next: '+esc(st.due<=dayNum(today())?'today':fmtShort(dkey(new Date(st.due*864e5))).slice(4)):''}</small></span>${c.mine?`<button class="ex-chip" data-act="gsDel" data-id="${esc(c.id)}" aria-label="Delete my card">✕</button>`:''}</li>`}).join('')}</ul>
+   ${list.length>shown.length?`<p class="small">Showing the first 200. Search or pick a topic to find others.</p>`:''}`);
+  const s=$('#gsSearch');let tt;s.addEventListener('input',()=>{clearTimeout(tt);tt=setTimeout(()=>{gsQ=s.value;viewGsList();const n=$('#gsSearch');n.focus();n.setSelectionRange(n.value.length,n.value.length)},300)});
+}
+function gsHomeCard(){
+  if(!GSD){gsLoad();return ''}
+  const all=gsAll();if(!all.length)return '';
+  const keep=gsTopic;gsTopic='';const due=gsDue().length,nw=Math.max(0,Math.min(gsNew().length,gsLimit()-gsNewToday()));gsTopic=keep;
+  return `<div class="ex-card" style="display:flex;align-items:center;gap:14px;cursor:pointer" data-go="#/exam/cards"><span style="font-size:30px" aria-hidden="true">🧠</span>
+   <div style="flex:1"><b style="font-family:'Head',Arial,sans-serif;font-size:18px">GS flashcards</b><div class="small" style="margin:2px 0 0">${due||nw?`${due} to revise · ${nw} new today`:'✓ Done for today'} · ${all.length} cards</div></div>
+   <button class="gci" data-go="#/exam/cards" style="flex:none;min-height:46px;padding:8px 20px">${due||nw?'Start':'Open'}</button></div>`}
+const GSACTS={
+  gsFlip(){if(!gsSess.t0)gsSess.t0=Date.now();gsSess.flip=true;viewGsCards()},
+  gsGrade(el){
+    if(!gsSess||!gsSess.queue.length)return;const g=Number(el.dataset.g),id=gsSess.queue[0],C=gsC(),c=gsAll().find(x=>x.id===id);
+    const now=Date.now();if(gsSess.t0)gsSess.secs+=Math.min(120,(now-gsSess.t0)/1000);gsSess.t0=now;
+    const st=C[id]||{reps:0,ease:2.5,ivl:0,lapses:0,first:today()},r=nextIvl(st,g);st.ease=r.ease;st.ivl=r.ivl;st.last=today();
+    if(g===0){st.lapses=(st.lapses||0)+(st.reps?1:0);st.reps=0;st.due=dayNum(today());gsSess.queue.splice(0,1);gsSess.queue.splice(Math.min(3,gsSess.queue.length),0,id)}
+    else{st.reps=(st.reps||0)+1;st.due=dayNum(today())+r.ivl;gsSess.queue.shift();gsSess.done++;gsSess.cnt++;if(c)gsSess.topics[c.t]=(gsSess.topics[c.t]||0)+1}
+    C[id]=st;save();gsSess.flip=false;viewGsCards()},
+  gsSpeak(el){if(!window.speechSynthesis){toast("Your browser cannot read aloud.");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(el.dataset.t);u.lang='en-IN';u.rate=.9;try{speechSynthesis.speak(u)}catch(e){toast('Your browser cannot read aloud.')}},
+  gsTopic(el){gsTopic=el.dataset.v;const keep=gsSess;gsStart();if(keep){gsSess.done=keep.done;gsSess.cnt=keep.cnt;gsSess.secs=keep.secs;gsSess.topics=keep.topics;gsSess.logged=keep.logged}const y=window.scrollY;viewGsCards();window.scrollTo(0,y)},
+  gsTopicL(el){gsTopic=el.dataset.v;gsSess=null;viewGsList()},
+  gsMore(){const s=gsSet(),t=today();s.extra={d:t,n:(s.extra&&s.extra.d===t?s.extra.n:0)+10};save();const keep=gsSess;gsStart();if(keep){gsSess.done=keep.done;gsSess.cnt=keep.cnt;gsSess.secs=keep.secs;gsSess.topics=keep.topics;gsSess.logged=keep.logged}viewGsCards()},
+  gsLog(){if(!gsSess||!gsSess.cnt)return;const x=exD(),t=today(),mins=Math.max(1,Math.round(gsSess.secs/60));
+    const top=Object.entries(gsSess.topics).sort((a,b)=>b[1]-a[1]);
+    const s={id:'s'+Date.now().toString(36),paper:'m2',topic:top.length===1&&GS_TOPICS.includes(top[0][0])?top[0][0]:'',mins,what:'Flashcards: '+gsSess.cnt+' cards ('+top.map(z=>z[0]+' '+z[1]).join(', ')+')',miss:'',at:Date.now()};
+    (x.log[t]=Array.isArray(x.log[t])?x.log[t]:[]).push(s);gsSess.logged=true;gsSess.cnt=0;gsSess.secs=0;gsSess.topics={};save();toast('Saved ✓ '+exH(exMins(t))+' today');const y=window.scrollY;viewGsCards();window.scrollTo(0,y)},
+  gsAddSave(){const q=$('#gs_q').value.trim(),a=$('#gs_a').value.trim(),t=$('#gs_t').value;
+    if(!q||!a){toast('Write a question and an answer.');return}
+    gsMine().push({id:'my-'+Date.now().toString(36),t,q,a});save();toast('Card saved ✓ It comes as a new card.');gsAddOpen=true;const keep=gsSess;gsStart();if(keep){gsSess.done=keep.done;gsSess.cnt=keep.cnt;gsSess.secs=keep.secs;gsSess.topics=keep.topics;gsSess.logged=keep.logged}const y=window.scrollY;viewGsCards();window.scrollTo(0,y)},
+  gsDel(el){const id=el.dataset.id;if(!confirm('Delete this card?'))return;const x=exD();x.myCards=gsMine().filter(c=>c.id!==id);delete gsC()[id];save();gsSess=null;const y=window.scrollY;viewGsList();window.scrollTo(0,y)}
+};
+Object.assign(ACTS,GSACTS);
 
 
 document.addEventListener('click',ev=>{
@@ -3548,7 +3675,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Da
 window.addEventListener('hashchange',route);
 let rzT,rzW=heroWeeks();window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const w=heroWeeks();if(w!==rzW&&/^#\/goal\/[^/]+$/.test(location.hash)){rzW=w;const y=window.scrollY;route();window.scrollTo(0,y)}rzW=w},250)});
 bootStore().catch(()=>{}).then(()=>{route();if(S&&S.gd&&S.gd.clientId&&navigator.onLine)loadGis().catch(()=>{})});
-const APP_VERSION='32';
+const APP_VERSION='33';
 let swReg=null;
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
   const hadCtrl=!!navigator.serviceWorker.controller;
