@@ -796,6 +796,68 @@ html.dark .bkdots i.d{background:#f0e9dc}
 .safer{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border-radius:12px;padding:8px 10px 8px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .safer .btn{padding:6px 12px;font-size:14px}
 #stinfo p{margin:4px 0}
+/* ===== OSSC CGL exam diary ===== */
+.ex-cd{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.ex-cd .big{font-family:'Head',Arial,sans-serif;font-weight:700;font-size:64px;letter-spacing:-2.5px;line-height:.9;color:#fff}
+.ex-cd .big small{font-size:18px;letter-spacing:0;margin-left:6px;color:rgba(240,233,220,.8);font-weight:600}
+.ex-cd .lbl{font-size:13px;font-weight:700;color:rgba(240,233,220,.6);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.ex-stage{display:flex;gap:6px;flex-wrap:wrap}
+.ex-stage span{background:rgba(240,233,220,.12);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;color:#f0e9dc}
+.ex-stage span.on{background:var(--primary);color:#fff;box-shadow:0 0 10px rgba(235,63,30,.6)}
+.ghgrid .px.l1{background:#7a2a18}.ghgrid .px.l2{background:#b8391d}
+.ex-leg{display:flex;align-items:center;gap:5px;justify-content:flex-end;font-size:12px;color:rgba(240,233,220,.6);margin-top:8px}
+.ex-leg i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.ex-card{background:var(--surface);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 22px rgba(0,0,0,.07)}
+.ex-card h2{margin:0 0 4px}
+.ex-lab{font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.ex-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ex-chip{border:none;background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;font-weight:600}
+.ex-chip.on{background:#111;color:#f0e9dc}
+.ex-chip.pri.on{background:var(--primary);color:#fff}
+.ex-chip b{font-weight:700}
+.ex-two{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.ex-two{grid-template-columns:1fr 1fr}}
+.ex-in{width:100%;background:#fff;border:1px solid #cfc7b8;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;min-height:72px;color:#111}
+.ex-time{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ex-time .ex-chip{min-width:62px;text-align:center}
+.ex-split .r{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+.ex-split .bar{height:14px;background:var(--chip);border-radius:999px;overflow:hidden}
+.ex-split .bar i{display:block;height:100%;border-radius:999px;background:var(--primary)}
+.ex-split .bar i.k{background:#111}.ex-split .bar i.g{background:#a39b8c}
+.ex-split .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.ex-syl{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.ex-syl{grid-template-columns:1fr 1fr 1fr}}
+.ex-paper{background:var(--surface);border-radius:18px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.06)}
+.ex-paper .ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ex-paper .ph b{font-family:'Head',Arial,sans-serif;font-size:17px}
+.ex-paper .ph span{font-family:'Head',Arial,sans-serif;font-weight:700;color:var(--primary);font-size:22px}
+.ex-paper .ps{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.ex-t{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--border);font-size:15px}
+.ex-t .n{flex:1}
+.ex-dots{display:flex;gap:4px}
+.ex-dots i{width:12px;height:12px;border-radius:50%;background:var(--chip);display:block}
+.ex-dots i.on{background:var(--primary)}
+.ex-dots i.k{background:#111}
+.ex-rev{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--border)}
+.ex-rev:first-of-type{border-top:none}
+.ex-rev .tag{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:#fcdcd2;color:#b8300f;white-space:nowrap}
+.ex-rev .tx{flex:1;min-width:0}.ex-rev .tx small{display:block;color:var(--muted);font-size:13px}
+.ex-rev .ex-chip{padding:6px 12px;font-size:14px}
+.ex-note{font-size:13px;color:var(--muted);margin-top:8px}
+.ex-mock{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.ex-mock{grid-template-columns:1.3fr 1fr}}
+.ex-mrow{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--border);font-size:15px}
+.ex-mrow:first-child{border-top:none}.ex-mrow b{font-variant-numeric:tabular-nums}
+html.dark .ex-card,html.dark .ex-paper{background:#1a1a1a;box-shadow:0 1px 0 rgba(255,255,255,.04),0 6px 18px rgba(0,0,0,.4)}
+html.dark .ex-in{background:#111;color:#f0e9dc;border-color:#333}
+html.dark .ex-chip{background:#2a2a2a;color:#f0e9dc}html.dark .ex-chip.on{background:#f0e9dc;color:#111}html.dark .ex-chip.pri.on{background:var(--primary);color:#fff}
+html.dark .ex-dots i{background:#333}html.dark .ex-dots i.k{background:#f0e9dc}html.dark .ex-dots i.on{background:var(--primary)}
+html.dark .ex-split .bar{background:#2a2a2a}html.dark .ex-split .bar i.k{background:#f0e9dc}
+html.dark .ex-t,html.dark .ex-rev,html.dark .ex-mrow{border-color:#2c2c2c}
+button.ex-t{width:100%;background:none;border:none;border-top:1px solid var(--border);font:inherit;font-size:15px;color:inherit;text-align:left;cursor:pointer;padding:7px 0}
+textarea.ex-in{resize:vertical;display:block}
+.ex-rev .tx b{font-weight:600}
+
 </style>
 <script>(function(){var t='auto';try{t=localStorage.getItem('eg_theme')||'auto'}catch(e){}var d=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');})()</script>
 </head>
@@ -1141,6 +1203,7 @@ function homeTools(doneN){
   const items=[['#/dash','🎯','My progress','',1],['#/stats','📈','All goals stats',''],['#/speak','🎤','Daily speaking',spoke?'✓':''],['#/cards','🧠','Phrase cards',cardsN?cardsN+' due':''],['#/write','✍️','Daily writing',wrote?'✓':''],['#/notes','📒','My notes',S.notes&&S.notes.length?String(S.notes.length):''],['#/plan','📝','Plan next video',''],['#/myvideos','🎬','My videos',S.videos&&S.videos.length?String(S.videos.length):'']];
   if(S.goals.some(g=>g.kind==='review'))items.push(['#/videos','📊','Video scores','']);
   items.push(['#/books','📚','My books',safe(bkHomeBadge)]);
+  items.push(['#/exam','🎓','OSSC CGL',safe(()=>{const d=exDaysTo();return d>=0?d+' d':''})]);
   const pct=N?doneN/N:0, R=17, C=2*Math.PI*R;
   const peek=items.slice(0,5).map(x=>`<i>${x[1]}</i>`).join('');
   const alert=cardsN?`<span class="tl-dot">${cardsN}</span>`:'';
@@ -2792,6 +2855,7 @@ function route(){
     case 'myvideos': vidPlaying=null; return viewMyVideos();
     case 'stats': return viewStats();
     case 'dash': return viewDash();
+    case 'exam': return h[1]==='day'?viewExamDay(h[2]):h[1]==='set'?viewExamSet():viewExam();
     case 'pin': return startPinSetup();
     default: return viewHome();
   }
@@ -3279,6 +3343,192 @@ const BACTS={
 };
 function bkCopyFallback(){const d=$('.bkdet');if(d)d.open=true;const t=$('#bk_scr');if(t){t.focus();t.select();try{document.execCommand('copy');toast('✓ Copied. Now open script.new and paste.')}catch(e){toast('Select the text in the box and copy it.')}}}
 Object.assign(ACTS,BACTS);
+/* ===== OSSC CGL exam diary (#/exam) ===== */
+const EX_PAPERS=[
+ {k:'m1e',n:'Mains I · English',main:1,t:['Reading comprehension','Vocabulary & synonyms','Grammar & error spotting','Direct & indirect speech','Voice & sentence change','Précis & paragraph']},
+ {k:'m1o',n:'Mains I · Odia',main:1,t:['Odia grammar','Sandhi','Samasa','Translation (English to Odia)','Letter & essay writing','Unseen passage']},
+ {k:'m2',n:'Mains II · General Studies',sn:'Mains II · GS',main:1,sub:'Class 12 level',t:['Indian Constitution','Indian Economy','Odisha History','Odisha Economy','Geography (India & Odisha)','Indian History','Environment & climate change','Art & culture of Odisha','Science basics','Current affairs']},
+ {k:'pre',n:'Prelims',main:0,t:['Arithmetic','Data interpretation','Reasoning','Computer & internet','Odisha GK','Current events']},
+ {k:'ca',n:'Current affairs',main:0,t:['Odisha news','India news','World news','Government schemes']},
+ {k:'mock',n:'Mock test',main:0,t:['Full Mains mock','Paper I mock','Paper II mock','Prelims mock']}
+];
+const EX_SUB={m1e:'Comprehension, vocabulary, grammar, narration',m1o:'Grammar, sandhi, samasa, writing',m2:'Class 12 level'};
+const EX_MAX={'Full Mains mock':200,'Paper I mock':100,'Paper II mock':100,'Prelims mock':150};
+const EX_REV=[1,3,7,21];
+const exPaper=k=>EX_PAPERS.find(p=>p.k===k);
+const exIsMain=s=>!!((exPaper(s.paper)||{}).main||(s.paper==='mock'&&/^(Full Mains|Paper I|Paper II) mock$/.test(s.topic||'')));
+const exPN=k=>{const p=exPaper(k);return p?(p.sn||p.n):k};
+function exD(){
+  if(!S.exam||typeof S.exam!=='object')S.exam={};const x=S.exam;
+  if(!x.name)x.name='OSSC CGL 2027';if(!x.mains)x.mains='2027-07-01';
+  if(x.weekH==null)x.weekH=21;if(x.target==null)x.target=130;if(x.mainsPct==null)x.mainsPct=70;
+  if(!x.log||typeof x.log!=='object')x.log={};if(!x.topics||typeof x.topics!=='object')x.topics={};if(!Array.isArray(x.revs))x.revs=[];
+  if(!x.draft||typeof x.draft!=='object')x.draft={paper:'m2',topic:'',mins:0,what:'',miss:'',score:'',max:''};
+  return x}
+const exDay=k=>{const a=exD().log[k];return Array.isArray(a)?a:[]};
+const exMins=k=>exDay(k).reduce((a,s)=>a+(Number(s.mins)||0),0);
+const exH=m=>{m=Math.round(m);if(m<60)return m+' m';const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+r+' m':'')};
+const exHd=m=>{const h=Math.round(m/6)/10;return String(h)};
+const exLvl=key=>Math.max(0,Math.min(3,Number(exD().topics[key])||0));
+const exDaysTo=()=>{const x=exD();return Math.round((parse(x.mains)-parse(today()))/864e5)};
+let exHeatOff=0,exShowAll=false,exTimerT=null;
+function exStats(){
+  const x=exD(),t=today(),keys=Object.keys(x.log).filter(k=>exMins(k)>0).sort();
+  let cur=0,d=parse(t);if(!exMins(t))d=addDays(d,-1);while(exMins(dkey(d))>0){cur++;d=addDays(d,-1)}
+  let best=0,run=0,prev=null;keys.forEach(k=>{run=(prev&&dkey(addDays(parse(prev),1))===k)?run+1:1;best=Math.max(best,run);prev=k});
+  const now=parse(t),mon=addDays(now,-((now.getDay()+6)%7));let wk=0;for(let i=0;i<7;i++)wk+=exMins(dkey(addDays(mon,i)));
+  let lv=0,n=0,rev=0;EX_PAPERS.filter(p=>p.main).forEach(p=>p.t.forEach(tp=>{const l=exLvl(p.k+'|'+tp);lv+=l;n++;if(l>=2)rev++}));
+  const mocks=[];keys.slice().forEach(k=>exDay(k).forEach(s=>{if(s.paper==='mock'&&s.score!==''&&s.score!=null)mocks.push(Object.assign({k},s))}));
+  return {keys,cur,best,wk,syl:n?Math.round(lv/(n*3)*100):0,rev,n,mocks}}
+function exHeat(){
+  const t=today(),now=parse(t),W=heroWeeks(),x=exD();
+  const end=addDays(now,6-now.getDay()-exHeatOff*W*7),start=addDays(end,-(W*7)+1);
+  const firstK=[dkey(new Date(S.created||Date.now())),...Object.keys(x.log)].sort()[0];
+  const canBack=dkey(start)>firstK,canFwd=exHeatOff>0;
+  let c='';['S','M','T','W','T','F','S'].forEach(l=>c+=`<span class="hl">${l}</span>`);
+  for(let w=0;w<W;w++)for(let i=0;i<7;i++){const d=addDays(start,w*7+i),k=dkey(d),m=exMins(k);let cls='px';
+    if(k>t)cls+=' fut';else if(m>0)cls+=m>=180?' on':m>=90?' l2':' l1';if(k===t)cls+=' now';
+    const tip=fmtShort(k)+(m?' – '+exH(m):'');
+    c+=cls.includes('fut')?`<i class="${cls}"></i>`:`<button class="${cls}" data-go="#/exam/day/${k}" title="${esc(tip)}" aria-label="${esc(tip)}"></button>`}
+  const fmtL=d=>MON[d.getMonth()]+' '+d.getDate();const se=end>now?now:end;
+  return `<div class="ghgrid" style="grid-template-columns:14px repeat(${W},1fr)">${c}</div>
+   <div class="ex-leg">Less <i style="background:rgba(240,233,220,.09)"></i><i style="background:#7a2a18"></i><i style="background:#b8391d"></i><i style="background:#EB3F1E"></i> 3 h+</div>
+   <div class="ghnav"><button class="ghb" data-act="exHeat" data-d="1" ${canBack?'':'disabled'} aria-label="Earlier">‹</button><span>Study hours per day · ${fmtL(start)} – ${fmtL(se)}</span><button class="ghb" data-act="exHeat" data-d="-1" ${canFwd?'':'disabled'} aria-label="Later">›</button></div>`}
+function exMockChart(ms,target){
+  const full=ms.filter(m=>m.topic==='Full Mains mock');
+  if(full.length<2)return `<p class="empty">${full.length?'Add one more full Mains mock':'Log a "Full Mains mock" under Mock test'} to draw this line.</p>`;
+  const vals=full.map(m=>Math.round((Number(m.score)||0)/(Number(m.max)||200)*200)),labs=full.map(m=>{const d=parse(m.k);return d.getDate()+' '+MON[d.getMonth()]});
+  const W=320,H=150,L=28,B=18,T=14,R=10,max=200,xs=i=>L+10+i*(W-L-R-10)/(vals.length-1),ys=v=>H-B-(Math.min(v,max)/max)*(H-B-T);
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mains mock scores"><path class="ink" d="M${L} ${T} L${L} ${H-B} L${W} ${H-B}" style="stroke-width:1.6"/><text x="${L-4}" y="${T+8}" text-anchor="end">200</text><text x="${L-4}" y="${H-B}" text-anchor="end">0</text>`;
+  if(target>0&&target<=200){const ty=ys(target);s+=`<line x1="${L}" x2="${W}" y1="${ty}" y2="${ty}" stroke="#888" stroke-dasharray="4 4"/><text x="${L+6}" y="${ty-4}" text-anchor="start">target ${target}</text>`}
+  s+=`<polyline class="ink" style="stroke:#EB3F1E" points="${vals.map((v,i)=>xs(i)+','+ys(v)).join(' ')}"/>`;
+  const step=Math.ceil(vals.length/5);
+  vals.forEach((v,i)=>{s+=`<circle cx="${xs(i)}" cy="${ys(v)}" r="3.6" fill="#EB3F1E"/><text x="${xs(i)}" y="${ys(v)-7}" text-anchor="middle">${v}</text>`;if(i%step===0||i===vals.length-1)s+=`<text x="${xs(i)}" y="${H-3}" text-anchor="middle">${esc(labs[i])}</text>`});
+  return s+'</svg>'}
+function exSessRow(s,canDel){
+  const bits=[exH(s.mins),exPN(s.paper)];if(s.topic)bits.push(s.topic);if(s.paper==='mock'&&s.score!==''&&s.score!=null)bits.push(s.score+' / '+(s.max||EX_MAX[s.topic]||200));
+  return `<div class="ex-rev"><div class="tx"><b>${esc(bits.join(' · '))}</b>${s.what?`<small>${esc(s.what)}</small>`:''}${s.miss?`<small>Mistakes: ${esc(s.miss)}</small>`:''}</div>${s.at?`<span class="small">${clock(s.at)}</span>`:''}${canDel?`<button class="ex-chip" data-act="exDel" data-id="${s.id}" aria-label="Delete this session">✕</button>`:''}</div>`}
+function viewExam(){
+  const x=exD(),t=today(),st=exStats(),dr=x.draft,P=exPaper(dr.paper)||EX_PAPERS[2],dt=exDaysTo();
+  const sv=(lab,ico,val,foot,extra='')=>`<div class="gs"><div class="gsl"><span aria-hidden="true">${ico}</span>${lab}</div><div class="gsv">${val}</div>${extra}<div class="gsf">${foot}</div></div>`;
+  const wkPct=x.weekH>0?Math.min(100,Math.round(st.wk/60/x.weekH*100)):0;
+  const lastFull=st.mocks.filter(m=>m.topic==='Full Mains mock').slice(-1)[0];
+  const tiles=[sv('Study streak','🔥',st.cur,'Longest: '+st.best+(st.best===1?' day':' days')),
+    sv('This week','⏱',exHd(st.wk)+'<small>h</small>',x.weekH>0?'Weekly goal '+x.weekH+' h':'Since Monday',x.weekH>0?`<div class="gsbar"><i style="width:${wkPct}%"></i></div>`:''),
+    sv('Mains syllabus','📘',st.syl+'<small>%</small>',st.rev+' of '+st.n+' topics revised',`<div class="gsbar"><i style="width:${st.syl}%"></i></div>`),
+    sv('Mock tests','📝',st.mocks.length,lastFull?'Last Mains mock: '+lastFull.score+' / '+(lastFull.max||200):'No full Mains mock yet')].join('');
+  const chip=(f,v,lab,on,pri)=>`<button class="ex-chip${pri?' pri':''}${on?' on':''}" data-act="exPick" data-f="${f}" data-v="${esc(v)}">${esc(lab)}</button>`;
+  const running=x.timer?Math.max(0,Math.round((Date.now()-x.timer)/60000)):null;
+  const mins=Number(dr.mins)||0,preset=[30,60,90,120,180];
+  const todayS=exDay(t);
+  const form=`<div class="ex-card" id="exForm">
+   <h2>Today's study log</h2><p class="sub">${fmtLong(t)} · editable until midnight</p>
+   <div class="ex-lab">Paper</div><div class="ex-chips">${EX_PAPERS.map(p=>chip('paper',p.k,p.n,p.k===P.k,p.main)).join('')}</div>
+   <div class="ex-lab">Topic</div><div class="ex-chips">${P.t.map(tp=>chip('topic',tp,tp,tp===dr.topic)).join('')}</div>
+   ${P.k==='mock'?`<div class="ex-lab">Score</div><div class="ex-time"><input type="number" id="ex_score" inputmode="decimal" min="0" placeholder="Score" value="${esc(dr.score)}" style="max-width:120px"><span>out of</span><input type="number" id="ex_max" inputmode="numeric" min="1" placeholder="${EX_MAX[dr.topic]||200}" value="${esc(dr.max)}" style="max-width:120px"></div>`:''}
+   <div class="ex-lab">Time studied</div><div class="ex-time">${preset.map(m=>chip('mins',m,exH(m),mins===m)).join('')}
+    <input type="number" id="ex_mins" inputmode="numeric" min="0" placeholder="Minutes" value="${mins&&!preset.includes(mins)?mins:''}" style="max-width:110px" aria-label="Minutes">
+    <button class="ex-chip${running!=null?' pri on':''}" data-act="exTimer" id="exTimerBtn">${running!=null?'⏹ Stop · '+exH(running):'⏱ Start timer'}</button></div>
+   <div class="ex-two"><div><div class="ex-lab">What I studied</div><textarea class="ex-in" id="ex_what" rows="3" placeholder="e.g. Fundamental Rights, Articles 12–35">${esc(dr.what)}</textarea></div>
+    <div><div class="ex-lab">Mistakes &amp; doubts</div><textarea class="ex-in" id="ex_miss" rows="3" placeholder="What I got wrong, what to check again">${esc(dr.miss)}</textarea></div></div>
+   ${P.k!=='mock'?`<div class="ex-note">↻ The app will remind you to revise this topic in 1, 3, 7 and 21 days.</div>`:''}
+   <div class="gacts" style="margin-top:14px"><button class="gci" data-act="exSave"><span class="gck">${todayS.length?'✓':''}</span>${todayS.length?'Save another session':'Save today\'s study'}</button></div>
+   ${todayS.length?`<div class="ex-lab">Saved today · ${exH(exMins(t))}</div>${todayS.map(s=>exSessRow(s,true)).join('')}`:''}
+  </div>`;
+  const due=x.revs.filter(r=>dkey(addDays(parse(r.from),EX_REV[r.step]))<=t).sort((a,b)=>a.from<b.from?-1:1);
+  const revH=due.length?`<div class="ex-card" style="padding:6px 16px">${due.map(r=>{const dd=dkey(addDays(parse(r.from),EX_REV[r.step])),late=Math.round((parse(t)-parse(dd))/864e5);
+    return `<div class="ex-rev"><span class="tag">Day ${EX_REV[r.step]}</span><div class="tx">${esc(exPN(r.paper).replace(/^Mains (I|II) · /,''))} · ${esc(r.topic)}<small>Studied ${r.from===dkey(addDays(parse(t),-1))?'yesterday':esc(fmtShort(r.from).slice(4))} · ${esc(exPN(r.paper).split(' · ')[0])}${late>0?' · '+late+(late===1?' day':' days')+' late':''}</small></div><button class="ex-chip" data-act="exRevised" data-id="${r.id}">✓ Revised</button></div>`}).join('')}</div>`
+    :`<p class="empty">Nothing to revise today. Topics you study come back here after 1, 3, 7 and 21 days.</p>`;
+  // time split, last 30 days
+  const split={};let tot=0,mainM=0;for(let i=0;i<30;i++){exDay(dkey(addDays(parse(t),-i))).forEach(s=>{const m=Number(s.mins)||0;split[s.paper]=(split[s.paper]||0)+m;tot+=m;if(exIsMain(s))mainM+=m})}
+  const mx=Math.max(1,...Object.values(split));
+  const splitH=tot?`<div class="ex-card ex-split">${EX_PAPERS.filter(p=>split[p.k]).sort((a,b)=>split[b.k]-split[a.k]).map(p=>`<div class="r"><span>${esc(p.sn||p.n)}</span><div class="bar"><i class="${p.main?'':p.k==='pre'?'k':'g'}" style="width:${Math.round(split[p.k]/mx*100)}%"></i></div><span class="v">${exHd(split[p.k])} h</span></div>`).join('')}
+    <div class="ex-note"><b style="color:var(--primary)">${Math.round(mainM/tot*100)}% on Mains</b> · your target is ${x.mainsPct}% or more ${Math.round(mainM/tot*100)>=x.mainsPct?'✓':''}</div></div>`
+    :`<p class="empty">Log your first study session to see where your time goes.</p>`;
+  const syl=EX_PAPERS.filter(p=>p.main).map(p=>{const ls=p.t.map(tp=>exLvl(p.k+'|'+tp)),pct=Math.round(ls.reduce((a,b)=>a+b,0)/(ls.length*3)*100);
+    return `<div class="ex-paper"><div class="ph"><b>${esc(p.n)}</b><span>${pct}%</span></div><div class="ps">${esc(EX_SUB[p.k])} · 100 marks · 2.5 h</div><div class="gsbar"><i style="width:${pct}%"></i></div>
+     ${p.t.map((tp,i)=>`<button class="ex-t" data-act="exLvl" data-k="${esc(p.k+'|'+tp)}" aria-label="${esc(tp)}: ${['not started','studied','revised once','revised twice'][ls[i]]}. Tap to change."><span class="n">${esc(tp)}</span><span class="ex-dots">${[1,2,3].map(j=>`<i class="${ls[i]>=j?(j===1?'k':'on'):''}"></i>`).join('')}</span></button>`).join('')}</div>`}).join('');
+  const mockL=st.mocks.slice().reverse().slice(0,8).map(m=>`<div class="ex-mrow"><span>${esc(fmtShort(m.k).slice(4))} · ${esc(m.topic||'Mock test')}</span><b>${esc(m.score)}${(Number(m.max)||200)!==200||m.topic!=='Full Mains mock'?' / '+esc(m.max||EX_MAX[m.topic]||200):''}</b></div>`).join('');
+  // diary
+  const first=st.keys[0];let days=[];if(first){for(let d=parse(t);dkey(d)>=first;d=addDays(d,-1))days.push(dkey(d))}
+  const shown=exShowAll?days:days.slice(0,20);let lastM='';
+  const byM={};st.keys.forEach(k=>{const m=k.slice(0,7);byM[m]=(byM[m]||0)+1});
+  const diary=days.length?shown.map(k=>{const ss=exDay(k),m=exMins(k),d=parse(k),mk=k.slice(0,7);let head='';
+    if(mk!==lastM){lastM=mk;head=`<div class="grm"><b>${MONL[d.getMonth()]} ${d.getFullYear()}</b><span class="grc">${byM[mk]||0}</span></div>`}
+    const papers=[...new Set(ss.map(s=>exPN(s.paper).replace(/^Mains (I|II) · /,'')))];
+    const one=ss.length===1?ss[0]:null;
+    const ttl=m?exH(m)+' · '+(one?exPN(one.paper)+(one.topic?' · '+one.topic:'')+(one.paper==='mock'&&one.score!==''&&one.score!=null?' · '+one.score+' / '+(one.max||EX_MAX[one.topic]||200):''):papers.join(', ')):'Not studied';
+    const sm=ss.map(s=>s.what).filter(Boolean).join(' · ');const lastAt=ss.map(s=>s.at).filter(Boolean).sort().slice(-1)[0];
+    return `${head}<div class="gr${m?' on':''}" data-go="${k===t?'#/exam':'#/exam/day/'+k}"><div class="grd"><b>${d.getDate()}</b><span>${WD[d.getDay()]}</span></div><div class="grb"><div class="grt">${esc(ttl)}${k===t?' <em>today</em>':''}</div>${sm?`<small>${esc(sm)}</small>`:''}</div><div class="grtime">${lastAt?clock(lastAt):'–'}</div></div>`}).join('')+(days.length>shown.length?`<div class="row"><button class="btn" data-act="exAll">Show all ${days.length} days</button></div>`:'')
+    :`<p class="empty">Nothing logged yet. Save your first study session above.</p>`;
+  render(`<div class="gtop"><button class="gico" data-go="#/exam/set" aria-label="Exam settings" title="Exam settings">⚙</button>
+    <div class="gttl"><h1>${esc(x.name)}</h1><p class="sub">My exam diary · Mains first</p></div>
+    <button class="gico" data-go="#/" aria-label="Back to home" title="Home">✕</button></div>
+   <section class="ghero"><div class="ex-cd"><div><div class="lbl">Days to Mains</div><div class="big">${dt>=0?dt:0}<small>${dt>0?(dt===1?'day':'days')+' · '+MONL[parse(x.mains).getMonth()]+' '+parse(x.mains).getFullYear():dt===0?'Mains is today. Good luck!':'Mains date has passed · change it in ⚙'}</small></div></div>
+     <div class="ex-stage"><span>Prelims</span><span class="on">Mains ★</span><span>Skill test</span></div></div>${exHeat()}</section>
+   <div class="gstats">${tiles}</div>
+   ${form}
+   <h3>Revise today</h3>${revH}
+   <h3>Where my time goes · last 30 days</h3>${splitH}
+   <h3>Mains syllabus</h3><div class="ex-note" style="margin:-4px 0 10px">Dots: studied · revised once · revised twice. Tap a topic to change it.</div><div class="ex-syl">${syl}</div>
+   <h3>Mock tests</h3><div class="ex-mock"><div class="ex-card" style="margin:0"><div class="ex-lab" style="margin-top:0">Mains mock score / 200</div>${exMockChart(st.mocks,x.target)}</div>
+    <div class="ex-card" style="margin:0">${mockL||'<p class="empty" style="margin:0">No mock tests yet.</p>'}<button class="btn" data-act="exMock" style="margin-top:8px;width:100%">+ Add a mock test</button></div></div>
+   <h3>Study diary</h3><div class="grecs">${diary}</div>`);
+  const bind=(id,f)=>{const el=$('#'+id);if(el)el.addEventListener('input',()=>{exD().draft[f]=el.value;clearTimeout(exBindT);exBindT=setTimeout(save,400)})};
+  bind('ex_what','what');bind('ex_miss','miss');bind('ex_score','score');bind('ex_max','max');
+  const mi=$('#ex_mins');if(mi)mi.addEventListener('input',()=>{exD().draft.mins=Number(mi.value)||0;document.querySelectorAll('[data-f="mins"]').forEach(b=>b.classList.remove('on'));clearTimeout(exBindT);exBindT=setTimeout(save,400)});
+  clearInterval(exTimerT);if(x.timer)exTimerT=setInterval(()=>{const b=$('#exTimerBtn');if(!b||!exD().timer){clearInterval(exTimerT);return}b.textContent='⏹ Stop · '+exH(Math.round((Date.now()-exD().timer)/60000))},20000);
+}
+let exBindT=null;
+function viewExamDay(k){
+  const t=today();if(!k||k>=t)return go('#/exam');
+  const ss=exDay(k);
+  render(`<button class="back" data-go="#/exam">← ${esc(exD().name)}</button><h2>${esc(fmtLong(k))}</h2>
+   <p class="sub">${ss.length?exH(exMins(k))+' studied':'No study logged on this day'} · past days can't be changed</p>
+   ${ss.length?`<div class="ex-card" style="padding:6px 16px">${ss.map(s=>exSessRow(s,false)).join('')}</div>`:''}`)}
+function viewExamSet(){
+  const x=exD();
+  render(`<button class="back" data-go="#/exam">← ${esc(x.name)}</button><h2>Exam settings</h2>
+   <label class="f" for="exs_name">Exam name</label><input type="text" id="exs_name" value="${esc(x.name)}">
+   <label class="f" for="exs_mains">Mains date</label><input type="date" id="exs_mains" value="${esc(x.mains)}" style="max-width:200px">
+   <p class="small">The official date is not out yet. Change it when OSSC announces it.</p>
+   <label class="f" for="exs_week">Weekly study goal (hours)</label><input type="number" id="exs_week" min="0" value="${esc(x.weekH)}" style="max-width:140px">
+   <label class="f" for="exs_target">Target Mains mock score (out of 200)</label><input type="number" id="exs_target" min="0" max="200" value="${esc(x.target)}" style="max-width:140px">
+   <label class="f" for="exs_pct">Time on Mains target (%)</label><input type="number" id="exs_pct" min="0" max="100" value="${esc(x.mainsPct)}" style="max-width:140px">
+   <div class="row"><button class="btn hl" data-act="exSetSave">Save</button></div>`)}
+const EXACTS={
+  exHeat(el){exHeatOff=Math.max(0,exHeatOff+Number(el.dataset.d));const y=window.scrollY;viewExam();window.scrollTo(0,y)},
+  exAll(){exShowAll=true;const y=window.scrollY;viewExam();window.scrollTo(0,y)},
+  exPick(el){const d=exD().draft,f=el.dataset.f,v=el.dataset.v;
+    if(f==='paper'){if(d.paper!==v){d.paper=v;d.topic=''}}else if(f==='topic')d.topic=d.topic===v?'':v;else if(f==='mins'){const n=Number(v);d.mins=d.mins===n?0:n}
+    save();const y=window.scrollY;viewExam();window.scrollTo(0,y)},
+  exTimer(){const x=exD();if(x.timer){const m=Math.max(1,Math.round((Date.now()-x.timer)/60000));x.draft.mins=(Number(x.draft.mins)||0)+m;delete x.timer;toast('⏱ '+exH(m)+' added')}else{x.timer=Date.now();toast('Timer started. You can leave this page.')}
+    save();const y=window.scrollY;viewExam();window.scrollTo(0,y)},
+  exSave(){const x=exD(),d=x.draft,t=today(),mins=Number(d.mins)||0;
+    if(!mins){toast('Pick how long you studied first.');return}
+    if(d.paper==='mock'&&!d.topic){toast('Pick which mock test it was.');return}
+    const s={id:'s'+Date.now().toString(36),paper:d.paper,topic:d.topic||'',mins,what:String(d.what||'').trim(),miss:String(d.miss||'').trim(),at:Date.now()};
+    if(d.paper==='mock'){s.score=d.score===''||d.score==null?'':Number(d.score);s.max=Number(d.max)||EX_MAX[d.topic]||200}
+    (x.log[t]=Array.isArray(x.log[t])?x.log[t]:[]).push(s);
+    if(s.topic&&d.paper!=='mock'){const key=s.paper+'|'+s.topic;if(exLvl(key)<1)x.topics[key]=1;
+      x.revs=x.revs.filter(r=>r.key!==key);x.revs.push({id:'r'+Date.now().toString(36),key,paper:s.paper,topic:s.topic,from:t,step:0,sid:s.id})}
+    x.draft={paper:d.paper,topic:'',mins:0,what:'',miss:'',score:'',max:''};
+    save();toast('Saved ✓ '+exH(exMins(t))+' today');const y=window.scrollY;viewExam();window.scrollTo(0,y)},
+  exDel(el){const x=exD(),t=today(),a=exDay(t),s=a.find(z=>z.id===el.dataset.id);if(!s)return;if(!confirm('Delete this study session?'))return;
+    x.log[t]=a.filter(z=>z!==s);if(!x.log[t].length)delete x.log[t];x.revs=x.revs.filter(r=>r.sid!==s.id);
+    save();toast('Deleted');const y=window.scrollY;viewExam();window.scrollTo(0,y)},
+  exRevised(el){const x=exD(),r=x.revs.find(z=>z.id===el.dataset.id);if(!r)return;
+    x.topics[r.key]=Math.min(3,exLvl(r.key)+1);r.step++;r.last=today();delete r.sid;if(r.step>=EX_REV.length)x.revs=x.revs.filter(z=>z!==r);
+    save();toast(r.step>=EX_REV.length?'Revised ✓ All 4 revisions done!':'Revised ✓ Next one in '+(EX_REV[r.step]-EX_REV[r.step-1])+' days');const y=window.scrollY;viewExam();window.scrollTo(0,y)},
+  exLvl(el){const x=exD(),k=el.dataset.k;x.topics[k]=(exLvl(k)+1)%4;save();const y=window.scrollY;viewExam();window.scrollTo(0,y)},
+  exMock(){const d=exD().draft;d.paper='mock';if(!EX_MAX[d.topic])d.topic='Full Mains mock';save();viewExam();const f=$('#exForm');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})},
+  exSetSave(){const x=exD(),v=id=>$('#'+id).value;
+    x.name=v('exs_name').trim()||'OSSC CGL 2027';if(/^\d{4}-\d{2}-\d{2}$/.test(v('exs_mains')))x.mains=v('exs_mains');
+    x.weekH=Math.max(0,Number(v('exs_week'))||0);x.target=Math.max(0,Math.min(200,Number(v('exs_target'))||0));x.mainsPct=Math.max(0,Math.min(100,Number(v('exs_pct'))||0));
+    save();toast('Saved ✓');go('#/exam')}
+};
+Object.assign(ACTS,EXACTS);
+
 
 document.addEventListener('click',ev=>{
   const va=ev.target.closest('a[data-act]'); if(va){ev.preventDefault();ACTS[va.dataset.act](va);return}
@@ -3298,7 +3548,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Da
 window.addEventListener('hashchange',route);
 let rzT,rzW=heroWeeks();window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const w=heroWeeks();if(w!==rzW&&/^#\/goal\/[^/]+$/.test(location.hash)){rzW=w;const y=window.scrollY;route();window.scrollTo(0,y)}rzW=w},250)});
 bootStore().catch(()=>{}).then(()=>{route();if(S&&S.gd&&S.gd.clientId&&navigator.onLine)loadGis().catch(()=>{})});
-const APP_VERSION='31';
+const APP_VERSION='32';
 let swReg=null;
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
   const hadCtrl=!!navigator.serviceWorker.controller;
