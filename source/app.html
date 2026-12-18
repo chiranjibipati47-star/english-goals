@@ -704,6 +704,88 @@ html.dark .db i{background:#a8442c}html.dark .db.hi i{background:var(--primary)}
 html.dark .dprog i{background:#a8442c}html.dark .dprog i.m{background:var(--primary)}
 html.dark .dr .up{color:#5fd08f}
 html.dark .ddots i{background:#2e2e2e}html.dark .ddots .half i{background:#a8442c}html.dark .ddots .full i{background:var(--primary)}
+/* ===== My books ===== */
+.bkrev{display:flex;align-items:center;gap:14px;background:#111;color:#f0e9dc;border-radius:20px;padding:16px 16px 16px 18px;margin:14px 0;cursor:pointer;box-shadow:0 10px 26px rgba(235,63,30,.18)}
+.bkrev.done{background:var(--surface);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.bkrev-ic{font-size:30px;line-height:1}
+.bkrev-t{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.bkrev-t b{font-family:'Head',Arial,sans-serif;font-size:20px;letter-spacing:-.3px}
+.bkrev-t span{font-size:15px;opacity:.8}
+.bkrev .btn{pointer-events:none;white-space:nowrap}
+.bkfilt,.bkkinds{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
+.bkfilt .btn,.bkkinds .btn{min-height:38px;padding:6px 14px;font-size:15px}
+.bkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:22px 18px;margin-top:18px}
+@media(min-width:900px){.bkgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+.bkitem{cursor:pointer;display:flex;flex-direction:column;gap:6px;-webkit-tap-highlight-color:transparent}
+.bkitem b{font-family:'Head',Arial,sans-serif;font-size:16px;line-height:1.25;letter-spacing:-.2px;margin-top:6px}
+.bkitem small{color:var(--muted);font-size:13px;line-height:1.35}
+.bkitem:active .bkcov{transform:scale(.97)}
+.bkcov{position:relative;width:100%;aspect-ratio:2/3;border-radius:4px 10px 10px 4px;overflow:hidden;background:var(--chip);box-shadow:0 1px 2px rgba(0,0,0,.12),0 8px 20px rgba(0,0,0,.14);transition:transform .2s}
+.bkcov::after{content:'';position:absolute;inset:0 auto 0 0;width:7%;background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,255,255,.08) 60%,transparent);pointer-events:none}
+.bkcov img{width:100%;height:100%;object-fit:cover;display:block}
+.bkph{display:none}
+.bkcov.noimg{background:var(--bc,#EB3F1E);background-image:linear-gradient(160deg,rgba(255,255,255,.14),rgba(0,0,0,.22))}
+.bkcov.noimg .bkph{display:flex;position:absolute;inset:0;padding:14% 12% 14% 16%;align-items:flex-start;color:#fff;font-family:'Head',Arial,sans-serif;font-weight:700;font-size:17px;line-height:1.2;letter-spacing:-.2px;overflow:hidden;word-break:break-word}
+.bkcov.lg{width:170px;flex:none}
+.bkcov.sm{width:42px;flex:none;border-radius:2px 5px 5px 2px}
+.bkcov.sm .bkph{font-size:6px;padding:10% 8% 8% 14%}
+.bkhead{display:flex;gap:22px;align-items:flex-end;margin:10px 0 6px}
+.bkhead-t{min-width:0}
+.bkhead h1{margin:0 0 4px}
+@media(max-width:560px){.bkhead{flex-direction:column;align-items:flex-start}.bkcov.lg{width:140px}}
+.bked{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.bked-cov{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.bkcov-btns{display:flex;flex-direction:column;gap:8px;align-items:stretch;width:100%}
+.bkcov-btns .btn{min-height:40px;padding:6px 12px;font-size:15px;text-align:center;cursor:pointer}
+.bked-f{flex:1;min-width:260px}
+.bked-f select{width:100%}
+.bkfound{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.bkpick{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;border-radius:8px;padding:4px;border:2px solid transparent}
+.bkpick img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:3px 6px 6px 3px;box-shadow:0 4px 12px rgba(0,0,0,.15);background:var(--chip)}
+.bkpick small{font-size:11px;color:var(--muted);line-height:1.25;max-height:2.5em;overflow:hidden}
+.bkpick.on{border-color:var(--primary)}
+.bkrow2{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:8px}
+.bkrow2 input{width:100%}
+@media(max-width:560px){.bkrow2{grid-template-columns:1fr}}
+.bknote{background:var(--surface);border-radius:16px;padding:16px 18px 10px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05)}
+.bknote.off{opacity:.6}
+.bkn-k{font-size:12px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:var(--primary);margin-bottom:8px}
+.bkn-t{font-family:Georgia,'Times New Roman',serif;font-size:19px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.bkn-th{margin-top:10px;padding:9px 12px;background:var(--paper);border-left:3px solid var(--primary);border-radius:8px;font-family:Georgia,serif;font-style:italic;font-size:15px;line-height:1.5;white-space:pre-wrap}
+.bkn-m{margin-top:10px;font-size:13px;color:var(--muted)}
+.bkn-b{color:var(--ink);font-weight:700;text-decoration:none}
+.bkn-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bkn-a .btn{min-height:36px;padding:4px 12px;font-size:14px}
+.bkprog{display:flex;align-items:center;gap:14px;margin:12px 0 14px;font-weight:700;color:var(--muted);font-size:14px}
+.bkdots{display:flex;gap:6px;flex:1}
+.bkdots i{flex:1;max-width:60px;height:6px;border-radius:3px;background:var(--chip)}
+.bkdots i.d{background:var(--ink)}
+.bkdots i.c{background:var(--primary)}
+.bkcard{background:var(--surface);border-radius:24px;padding:30px 30px 22px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 14px 34px rgba(0,0,0,.09);animation:bkin .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes bkin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.bkcard blockquote{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+@media(max-width:560px){.bkcard{padding:22px 20px 18px}.bkcard blockquote{font-size:20px}}
+.bksrc{display:flex;align-items:center;gap:12px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);cursor:pointer;font-size:15px;color:var(--muted);line-height:1.4}
+.bksrc b{color:var(--ink)}
+.bkacts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
+.bkacts .btn{min-height:40px;padding:6px 14px;font-size:15px}
+.bknav{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.bknav .btn{min-width:120px}
+.bknav .btn[disabled]{opacity:.4}
+.bkdone{text-align:center;padding:40px 10px}
+.bkdone-ic{width:72px;height:72px;margin:0 auto 10px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:36px;font-weight:700}
+.bkul,.bksteps{padding-left:22px;line-height:1.55}
+.bkul li,.bksteps li{margin-bottom:8px}
+.bkset{max-width:520px}
+.bkset select{width:100%}
+.bkchk{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600}
+.bkchk input{width:22px;height:22px;accent-color:var(--primary)}
+.bkdet{margin-top:12px}
+.bkdet summary{cursor:pointer;font-weight:600}
+.bkprev{width:100%;height:760px;border:none;border-radius:16px;background:#f0e9dc;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+html.dark .bkrev{background:#262421;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+html.dark .bknote,html.dark .bkcard{box-shadow:0 1px 0 rgba(255,255,255,.04),0 6px 18px rgba(0,0,0,.4)}
+html.dark .bkdots i.d{background:#f0e9dc}
 </style>
 <script>(function(){var t='auto';try{t=localStorage.getItem('eg_theme')||'auto'}catch(e){}var d=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');})()</script>
 </head>
@@ -929,6 +1011,7 @@ function homeTools(doneN){
   const spoke=!!(S.speak&&(S.speak[t]||[]).length), wrote=!!safe(()=>hasWriting(writeLog()[t]));
   const items=[['#/dash','🎯','My progress','',1],['#/stats','📈','All goals stats',''],['#/speak','🎤','Daily speaking',spoke?'✓':''],['#/cards','🧠','Phrase cards',cardsN?cardsN+' due':''],['#/write','✍️','Daily writing',wrote?'✓':''],['#/notes','📒','My notes',S.notes&&S.notes.length?String(S.notes.length):''],['#/plan','📝','Plan next video',''],['#/myvideos','🎬','My videos',S.videos&&S.videos.length?String(S.videos.length):'']];
   if(S.goals.some(g=>g.kind==='review'))items.push(['#/videos','📊','Video scores','']);
+  items.push(['#/books','📚','My books',safe(bkHomeBadge)]);
   const pct=N?doneN/N:0, R=17, C=2*Math.PI*R;
   const peek=items.slice(0,5).map(x=>`<i>${x[1]}</i>`).join('');
   const alert=cardsN?`<span class="tl-dot">${cardsN}</span>`:'';
@@ -2540,6 +2623,7 @@ function route(){
     case 'plan': return viewPlan(h[1]);
     case 'write': return viewWrite(h[1]);
     case 'notes': return h[1]?viewNote(h[1]):viewNotes();
+    case 'books': return h[1]==='review'?viewBkReview():h[1]==='email'?viewBkEmail():h[1]==='new'?viewBkEdit(null):h[1]==='edit'?viewBkEdit(h[2]):h[1]?viewBook(h[1]):viewBooks();
     case 'myvideos': vidPlaying=null; return viewMyVideos();
     case 'stats': return viewStats();
     case 'dash': return viewDash();
@@ -2640,6 +2724,390 @@ const ACTS={
   vidDel(el){const v=myVids().find(x=>x.id===el.dataset.vid);if(!v||!confirm('Remove "'+(v.title||v.url)+'" from My videos?'))return;S.videos=myVids().filter(x=>x!==v);if(vidPlaying===v.id)vidPlaying=null;save();const y=window.scrollY;viewMyVideos();window.scrollTo(0,y);toast('Removed.')},
   pinoff(){if(!confirm('Turn off the PIN lock?'))return;S.pin=null;S.rec=null;save();route()}
 };
+/* ---------- my books: covers, notes from each book, daily review + daily email (like Readwise) ---------- */
+const books=()=>Array.isArray(S.books)?S.books:(S.books=[]);
+const bnotes=()=>Array.isArray(S.bookNotes)?S.bookNotes:(S.bookNotes=[]);
+const bcfg=()=>S.bookCfg||(S.bookCfg={perDay:5,hour:7,email:true,to:''});
+const book=id=>books().find(b=>b.id===id);
+const bnote=id=>bnotes().find(h=>h.id===id);
+const BK_KINDS={quote:'💬 Quote',note:'✏️ My note',idea:'💡 Idea',word:'🔤 New word'};
+const BK_STATUS={reading:'Reading now',done:'Finished',want:'Want to read'};
+const BK_FREQ=['Never','Less often','Normal','More often','Much more often'];
+const BK_APP_URL='https://chiranjibipati47-star.github.io/english-goals/#/books/review';
+let bkFilter='all',bkQ='',bkKindSel='quote',bkDraft=null,bkEditing=null;
+
+/* Picks today's notes. Same code runs in the app and inside the email script (copied with toString), so keep it self-contained. */
+function bkPick(books,notes,n,seed,now){
+  var s=0;for(var i=0;i<seed.length;i++)s=(Math.imul(31,s)+seed.charCodeAt(i))|0;
+  function rnd(){s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+  var FW=[0,0.35,1,2,4],B={};books.forEach(function(b){B[b.id]=b});
+  var fq=function(b){return b.freq==null?2:b.freq};
+  var pool=notes.filter(function(h){var b=B[h.book];return b&&!h.off&&fq(b)>0&&String(h.text||'').trim()}).map(function(h){
+    var w=FW[fq(B[h.book])];
+    if(h.fav)w*=2;
+    if(h.seen){var d=(now-(h.last||0))/864e5;w*=d<7?0.002:Math.min(1,d/60)*Math.pow(0.75,Math.min(h.seen,8))}else w*=1.6;
+    return {h:h,w:Math.max(w,1e-6)}});
+  var out=[],per={};
+  for(var pass=0;pass<2&&out.length<n;pass++){
+    var rest=pool.filter(function(p){return out.indexOf(p.h)<0&&(pass||(per[p.h.book]||0)<2)});
+    while(out.length<n&&rest.length){
+      var tot=0;rest.forEach(function(p){tot+=p.w});
+      var r=rnd()*tot,k=0;for(;k<rest.length-1;k++){r-=rest[k].w;if(r<=0)break}
+      var got=rest.splice(k,1)[0];out.push(got.h);per[got.h.book]=(per[got.h.book]||0)+1;
+      if(!pass&&per[got.h.book]>=2)rest=rest.filter(function(q){return q.h.book!==got.h.book})}
+  }
+  return out}
+
+/* Builds the email. Also self-contained: the email script uses this exact code. */
+function bkEmailHtml(items,B,dateText,appUrl,img){
+  function e(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  var K={quote:'Quote',note:'My note',idea:'Idea',word:'New word'};
+  var cards=items.map(function(h,i){var b=B[h.book]||{},src=img(b,i);
+    return '<tr><td style="padding:0 0 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf7f0;border-radius:16px;border:1px solid #e3dccd">'+
+      '<tr><td style="padding:22px 22px 14px"><div style="font:700 11px Arial,sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:#EB3F1E;margin:0 0 10px">'+(i+1)+' of '+items.length+' &middot; '+e(K[h.kind]||'Quote')+'</div>'+
+      '<div style="font:19px/1.55 Georgia,\'Times New Roman\',serif;color:#111;white-space:pre-wrap">'+e(h.text)+'</div>'+
+      (h.thought?'<div style="margin-top:14px;padding:10px 14px;background:#f0e9dc;border-left:3px solid #EB3F1E;border-radius:8px;font:italic 15px/1.5 Georgia,serif;color:#3a3732">My thought: '+e(h.thought)+'</div>':'')+
+      '</td></tr><tr><td style="padding:0 22px 20px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>'+
+      (src?'<td style="padding-right:12px;vertical-align:middle"><img src="'+e(src)+'" width="38" height="57" alt="" style="display:block;width:38px;height:57px;border-radius:3px;object-fit:cover;box-shadow:0 2px 6px rgba(0,0,0,.18)"></td>':'')+
+      '<td style="font:14px/1.4 Arial,sans-serif;color:#67625a;vertical-align:middle"><b style="color:#111">'+e(b.title||'Book')+'</b>'+(b.author?'<br>'+e(b.author):'')+(h.page?' &middot; page '+e(h.page):'')+'</td></tr></table></td></tr></table></td></tr>'}).join('');
+  return '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f0e9dc">'+
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f0e9dc"><tr><td align="center" style="padding:28px 14px">'+
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">'+
+    '<tr><td style="padding:0 4px 18px"><div style="font:700 12px Arial,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#67625a">'+e(dateText)+'</div>'+
+    '<div style="font:700 28px/1.2 Arial,sans-serif;color:#111;margin-top:6px">📚 Your daily review</div>'+
+    '<div style="font:15px/1.5 Arial,sans-serif;color:#67625a;margin-top:6px">'+items.length+(items.length===1?' note':' notes')+' from your books. Read each one slowly, then say it out loud once.</div></td></tr>'+
+    cards+
+    '<tr><td align="center" style="padding:6px 0 10px"><a href="'+e(appUrl)+'" style="display:inline-block;background:#EB3F1E;color:#fff;text-decoration:none;font:700 16px Arial,sans-serif;padding:14px 26px;border-radius:12px">Open today\'s review in the app</a></td></tr>'+
+    '<tr><td align="center" style="padding:14px 10px 0;font:12px/1.5 Arial,sans-serif;color:#8a857c">Sent by your My English Goals email script. Notes you saw lately come back less often, favourites come back more.</td></tr>'+
+    '</table></td></tr></table></body></html>'}
+
+function bkCover(b,size){
+  const t=esc(b&&b.title||'Book');
+  if(b&&b.cover)return `<div class="bkcov ${size||''}"><img src="${esc(b.cover)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="bkph">${t}</span></div>`;
+  let hs=0;for(const ch of String(b&&b.title||'x'))hs=(hs*31+ch.charCodeAt(0))>>>0;
+  const P=['#EB3F1E','#1d1c1a','#2f5d50','#b5832a','#33467e','#7f3550','#5b5650','#c4572b'];
+  return `<div class="bkcov ${size||''} noimg" style="--bc:${P[hs%P.length]}"><span class="bkph">${t}</span></div>`;
+}
+function bkToday(){
+  const t=today();let r=S.bookRev;
+  if(!r||r.day!==t||(!r.ids.length&&bnotes().length)){
+    const ids=bkPick(books(),bnotes(),bcfg().perDay||5,t,Date.now()).map(h=>h.id);
+    r=S.bookRev={day:t,ids,i:0,seen:[],more:0};save();
+  }
+  return r;
+}
+function bkCountBy(){const c={};bnotes().forEach(h=>c[h.book]=(c[h.book]||0)+1);return c}
+function bkHomeBadge(){
+  if(!books().length)return '';
+  if(!bnotes().length)return String(books().length);
+  const r=S.bookRev;if(r&&r.day===today()&&r.i>=r.ids.length&&r.ids.length)return '✓';
+  const n=r&&r.day===today()?Math.max(0,r.ids.length-r.i):Math.min(bcfg().perDay||5,bnotes().filter(h=>!h.off).length);
+  return n?n+' today':String(books().length);
+}
+
+function viewBooks(){
+  const B=books(),N=bnotes(),cnt=bkCountBy(),q=bkQ.trim().toLowerCase();
+  const L=B.filter(b=>bkFilter==='all'||b.status===bkFilter).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  let rev='';
+  if(N.length){const r=bkToday(),left=Math.max(0,r.ids.length-r.i);
+    rev=`<div class="bkrev${left?'':' done'}" data-go="#/books/review"><span class="bkrev-ic">${left?'🌅':'✓'}</span><span class="bkrev-t"><b>${left?"Today's review":"Today's review is done"}</b><span>${left?`${r.ids.length} notes picked for today · ${left} left`:'Come back tomorrow for new ones, or review a few more.'}</span></span><span class="btn hl">${left?(r.i?'Continue':'Start'):'Open'} ›</span></div>`}
+  const em=S.bookCfg&&S.bookCfg.on?`✓ Daily email on, around ${bkHour(bcfg().hour)}`:'Get these notes by email every day';
+  render(`<button class="back" data-go="#/">← Home</button>
+   <h1>📚 My books</h1>
+   <p class="sub">Add the books you read, give each one its cover, and write down the quotes, ideas and new words you take from it. Every day a few of your notes come back to you, here and by email, so they stay with you.</p>
+   ${rev}
+   ${B.length?`<div class="tiles t3">${tile(B.length,B.length===1?'book':'books')}${tile(N.length,N.length===1?'note':'notes')}${tile(N.filter(h=>h.fav).length,'favourites')}</div>`:''}
+   <div class="row"><button class="btn hl" data-go="#/books/new">+ Add a book</button><button class="btn" data-go="#/books/email">✉️ ${esc(em)}</button></div>
+   ${B.length?`<div class="bkfilt">${[['all','All'],['reading','Reading now'],['done','Finished'],['want','Want to read']].map(f=>`<button class="btn${bkFilter===f[0]?' hl':''}" data-act="bkFilt" data-f="${f[0]}">${f[1]}</button>`).join('')}</div>
+   <input type="text" id="bk_q" value="${esc(bkQ)}" placeholder="🔎 Search all my book notes" style="width:100%;margin-top:4px">
+   <div id="bk_res">${q?bkSearchHtml(q):''}</div>`:''}
+   <div class="bkgrid" id="bk_grid"${q?' style="display:none"':''}>${L.length?L.map(b=>`<div class="bkitem" data-go="#/books/${b.id}">${bkCover(b)}<b>${esc(b.title||'(no title)')}</b><small>${esc(b.author||'')}${b.author?'<br>':''}${cnt[b.id]||0} ${(cnt[b.id]||0)===1?'note':'notes'} · ${BK_STATUS[b.status]||''}</small></div>`).join(''):`<p class="empty">${B.length?'No books here yet.':'No books yet. Tap “+ Add a book” to add the first one.'}</p>`}</div>`);
+  const qi=$('#bk_q');if(qi)qi.addEventListener('input',()=>{bkQ=qi.value;const q2=bkQ.trim().toLowerCase();$('#bk_res').innerHTML=q2?bkSearchHtml(q2):'';$('#bk_grid').style.display=q2?'none':''});
+}
+function bkSearchHtml(q){
+  const L=bnotes().filter(h=>((h.text||'')+' '+(h.thought||'')).toLowerCase().includes(q)||((book(h.book)||{}).title||'').toLowerCase().includes(q));
+  if(!L.length)return '<p class="empty">No notes match your search.</p>';
+  return `<p class="small">${L.length} ${L.length===1?'note':'notes'} found</p>`+L.slice(0,60).map(h=>bkNoteHtml(h,true)).join('');
+}
+function bkHour(h){h=Number(h)||0;return (h%12||12)+(h<12?' AM':' PM')}
+
+function viewBkEdit(id){
+  const b=id?book(id):null;if(id&&!b){toast('That book was not found.');return go('#/books')}
+  bkDraft={cover:b?b.cover||'':''};
+  render(`<button class="back" data-go="${b?'#/books/'+b.id:'#/books'}">← ${b?'Back to the book':'My books'}</button>
+   <h1>${b?'Edit book':'Add a book'}</h1>
+   <div class="bked">
+    <div class="bked-cov"><div id="bk_cov">${bkCover({title:b?b.title:'',cover:bkDraft.cover},'lg')}</div>
+     <div class="bkcov-btns">
+      <label class="btn">📷 Upload a photo<input type="file" accept="image/*" id="bk_file" hidden></label>
+      <button class="btn" data-act="bkFind">🔎 Find the cover online</button>
+      <button class="btn" data-act="bkUrl">🔗 Paste an image link</button>
+      <button class="link-btn" data-act="bkNoCover">Remove cover</button>
+     </div></div>
+    <div class="bked-f">
+     <label class="f">Book title</label><input type="text" id="bk_title" value="${esc(b?b.title:'')}" placeholder="e.g. Atomic Habits" style="width:100%">
+     <label class="f">Author</label><input type="text" id="bk_author" value="${esc(b?b.author:'')}" placeholder="e.g. James Clear" style="width:100%">
+     <label class="f">Status</label><select id="bk_status">${Object.entries(BK_STATUS).map(([k,v])=>`<option value="${k}"${(b?b.status:'reading')===k?' selected':''}>${v}</option>`).join('')}</select>
+     <label class="f">How often should notes from this book come back in your daily review?</label>
+     <select id="bk_freq">${BK_FREQ.map((v,i)=>`<option value="${i}"${(b&&b.freq!=null?b.freq:2)===i?' selected':''}>${v}</option>`).join('')}</select>
+    </div>
+   </div>
+   <div id="bk_found"></div>
+   <div class="row" style="margin-top:16px"><button class="btn hl" data-act="bkSave" data-id="${b?b.id:''}">💾 Save book</button>${b?`<button class="btn" data-act="bkDel" data-id="${b.id}">🗑 Delete book</button>`:''}</div>`);
+  const fi=$('#bk_file');fi.addEventListener('change',()=>{const f=fi.files[0];if(f)bkShrink(f).then(u=>{bkDraft.cover=u;bkShowCover();toast('Cover added ✓')}).catch(()=>toast('Could not read that picture.'))});
+  $('#bk_title').addEventListener('input',()=>{if(!bkDraft.cover)bkShowCover()});
+  if(!b)setTimeout(()=>{const t=$('#bk_title');if(t)t.focus()},120);
+}
+function bkShowCover(){const el=$('#bk_cov');if(el)el.innerHTML=bkCover({title:$('#bk_title').value,cover:bkDraft.cover},'lg')}
+function bkShrink(src){/* picture -> small JPEG (about 30 KB) so it fits in the app and in the email */
+  return new Promise((res,rej)=>{
+    const go2=url=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const W=360,H=540,c=document.createElement('canvas');const sc=Math.min(1,W/im.width,H/im.height);c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{res(c.toDataURL('image/jpeg',0.82))}catch(e){rej(e)}};im.onerror=rej;im.src=url};
+    if(typeof src==='string')go2(src);else{const fr=new FileReader();fr.onload=()=>go2(fr.result);fr.onerror=rej;fr.readAsDataURL(src)}
+  });
+}
+async function bkFind(){
+  const t=$('#bk_title').value.trim(),a=$('#bk_author').value.trim(),out=$('#bk_found');
+  if(!t){toast('Type the book title first.');$('#bk_title').focus();return}
+  out.innerHTML='<p class="small">Looking for covers…</p>';
+  const res=[],seen={};
+  const add=(src,ti,au)=>{if(src&&!seen[src]){seen[src]=1;res.push({src,t:ti||'',a:au||''})}};
+  const [ol,gb]=await Promise.allSettled([
+    fetch('https://openlibrary.org/search.json?limit=10&fields=title,author_name,cover_i&title='+encodeURIComponent(t)+(a?'&author='+encodeURIComponent(a):'')).then(r=>r.json()),
+    fetch('https://www.googleapis.com/books/v1/volumes?maxResults=12&printType=books&q='+encodeURIComponent('intitle:'+t+(a?' inauthor:'+a:''))).then(r=>r.json())]);
+  if(ol.status==='fulfilled')(ol.value.docs||[]).forEach(d=>{if(d.cover_i)add('https://covers.openlibrary.org/b/id/'+d.cover_i+'-L.jpg',d.title,(d.author_name||[]).join(', '))});
+  if(gb.status==='fulfilled')(gb.value.items||[]).forEach(it=>{const v=it.volumeInfo||{},il=v.imageLinks||{},im=il.thumbnail||il.smallThumbnail;if(im)add(im.replace(/^http:/,'https:').replace('&edge=curl',''),v.title,(v.authors||[]).join(', '))});
+  if(!res.length){out.innerHTML='<p class="empty">No covers found. Check the title, or upload a photo of the cover instead.</p>';return}
+  out.innerHTML=`<h3>Tap the right cover</h3><div class="bkfound">${res.slice(0,16).map(r=>`<button class="bkpick" data-act="bkPick" data-src="${esc(r.src)}" data-a="${esc(r.a)}" title="${esc(r.t)}"><img src="${esc(r.src)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><small>${esc(r.t)}</small></button>`).join('')}</div>`;
+}
+
+function viewBook(id){
+  const b=book(id);if(!b){toast('That book was not found.');return go('#/books')}
+  const L=bnotes().filter(h=>h.book===id).sort((x,y)=>(y.created||0)-(x.created||0));
+  render(`<button class="back" data-go="#/books">← My books</button>
+   <div class="bkhead">${bkCover(b,'lg')}<div class="bkhead-t">
+    <h1>${esc(b.title||'(no title)')}</h1>${b.author?`<p class="sub">${esc(b.author)}</p>`:''}
+    <p class="small">${BK_STATUS[b.status]||''} · ${L.length} ${L.length===1?'note':'notes'} · Daily review: <b>${BK_FREQ[b.freq==null?2:b.freq]}</b></p>
+    <div class="row"><button class="btn" data-go="#/books/edit/${b.id}">✎ Edit book and cover</button></div></div></div>
+   <h3>Add a note from this book</h3>
+   <div class="bkkinds">${Object.entries(BK_KINDS).map(([k,v])=>`<button class="btn${bkKindSel===k?' hl':''}" data-act="bkKind" data-k="${k}">${v}</button>`).join('')}</div>
+   <textarea id="bk_text" style="width:100%;min-height:120px" placeholder="Type or paste the quote, idea or new word you want to remember…"></textarea>
+   <div class="bkrow2"><input type="text" id="bk_page" placeholder="Page (optional)"><input type="text" id="bk_thought" placeholder="My thought about it (optional)"></div>
+   <div class="row"><button class="btn hl" data-act="bkAdd" data-id="${b.id}">+ Save note</button><button class="btn" data-act="bkAddMany" data-id="${b.id}" title="Paste many quotes with an empty line between them">Save each paragraph as its own note</button></div>
+   <h3>My notes from this book${L.length?' ('+L.length+')':''}</h3>
+   <div id="bk_list">${L.length?L.map(h=>bkNoteHtml(h,false)).join(''):'<p class="empty">No notes yet. Write the first one above.</p>'}</div>`);
+}
+function bkNoteHtml(h,showBook){
+  const b=book(h.book)||{};
+  if(bkEditing===h.id)return `<div class="bknote ed" id="bn_${h.id}">
+    <div class="bkkinds">${Object.entries(BK_KINDS).map(([k,v])=>`<button class="btn${(h.kind||'quote')===k?' hl':''}" data-act="bkEdKind" data-id="${h.id}" data-k="${k}">${v}</button>`).join('')}</div>
+    <textarea id="be_text" style="width:100%;min-height:110px">${esc(h.text)}</textarea>
+    <div class="bkrow2"><input type="text" id="be_page" value="${esc(h.page||'')}" placeholder="Page"><input type="text" id="be_thought" value="${esc(h.thought||'')}" placeholder="My thought"></div>
+    <div class="row"><button class="btn hl" data-act="bkEdSave" data-id="${h.id}">💾 Save</button><button class="btn" data-act="bkEdCancel">Cancel</button></div></div>`;
+  return `<div class="bknote${h.off?' off':''}" id="bn_${h.id}">
+   <div class="bkn-k">${BK_KINDS[h.kind||'quote']}${h.fav?' · ⭐ Favourite':''}${h.off?' · Hidden from review':''}</div>
+   <div class="bkn-t">${esc(h.text)}</div>
+   ${h.thought?`<div class="bkn-th">My thought: ${esc(h.thought)}</div>`:''}
+   <div class="bkn-m">${showBook?`<a data-go="#/books/${b.id}" class="bkn-b" href="#/books/${b.id}">${esc(b.title||'Book')}</a> · `:''}${h.page?'Page '+esc(h.page)+' · ':''}Added ${nWhen(h.created)}${h.seen?' · reviewed '+h.seen+(h.seen===1?' time':' times'):''}</div>
+   <div class="bkn-a"><button class="btn" data-act="bkFav" data-id="${h.id}" aria-label="Favourite">${h.fav?'⭐':'☆'}</button><button class="btn" data-act="bkSay" data-id="${h.id}" aria-label="Read aloud">🔊</button><button class="btn" data-act="bkEdit" data-id="${h.id}">✎ Edit</button><button class="btn" data-act="bkOff" data-id="${h.id}">${h.off?'↺ Show in review':'🚫 Hide from review'}</button><button class="btn" data-act="bkNoteDel" data-id="${h.id}" aria-label="Delete">🗑</button></div>
+  </div>`;
+}
+function bkRefreshList(){const y=window.scrollY;route();window.scrollTo(0,y)}
+
+function viewBkReview(){
+  const r=bkToday(),ids=r.ids.filter(id=>bnote(id));
+  if(!bnotes().length){render(`<button class="back" data-go="#/books">← My books</button><h1>🌅 Daily review</h1><p class="empty">Add a book and a few notes first. Then a handful of them will come back here every day.</p>`);return}
+  if(r.i>=ids.length){
+    render(`<button class="back" data-go="#/books">← My books</button>
+     <div class="bkdone"><div class="bkdone-ic">✓</div><h1>Review done</h1><p class="sub">You went through ${ids.length} ${ids.length===1?'note':'notes'} today. New ones come tomorrow.</p>
+     <div class="row" style="justify-content:center"><button class="btn hl" data-act="bkMore">Review ${bcfg().perDay||5} more</button><button class="btn" data-act="bkRestart">See today's again</button><button class="btn" data-go="#/books">My books</button></div></div>`);return}
+  const h=bnote(ids[r.i]),b=book(h.book)||{};
+  if(!r.seen)r.seen=[];
+  if(!r.seen.includes(h.id)){r.seen.push(h.id);h.seen=(h.seen||0)+1;h.last=Date.now();save()}
+  render(`<button class="back" data-go="#/books">← My books</button>
+   <div class="bkprog"><span>${r.i+1} of ${ids.length}</span><div class="bkdots">${ids.map((_,k)=>`<i class="${k<r.i?'d':k===r.i?'c':''}"></i>`).join('')}</div></div>
+   <article class="bkcard">
+    <div class="bkn-k">${BK_KINDS[h.kind||'quote']}${h.fav?' · ⭐':''}</div>
+    <blockquote>${esc(h.text)}</blockquote>
+    ${h.thought?`<div class="bkn-th">My thought: ${esc(h.thought)}</div>`:''}
+    <div class="bksrc" data-go="#/books/${b.id}">${bkCover(b,'sm')}<span><b>${esc(b.title||'Book')}</b>${b.author?'<br>'+esc(b.author):''}${h.page?' · page '+esc(h.page):''}</span></div>
+   </article>
+   <div class="bkacts"><button class="btn" data-act="bkFav" data-id="${h.id}">${h.fav?'⭐ Favourite':'☆ Favourite'}</button><button class="btn" data-act="bkSay" data-id="${h.id}">🔊 Listen</button><button class="btn" data-act="bkLess" data-id="${h.id}">👎 Less from this book</button><button class="btn" data-act="bkOff" data-id="${h.id}">${h.off?'↺ Show again':"🚫 Don't show again"}</button></div>
+   <div class="bknav"><button class="btn" data-act="bkPrev"${r.i?'':' disabled'}>‹ Back</button><button class="btn hl" data-act="bkNext">${r.i+1<ids.length?'Next ›':'Finish ✓'}</button></div>`);
+}
+
+const BK_TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Kolkata'}catch(e){return 'Asia/Kolkata'}})();
+function bkScript(){
+  return `/* My English Goals: daily email with notes from my books (works like Readwise's Daily Review).
+   How to use: paste all of this into a new project at script.google.com, tap Save, pick "setup" at the top and tap Run.
+   It reads your newest app backup in Google Drive, so tap "Back up" in the app after adding notes. */
+var FOLDER = ${JSON.stringify(GD_FOLDER)};
+var TZ = ${JSON.stringify(BK_TZ)};
+var APP = ${JSON.stringify(BK_APP_URL)};
+
+/* Run this once. It checks every hour and sends one email a day at the time you chose in the app. */
+function setup() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('everyHour').timeBased().everyHours(1).create();
+  sendNow();
+}
+/* Sends today's email right now (a test). */
+function sendNow() {
+  var d = loadData();
+  if (!d) throw new Error('No backup found in the Drive folder "' + FOLDER + '". Open the app and tap Back up first.');
+  if (!send(d)) throw new Error('No book notes in your newest backup yet. Add notes in the app, tap Back up, then run again.');
+  PropertiesService.getScriptProperties().setProperty('sentDay', Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'));
+}
+/* Stops the daily email. */
+function stop() { ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); }); }
+
+function everyHour() {
+  var d = loadData(); if (!d) return;
+  var c = d.bookCfg || {}; if (c.email === false) return;
+  var now = new Date(), day = Utilities.formatDate(now, TZ, 'yyyy-MM-dd'), h = Number(Utilities.formatDate(now, TZ, 'H'));
+  var P = PropertiesService.getScriptProperties();
+  if (P.getProperty('sentDay') === day || h < (c.hour == null ? 7 : c.hour)) return;
+  if (send(d)) P.setProperty('sentDay', day);
+}
+function loadData() {
+  var best = null, fs = DriveApp.getFoldersByName(FOLDER);
+  while (fs.hasNext()) { var it = fs.next().getFiles();
+    while (it.hasNext()) { var f = it.next();
+      if (/^english-goals-backup-.*\\.json$/.test(f.getName()) && (!best || f.getLastUpdated() > best.getLastUpdated())) best = f; } }
+  return best ? JSON.parse(best.getBlob().getDataAsString()) : null;
+}
+function send(d) {
+  var books = d.books || [], c = d.bookCfg || {}, P = PropertiesService.getScriptProperties(), mem = P.getProperties(), now = Date.now();
+  /* add what this script has already emailed to what you saw in the app */
+  var notes = (d.bookNotes || []).map(function (h) { var o = JSON.parse(JSON.stringify(h)), x = mem['h_' + h.id];
+    if (x) { var a = x.split(','); o.seen = (o.seen || 0) + Number(a[0]); o.last = Math.max(o.last || 0, Number(a[1])); } return o; });
+  var day = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  var pick = bkPick(books, notes, Math.max(1, Math.min(15, c.perDay || 5)), day + '-mail', now);
+  if (!pick.length) return false;
+  var B = {}; books.forEach(function (b) { B[b.id] = b; });
+  var imgs = {};
+  var html = bkEmailHtml(pick, B, Utilities.formatDate(new Date(), TZ, 'EEEE, d MMMM'), APP, function (b, i) {
+    var cv = b.cover || '', m = /^data:(image\\/[a-z]+);base64,(.*)$/.exec(cv);
+    if (m) { imgs['c' + i] = Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], 'cover' + i + '.jpg'); return 'cid:c' + i; }
+    return /^https:/.test(cv) ? cv : '';
+  });
+  var titles = []; pick.forEach(function (h) { var t = (B[h.book] || {}).title; if (t && titles.indexOf(t) < 0) titles.push(t); });
+  var subject = '📚 Your daily review: ' + pick.length + (pick.length === 1 ? ' note' : ' notes') + ' from ' +
+    (titles.length > 2 ? titles.slice(0, 2).join(', ') + ' and more' : titles.join(' and '));
+  MailApp.sendEmail({ to: c.to || Session.getEffectiveUser().getEmail(), subject: subject, htmlBody: html, inlineImages: imgs, name: 'My English Goals' });
+  pick.forEach(function (h) { var x = mem['h_' + h.id], n = x ? Number(x.split(',')[0]) : 0; P.setProperty('h_' + h.id, (n + 1) + ',' + now); });
+  return true;
+}
+
+/* ---- the same picking and email code as the app ---- */
+${bkPick.toString()}
+
+${bkEmailHtml.toString()}
+`;
+}
+function bkPreviewHtml(){
+  const pick=bkPick(books(),bnotes(),bcfg().perDay||5,today()+'-mail',Date.now()),B={};books().forEach(b=>B[b.id]=b);
+  const d=new Date();
+  return pick.length?bkEmailHtml(pick,B,WDL[d.getDay()]+', '+d.getDate()+' '+MONL[d.getMonth()],BK_APP_URL,b=>b.cover||''):'';
+}
+function viewBkEmail(){
+  const c=bcfg(),ok=gdReady();
+  render(`<button class="back" data-go="#/books">← My books</button>
+   <h1>✉️ Daily email</h1>
+   <p class="sub">Every morning an email brings you a few of your book notes, the way Readwise does. It runs from your own Google account, for free, and needs a one-time setup of about 3 minutes.</p>
+   <h3>How Readwise does it</h3>
+   <ul class="bkul">
+    <li><b>A few at a time.</b> Its Daily Review shows a small set each day (5 by default, you can pick more). A small set is easy to read every single day.</li>
+    <li><b>Random, but weighted.</b> Every highlight has a chance to come up. A book with many highlights has a bigger chance, so you can turn each book up or down ("frequency tuning"), or set it to Never.</li>
+    <li><b>Seen lately means less likely.</b> Each time a highlight is shown, its chance of coming back drops a lot. So you mostly meet things you haven't seen for a while, and repeats are rare.</li>
+    <li><b>Your taps teach it.</b> Favourite a highlight and it comes back more. Discard it and it never comes back.</li>
+    <li><b>The email is the same review.</b> Once a day, at the time you set, it sends the highlights with the book title, author and cover, plus a button to open the review.</li>
+   </ul>
+   <h3>How yours picks your notes</h3>
+   <ul class="bkul">
+    <li>A new shuffle every day, ${c.perDay||5} notes, and at most 2 from the same book (so you get a mix).</li>
+    <li>Each book's setting changes its chance: Less often ×0.35, Normal ×1, More often ×2, Much more often ×4, Never = off.</li>
+    <li>⭐ Favourites come back 2× as often. Notes you have never reviewed get a small boost (×1.6).</li>
+    <li>A note you saw in the last 7 days almost never comes back. After that its chance grows back slowly over 60 days, and it gets a little smaller each time you have seen it.</li>
+    <li>🚫 Hidden notes never come back. The email and the app's review both count what you have seen.</li>
+   </ul>
+   <h3>Settings</h3>
+   <div class="bkset">
+    <label class="f">Notes in each email</label><select id="bc_n">${Array.from({length:15},(_,i)=>`<option${(c.perDay||5)===i+1?' selected':''}>${i+1}</option>`).join('')}</select>
+    <label class="f">Send it at about</label><select id="bc_h">${Array.from({length:24},(_,i)=>`<option value="${i}"${(c.hour==null?7:c.hour)===i?' selected':''}>${bkHour(i)}</option>`).join('')}</select>
+    <label class="f">Send to <small>(leave empty for your Google account's email)</small></label><input type="text" id="bc_to" value="${esc(c.to||'')}" placeholder="your Gmail address" style="width:100%">
+    <label class="bkchk"><input type="checkbox" id="bc_on"${c.email===false?'':' checked'}> Send the daily email</label>
+   </div>
+   <p class="small">After you change these, tap “Sync to email” below so the email script sees them.</p>
+   <h3>Switch it on (one time)</h3>
+   <ol class="bksteps">
+    <li>${ok?'✓ Google Drive is connected. Good.':'Connect Google Drive first in <a href="#/settings">Settings</a>. The email reads your backups from there.'}</li>
+    <li>Tap <b>Copy the email script</b> below.</li>
+    <li>Open <a href="https://script.new" target="_blank" rel="noopener">script.new</a> (it makes a new Google Apps Script project, in the same Google account as your Drive). Select all the text there, delete it, and paste.</li>
+    <li>Tap the 💾 Save icon. At the top, choose <b>setup</b> in the function menu, then tap <b>▶ Run</b>.</li>
+    <li>Google asks for permission. Tap Review permissions, pick your account, then <b>Advanced</b> → <b>Go to … (unsafe)</b> → <b>Allow</b>. It says "unsafe" only because you wrote the script yourself and Google hasn't checked it. It runs only in your account.</li>
+    <li>Your first email arrives within a minute. After that one comes every day at about ${bkHour(c.hour==null?7:c.hour)}.</li>
+   </ol>
+   <div class="row"><button class="btn hl" data-act="bkCopyScript">📋 Copy the email script</button><button class="btn" data-act="bkSync">☁️ Sync to email (back up now)</button>${c.on?`<button class="link-btn" data-act="bkMarkOn">Mark as not set up</button>`:`<button class="btn" data-act="bkMarkOn">✓ I've set it up</button>`}</div>
+   <p class="small">The email reads your newest backup in Drive. Your daily backup keeps it up to date, so new notes show up in the email after you back up.</p>
+   <details class="bkdet"><summary>Show the script</summary><textarea id="bk_scr" readonly style="width:100%;min-height:220px;font:12px/1.4 ui-monospace,Menlo,monospace">${esc(bkScript())}</textarea></details>
+   <h3>Preview of the email</h3>
+   <p class="small">This is how it looks. The real email makes its own pick, so the notes may be different.</p>
+   <div id="bk_prev">${bnotes().length?'<iframe class="bkprev" id="bk_if" title="Email preview"></iframe>':'<p class="empty">Add a few notes to a book to see a preview.</p>'}</div>`);
+  const upd=()=>{const f=$('#bk_if');if(f)f.srcdoc=bkPreviewHtml()};upd();
+  const set=()=>{c.perDay=Number($('#bc_n').value);c.hour=Number($('#bc_h').value);c.to=$('#bc_to').value.trim();c.email=$('#bc_on').checked;save();upd()};
+  ['#bc_n','#bc_h','#bc_on'].forEach(s=>$(s).addEventListener('change',()=>{set();toast('Saved. Tap Sync to email to update the email.')}));
+  $('#bc_to').addEventListener('change',set);
+}
+const BACTS={
+  bkFilt(el){bkFilter=el.dataset.f;viewBooks()},
+  bkKind(el){bkKindSel=el.dataset.k;document.querySelectorAll('.bkkinds [data-act=bkKind]').forEach(b=>b.classList.toggle('hl',b.dataset.k===bkKindSel))},
+  bkSave(el){
+    const t=$('#bk_title').value.trim();if(!t){toast('Type the book title.');$('#bk_title').focus();return}
+    let b=el.dataset.id?book(el.dataset.id):null;
+    if(!b){b={id:'b'+Date.now().toString(36),created:Date.now()};books().unshift(b)}
+    Object.assign(b,{title:t.slice(0,200),author:$('#bk_author').value.trim().slice(0,200),status:$('#bk_status').value,freq:Number($('#bk_freq').value),cover:bkDraft.cover||'',updated:Date.now()});
+    save();toast('Book saved ✓');go('#/books/'+b.id)},
+  bkDel(el){const b=book(el.dataset.id);if(!b)return;const n=bnotes().filter(h=>h.book===b.id).length;
+    if(!confirm('Delete "'+b.title+'"'+(n?' and its '+n+(n===1?' note':' notes'):'')+'? This cannot be undone.'))return;
+    S.books=books().filter(x=>x!==b);S.bookNotes=bnotes().filter(h=>h.book!==b.id);save();toast('Book deleted');go('#/books')},
+  bkFind(){bkFind()},
+  bkPick(el){const src=el.dataset.src;bkDraft.cover=src;if(!$('#bk_author').value.trim()&&el.dataset.a)$('#bk_author').value=el.dataset.a;bkShowCover();
+    document.querySelectorAll('.bkpick').forEach(x=>x.classList.toggle('on',x===el));toast('Cover chosen. Tap Save book.');
+    bkShrink(src).then(u=>{if(bkDraft.cover===src)bkDraft.cover=u}).catch(()=>{})},
+  bkUrl(){const u=prompt('Paste the link of the cover picture (starts with https://):','');if(!u)return;if(!/^https:\/\//.test(u.trim())){toast('The link must start with https://');return}
+    const src=u.trim();bkDraft.cover=src;bkShowCover();bkShrink(src).then(x=>{if(bkDraft.cover===src)bkDraft.cover=x}).catch(()=>{})},
+  bkNoCover(){bkDraft.cover='';bkShowCover()},
+  bkAdd(el){const t=$('#bk_text').value.trim();if(!t){toast('Write the note first.');$('#bk_text').focus();return}
+    bnotes().unshift({id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),book:el.dataset.id,text:t.slice(0,5000),kind:bkKindSel,page:$('#bk_page').value.trim().slice(0,20),thought:$('#bk_thought').value.trim().slice(0,2000),fav:false,created:Date.now(),seen:0});
+    const b=book(el.dataset.id);if(b)b.updated=Date.now();save();toast('Note saved ✓');bkRefreshList()},
+  bkAddMany(el){const parts=$('#bk_text').value.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);if(!parts.length){toast('Paste your notes first, with an empty line between them.');return}
+    const now=Date.now(),pg=$('#bk_page').value.trim().slice(0,20);parts.reverse().forEach((t,k)=>bnotes().unshift({id:'h'+(now+k).toString(36)+Math.random().toString(36).slice(2,5),book:el.dataset.id,text:t.slice(0,5000),kind:bkKindSel,page:pg,thought:'',fav:false,created:now+k,seen:0}));
+    const b=book(el.dataset.id);if(b)b.updated=now;save();toast(parts.length+(parts.length===1?' note saved ✓':' notes saved ✓'));bkRefreshList()},
+  bkFav(el){const h=bnote(el.dataset.id);if(!h)return;h.fav=!h.fav;save();toast(h.fav?'⭐ Favourite: it will come back more often':'Removed from favourites');bkRefreshList()},
+  bkOff(el){const h=bnote(el.dataset.id);if(!h)return;h.off=!h.off;save();toast(h.off?'It won\'t come back in your daily review':'It can come back in your review again');bkRefreshList()},
+  bkLess(el){const h=bnote(el.dataset.id),b=h&&book(h.book);if(!b)return;b.freq=Math.max(1,(b.freq==null?2:b.freq)-1);save();toast('"'+b.title+'" will come back '+BK_FREQ[b.freq].toLowerCase())},
+  bkSay(el){const h=bnote(el.dataset.id);if(!h||!window.speechSynthesis)return toast('Read aloud is not available here.');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(h.text);u.lang='en-US';u.rate=0.92;speechSynthesis.speak(u)},
+  bkEdit(el){bkEditing=el.dataset.id;bkRefreshList();setTimeout(()=>{const t=$('#be_text');if(t)t.focus()},80)},
+  bkEdCancel(){bkEditing=null;bkRefreshList()},
+  bkEdKind(el){const h=bnote(el.dataset.id);if(!h)return;h.kind=el.dataset.k;el.parentNode.querySelectorAll('.btn').forEach(b=>b.classList.toggle('hl',b===el))},
+  bkEdSave(el){const h=bnote(el.dataset.id);if(!h)return;const t=$('#be_text').value.trim();if(!t){toast('The note is empty.');return}
+    h.text=t.slice(0,5000);h.page=$('#be_page').value.trim().slice(0,20);h.thought=$('#be_thought').value.trim().slice(0,2000);h.updated=Date.now();bkEditing=null;save();toast('Saved ✓');bkRefreshList()},
+  bkNoteDel(el){const h=bnote(el.dataset.id);if(!h||!confirm('Delete this note?'))return;S.bookNotes=bnotes().filter(x=>x!==h);save();toast('Note deleted');bkRefreshList()},
+  bkNext(){const r=bkToday();r.i++;save();viewBkReview()},
+  bkPrev(){const r=bkToday();if(r.i>0){r.i--;save()}viewBkReview()},
+  bkRestart(){const r=bkToday();r.i=0;save();viewBkReview()},
+  bkMore(){const r=bkToday();r.more=(r.more||0)+1;const have=new Set(r.ids);
+    const extra=bkPick(books(),bnotes().filter(h=>!have.has(h.id)),bcfg().perDay||5,today()+'-more'+r.more,Date.now()).map(h=>h.id);
+    if(!extra.length){toast('You have seen all your notes today. Add more notes!');return}
+    r.ids=r.ids.concat(extra);save();viewBkReview()},
+  bkCopyScript(){const s=bkScript(),done=()=>toast('✓ Copied. Now open script.new and paste.');
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(done).catch(()=>bkCopyFallback());else bkCopyFallback()},
+  bkSync(){if(!gdReady()){toast('Connect Google Drive in Settings first.');return go('#/settings')}runDrive(gdBackup,'✓ Synced. The email will use your newest notes.')},
+  bkMarkOn(){const c=bcfg();c.on=!c.on;save();toast(c.on?'Great! Your daily email is on.':'OK. Follow the steps again, and check the script with “sendNow”.');viewBkEmail()}
+};
+function bkCopyFallback(){const d=$('.bkdet');if(d)d.open=true;const t=$('#bk_scr');if(t){t.focus();t.select();try{document.execCommand('copy');toast('✓ Copied. Now open script.new and paste.')}catch(e){toast('Select the text in the box and copy it.')}}}
+Object.assign(ACTS,BACTS);
+
 document.addEventListener('click',ev=>{
   const va=ev.target.closest('a[data-act]'); if(va){ev.preventDefault();ACTS[va.dataset.act](va);return}
   if(ev.target.closest('a[href]'))return;
@@ -2659,7 +3127,7 @@ window.addEventListener('hashchange',route);
 let rzT,rzW=heroWeeks();window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const w=heroWeeks();if(w!==rzW&&/^#\/goal\/[^/]+$/.test(location.hash)){rzW=w;const y=window.scrollY;route();window.scrollTo(0,y)}rzW=w},250)});
 route();
 if(S&&S.gd&&S.gd.clientId&&navigator.onLine)loadGis().catch(()=>{});
-const APP_VERSION='29';
+const APP_VERSION='30';
 let swReg=null;
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
   const hadCtrl=!!navigator.serviceWorker.controller;
